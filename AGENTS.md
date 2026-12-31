@@ -6,6 +6,28 @@ Build a reusable Python CLI that converts song titles and optional artists into 
 
 The project prioritizes recognizable song-specific artwork, attractive pixel compositions, and expressive animation.
 
+## Ecosystem role
+
+This repository is the independent **artwork and animation engine** behind Yoto Studio. It owns song-to-visual interpretation, the versioned sprite asset contract, authoring strategies, validation and quality metrics, animation, deterministic GIF rendering, approval storage, and (planned) local/hosted AI provider adapters.
+
+- Keep it independently usable, and keep deterministic rendering working without AI.
+- It must not depend on `yoto-studio` or `yoto-songbuilder`, and must not import from them.
+- Track identity, projects, playlists, background jobs, AI provider configuration/credentials/consent/usage, and export orchestration belong to `yoto-studio`; do not add them here.
+- Central instructions and contracts (sibling repository):
+  - `../yoto-studio/AGENTS.md` - primary development instructions.
+  - `../yoto-studio/docs/contracts/ARTWORK_CONTRACT.md` - sprite contract summary, artwork identity/reuse, approval/versioning, rendering cache, provenance and licensing.
+  - `../yoto-studio/docs/contracts/TRACK_CONTRACT.md` - song identity used for artwork lookup.
+  - `../yoto-studio/docs/architecture/REPOSITORY_BOUNDARIES.md` - ownership and cross-repository change protocol.
+  - `../yoto-studio/docs/architecture/AI_ARCHITECTURE.md` - provider abstraction and optional AI design.
+- Relevant central skills:
+  - `../yoto-studio/skills/sprite-art-pipeline/SKILL.md`
+  - `../yoto-studio/skills/ai-provider-integration/SKILL.md`
+  - `../yoto-studio/skills/python-engine-development/SKILL.md`
+  - `../yoto-studio/skills/integration-testing/SKILL.md`
+  - `../yoto-studio/skills/release-engineering/SKILL.md` (releases only)
+- Changing the sprite contract or other interfaces consumed by the studio follows the cross-repository change protocol: update the contract first, then the engine, then the studio adapter.
+- This repository's own `docs/SPRITE_CONTRACT.md` remains the canonical technical reference for schema details; do not duplicate it into `yoto-studio`.
+
 Primary authoring strategy: AI-assisted.
 
 Secondary authoring strategy: fully deterministic.

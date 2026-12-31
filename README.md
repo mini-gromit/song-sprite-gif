@@ -6,6 +6,8 @@ Song Sprite GIF is a Python CLI and reusable sprite library that turns song titl
 
 This is a **source-only repository**: it tracks the CLI, authoring workflow, tests, docs, and song lists (`fixtures/`). Approved artwork (`assets/sprites/`) and rendered results (`output/`) are kept **local and gitignored**, so a fresh clone stays small and clean. The 49-song playlist is described in `fixtures/playlist_all_49.json` (tracks 1-49 in order); see [Assets, outputs, and a clean clone](#assets-outputs-and-a-clean-clone) for how to populate a clone with approved sprites.
 
+> **Ecosystem note:** This repository is the independent artwork and animation engine behind **Yoto Studio**, the unified desktop application in the sibling `yoto-studio` repository. Yoto Studio drives this engine through its CLI and a stable Python interface (planned) for card artwork workflows, while the engine remains fully usable on its own. The sprite contract, authoring, validation, animation, rendering, approval storage, and (planned) AI provider adapters live here; track identity, projects, playlists, job orchestration, AI configuration, and export orchestration live in `yoto-studio`. See `../yoto-studio/docs/contracts/ARTWORK_CONTRACT.md` and `../yoto-studio/docs/architecture/REPOSITORY_BOUNDARIES.md`.
+
 ## Contents
 
 - [Highlights](#highlights)
