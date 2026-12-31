@@ -5,7 +5,7 @@ This document describes schema version `1.1` of the shared sprite asset contract
 ## Asset location and lifecycle
 
 - Staged work and previews: `output/staging/...` and `output/previews/...` (temporary, never approved automatically).
-- Approved assets: `assets/sprites/<asset-id>/sprite.json`, one directory per song. Only `sprite.json` is stored there; GIFs and previews never are.
+- Approved assets: `assets/sprites/<asset-id>/sprite.json`, one directory per song. Only `sprite.json` is stored there; GIFs and previews never are. The approved library is local-only and gitignored in this repository, so a fresh clone starts empty.
 - `<asset-id>` is the ASCII slug of the title plus `--` plus the artist slug (for example `here-comes-the-sun--the-beatles` or `hedwig-s-theme--john-williams`). Non-ASCII-only identities fall back to `sprite-<sha1 prefix>`.
 - Song identity for lookup is normalized (Unicode NFKC, case-folded, punctuation collapsed). A song with no artist is a different identity from the same title with an artist.
 - Approval validates first, then writes atomically. An existing approved sprite raises `AssetExistsError` unless `replace=True` / `--replace` is given explicitly. There is no automatic regeneration of approved artwork.

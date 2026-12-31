@@ -2,6 +2,9 @@
 /output/*
 !/output/.gitkeep
 
+# Local approved sprite library (kept out of the repository on purpose)
+/assets/sprites/
+
 # Python caches and build artifacts
 __pycache__/
 *.py[cod]

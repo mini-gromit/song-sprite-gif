@@ -101,6 +101,8 @@ Preserve:
 
 Keep temporary output and previews separate from permanent assets. Only `sprite.json` belongs in `assets/sprites/<asset-id>/`.
 
+The approved library is local-only: `assets/sprites/` is gitignored and is not committed, so a fresh clone starts with an empty library. Never delete or rewrite a user's local approved library to "clean" the repository.
+
 ## Animation and rendering
 
 Use Pillow.
@@ -150,7 +152,7 @@ Inspect artwork at actual 16x16 size first, then at enlarged preview and all-fra
 - Test both authoring strategies.
 - Avoid unnecessary configuration.
 - Preserve backward compatibility where practical (schema 1.0 assets remain readable).
-- Do not commit generated GIFs, previews, caches, or temporary output.
+- Do not commit generated GIFs, previews, caches, temporary output, or the local `assets/sprites/` library.
 
 ## Agent workflow
 

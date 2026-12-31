@@ -4,12 +4,13 @@ Turn songs into tiny, expressive, animated pixel-art sprites.
 
 Song Sprite GIF is a Python CLI and reusable sprite library that turns song titles (and optional artists) into distinctive **16x16 pixel-art icons** and **seamless, transparent, infinitely looping GIFs**. AI makes the creative artwork decisions; Python handles validation, animation, rendering, and reproducibility.
 
-The repository ships **58 approved assets**, including the complete **49-song playlist** (`fixtures/playlist_all_49.json`, tracks 1-49 in order), the four-icon visual benchmark, and six valid legacy examples.
+This is a **source-only repository**: it tracks the CLI, authoring workflow, tests, docs, and song lists (`fixtures/`). Approved artwork (`assets/sprites/`) and rendered results (`output/`) are kept **local and gitignored**, so a fresh clone stays small and clean. The 49-song playlist is described in `fixtures/playlist_all_49.json` (tracks 1-49 in order); see [Assets, outputs, and a clean clone](#assets-outputs-and-a-clean-clone) for how to populate a clone with approved sprites.
 
 ## Contents
 
 - [Highlights](#highlights)
 - [Requirements and installation](#requirements-and-installation)
+- [Assets, outputs, and a clean clone](#assets-outputs-and-a-clean-clone)
 - [Quick start](#quick-start)
 - [Render the 49-song playlist and collect the GIFs](#render-the-49-song-playlist-and-collect-the-gifs)
 - [Output layout](#output-layout)
@@ -37,6 +38,7 @@ The repository ships **58 approved assets**, including the complete **49-song pl
 - Crisp nearest-neighbor previews and all-frame contact sheets for visual review.
 - Fully offline: no runtime AI APIs, paid services, or network access.
 - Deterministic batch rendering for whole playlists.
+- Clean source-only repository: approved artwork and generated outputs are local-only and gitignored.
 
 ## Requirements and installation
 
@@ -59,9 +61,28 @@ python -m pytest -q
 
 > If `pytest` is not on your `PATH` or cannot import the package, use `python -m pytest -q`.
 
+## Assets, outputs, and a clean clone
+
+To keep the repository clean and easy to clone, **no artwork or generated files are committed**:
+
+| Path | Committed? | What it holds |
+| --- | --- | --- |
+| `assets/sprites/<asset-id>/sprite.json` | No (gitignored) | Your local library of approved sprites (58 assets in the full playlist setup). |
+| `output/` | No (gitignored, except `.gitkeep`) | Rendered GIFs, previews, contact sheets, staging files, manifests, and `output/final_gifs/`. |
+| `src/`, `tests/`, `docs/`, `fixtures/`, `scripts/`, `skills/`, `README.md` | Yes | Application code, tests, documentation, song lists, and helper scripts. |
+
+What this means on a **fresh clone**:
+
+- `python -m pytest -q` passes. Tests that need the approved library (in `tests/test_examples.py`) **skip automatically** when `assets/sprites/` is missing or empty; everything else runs normally.
+- `song-sprite list` reports an empty library, and `song-sprite generate` for AI-assisted songs exits with instructions instead of inventing artwork.
+- To render the 49-song playlist, supply the approved sprites: copy your `assets/sprites/` folder (from a machine that has it, or from your own backup) into the clone root, or author and approve sprites with the workflow in [Authoring a new song](#authoring-a-new-song). Then follow [Render the 49-song playlist and collect the GIFs](#render-the-49-song-playlist-and-collect-the-gifs).
+- Deterministic templates work without any pre-existing library: `song-sprite generate "Here Comes the Sun" --artist "The Beatles" --strategy deterministic` authors, approves, and renders in one step.
+
+`assets/sprites/` is ignored, so copying a library into a clone never dirties `git status`.
+
 ## Quick start
 
-The approved artwork is already in `assets/sprites/`, so every command below renders immediately without any AI call:
+These commands assume your local approved sprite library is in `assets/sprites/` (58 sprites for the full playlist; see [Assets, outputs, and a clean clone](#assets-outputs-and-a-clean-clone)). With the library present, every command renders immediately without any AI call:
 
 ```bash
 # 1. See what is in the library (58 approved sprites)
@@ -81,16 +102,18 @@ After step 4 the folder `output/final_gifs/` contains 49 GIFs named like `01 - T
 
 ## Render the 49-song playlist and collect the GIFs
 
+Prerequisite: the approved sprite library for the playlist is present in `assets/sprites/` (see [Assets, outputs, and a clean clone](#assets-outputs-and-a-clean-clone)).
+
 ```bash
 song-sprite batch fixtures/playlist_all_49.json --out output/playlist_all
 python scripts/export_final_gifs.py
 ```
 
-Expected summary:
+Expected summary (the path depends on where the repository lives):
 
 ```text
 Batch complete: 49 succeeded, 0 failed. Manifest: output\playlist_all\batch_manifest.json
-Copied 49 GIFs to C:\song-sprite-gif\output\final_gifs
+Copied 49 GIFs to <repo>\output\final_gifs
 ```
 
 How it works:
@@ -99,7 +122,7 @@ How it works:
 - `scripts/export_final_gifs.py` cross-checks the fixture against the batch manifest (same order, same titles/artists, every track rendered) and copies each GIF to `output/final_gifs/` as `NN - Artist - Title.gif`. Existing `*.gif` files in that folder are replaced on each run.
 - Options for the export script: `--fixture`, `--batch-dir`, `--out` (defaults: `fixtures/playlist_all_49.json`, `output/playlist_all`, `output/final_gifs`).
 
-Generated GIFs, previews, contact sheets, manifests, and staging files all live under `output/` and are **gitignored**. Only source, tests, fixtures, docs, and approved `sprite.json` assets are committed.
+Generated GIFs, previews, contact sheets, manifests, and staging files all live under `output/` and are **gitignored**. Approved `assets/sprites/` are gitignored too; only source, tests, fixtures, docs, and scripts are committed.
 
 ## Output layout
 
@@ -207,7 +230,7 @@ The benchmark demonstrates the project's visual standard at native 16x16. Each i
 | Candle in the Wind - Elton John | AI-assisted | Ivory candle on a brass dish; only its flame sways, flares, dips, and leaps | 5 | 380, 110, 130, 110, 120 |
 | Butterfly - Crazy Town | AI-assisted | Violet butterfly with gold and coral spots opens, half-folds, and closes its wings | 4 | 220, 90, 140, 90 |
 
-The approved artwork is stored in `assets/sprites/`; the song list is `fixtures/benchmark_songs.json`. See [docs/VISUAL_GUIDE.md](docs/VISUAL_GUIDE.md) for the reference study and repeatable quality criteria.
+The approved artwork is stored locally in `assets/sprites/` (gitignored); the song list is `fixtures/benchmark_songs.json`. See [docs/VISUAL_GUIDE.md](docs/VISUAL_GUIDE.md) for the reference study and repeatable quality criteria.
 
 ## Authoring a new song
 
@@ -367,12 +390,14 @@ Every render reopens the saved GIF and checks, raising an error on any mismatch:
 - Infinite looping (`loop == 0`), reserved transparent palette index `0`, and disposal method `2` (restore to background) on every frame.
 - Exact RGBA pixel equality of every saved frame against the expected rendered frames, including transparency.
 
-The automated suite (`python -m pytest -q`) covers the contract and validation rules, all animation types, deterministic and AI-assisted authoring paths, song context and metadata merging, quality metrics, storage rules, service and CLI behavior, offline operation, renderer/GIF verification, the benchmark, the playlist slice, and the full 49-song playlist. Last verified run: **354 passed, 1 warning** (an unrelated third-party `anyio` deprecation notice). The all-49 checks assert the approved asset set, playlist order, per-frame timing, transparent borders, distinct adjacent poses, catalog coverage, batch reuse/render results, and the export script.
+The automated suite (`python -m pytest -q`) covers the contract and validation rules, all animation types, deterministic and AI-assisted authoring paths, song context and metadata merging, quality metrics, storage rules, service and CLI behavior, offline operation, renderer/GIF verification, the benchmark, the playlist slice, and the full 49-song playlist. The all-49 checks assert the approved asset set, playlist order, per-frame timing, transparent borders, distinct adjacent poses, catalog coverage, batch reuse/render results, and the export script.
+
+**With the local approved library present** (`assets/sprites/` populated), the last verified run was: **354 passed, 1 warning** (an unrelated third-party `anyio` deprecation notice). **On a fresh clone without `assets/sprites/`**, the asset-library tests in `tests/test_examples.py` are skipped automatically and the remaining tests pass; the library checks re-enable as soon as you copy an approved library into `assets/sprites/`.
 
 ## Project structure
 
 ```text
-assets/sprites/       58 approved, reusable sprite assets (JSON only, one folder per song)
+assets/sprites/       LOCAL ONLY (gitignored): approved, reusable sprite assets, one folder per song
 docs/                 ARCHITECTURE.md, SPRITE_CONTRACT.md, VISUAL_GUIDE.md
 fixtures/             Offline song lists: playlist_all_49.json, playlist_slice_01.json,
                       benchmark_songs.json, example_songs.json
@@ -381,13 +406,14 @@ skills/               Specialized agent instructions (context resolver, pixel ar
 src/song_sprite_gif/  Application code: contract, context resolver, planner, authoring strategies,
                       16x16 templates, validation, animation, renderer, storage, service, CLI
 tests/                Automated tests (pytest)
-output/               Generated GIFs, previews, staging, manifests (gitignored; not committed)
+output/               LOCAL ONLY (gitignored): generated GIFs, previews, staging, manifests, final_gifs
 ```
 
-The 58 approved assets break down as: four benchmark icons (one of which, *Here Comes the Sun*, is also playlist track 34), the other 48 playlist icons, and six earlier approved assets (`fixtures/example_songs.json`). The six earlier assets remain valid schema 1.0 legacy examples (some 32x32); they still render and are reused, while all new artwork follows the native-16x16 standard.
+In a populated local library, the 58 approved assets break down as: four benchmark icons (one of which, *Here Comes the Sun*, is also playlist track 34), the other 48 playlist icons, and six earlier approved assets (`fixtures/example_songs.json`). The six earlier assets remain valid schema 1.0 legacy examples (some 32x32); they still render and are reused, while all new artwork follows the native-16x16 standard. None of them are committed to this repository.
 
 ## Known limitations
 
+- Approved artwork is not distributed with the repository; a fresh clone has an empty library until you copy in `assets/sprites/` or author and approve sprites yourself.
 - AI-assisted authoring requires a coding agent working in the repository; Python intentionally cannot generate AI artwork on its own.
 - The deterministic planner matches whole title words only and has five curated templates.
 - The offline catalog covers 58 songs; other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.

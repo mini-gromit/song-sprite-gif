@@ -100,7 +100,14 @@ PLAYLIST_49_NEW_IDS = tuple(
 
 @pytest.fixture(scope="module")
 def stored_assets():
-    return AssetStore(SPRITES_DIR).list_assets()
+    # Approved artwork is local-only (gitignored), so a fresh clone has no assets/sprites library.
+    # These tests verify the library when it is present and skip cleanly when it is not.
+    if not SPRITES_DIR.is_dir():
+        pytest.skip("Approved sprite library not present at assets/sprites (local-only, not committed).")
+    stored = AssetStore(SPRITES_DIR).list_assets()
+    if not stored:
+        pytest.skip("Approved sprite library at assets/sprites is empty (local-only, not committed).")
+    return stored
 
 
 def by_id(stored_assets):
