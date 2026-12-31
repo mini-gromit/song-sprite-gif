@@ -1,0 +1,172 @@
+{
+  "songs": [
+    {
+      "title": "Never Gonna Give You Up",
+      "artist": "Rick Astley",
+      "verified_associations": [
+        {
+          "note": "1987 song by Rick Astley; its official music video became the basis of the 'Rickroll' internet phenomenon.",
+          "source": "Wikipedia - Never Gonna Give You Up"
+        }
+      ],
+      "interpretations": [
+        "Auburn-haired 1980s crooner in a dark suit singing into a microphone."
+      ],
+      "candidate_concepts": [
+        "1980s crooner with a microphone",
+        "vinyl record wearing headphones",
+        "dancing singer in a dark suit"
+      ],
+      "recommended_direction": "A compact bust of an auburn-haired singer in a dark suit, mid-song at a microphone, with a gentle vertical bob.",
+      "rationale": "The singer-and-microphone image is directly tied to Rick Astley's official music video and the Rickroll meme.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Never Gonna Give You Up"
+      ]
+    },
+    {
+      "title": "Thriller",
+      "artist": "Michael Jackson",
+      "verified_associations": [
+        {
+          "note": "1982 song by Michael Jackson; its 1983 short film features the iconic zombie dance and Jackson's red jacket.",
+          "source": "Wikipedia - Thriller (song)"
+        }
+      ],
+      "interpretations": [
+        "A red-jacketed zombie dancer shuffling through explicit poses."
+      ],
+      "candidate_concepts": [
+        "zombie dancer in a red jacket",
+        "red leather jacket on a hanger",
+        "moonlit graveyard"
+      ],
+      "recommended_direction": "A full-body zombie dancer in a red jacket performing a looped four-pose shuffle.",
+      "rationale": "The red jacket and zombie dance from the Thriller short film are unmistakable song-specific imagery.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Thriller (song)"
+      ]
+    },
+    {
+      "title": "Eye of the Tiger",
+      "artist": "Survivor",
+      "verified_associations": [
+        {
+          "note": "1982 song by Survivor, written as the theme for the film Rocky III.",
+          "source": "Wikipedia - Eye of the Tiger"
+        }
+      ],
+      "interpretations": [
+        "A front-facing orange tiger head with narrowed green eyes and bold black stripes."
+      ],
+      "candidate_concepts": [
+        "tiger head with glaring eyes",
+        "tiger-eye close-up",
+        "boxing glove with tiger stripes"
+      ],
+      "recommended_direction": "A front-facing tiger head with glowing eyes and bold stripes, swaying like a boxer sizing up an opponent.",
+      "rationale": "The song is defined by its Rocky III association and its title; a tiger's glaring face is the most direct visual hook.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Eye of the Tiger"
+      ]
+    },
+    {
+      "title": "Twinkle Twinkle Little Star",
+      "artist": "Traditional",
+      "verified_associations": [
+        {
+          "note": "Traditional English lullaby; its lyrics come from Jane Taylor's 1806 poem 'The Star' and are sung to the melody 'Ah! vous dirai-je, maman'.",
+          "source": "Wikipedia - Twinkle, Twinkle, Little Star"
+        }
+      ],
+      "interpretations": [
+        "A small smiling golden star with a face and twinkling companions."
+      ],
+      "candidate_concepts": [
+        "smiling five-point star with sparkles",
+        "night sky with one bright star",
+        "cozy nightlight"
+      ],
+      "recommended_direction": "A 16x16 smiling golden star with a face, surrounded by twinkling diamond sparkles.",
+      "rationale": "The lullaby's title gives a literal, universal image; a 16x16 canvas keeps the sprite cozy and readable.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Twinkle, Twinkle, Little Star"
+      ]
+    },
+    {
+      "title": "Here Comes the Sun",
+      "artist": "The Beatles",
+      "verified_associations": [
+        {
+          "note": "1969 song by the Beatles, written by George Harrison and released on the album Abbey Road.",
+          "source": "Wikipedia - Here Comes the Sun"
+        }
+      ],
+      "interpretations": [
+        "A beaming retro sun with warm alternating rays."
+      ],
+      "candidate_concepts": [
+        "smiling sun with rays",
+        "sunrise over a hill",
+        "sunglasses-wearing sun"
+      ],
+      "recommended_direction": "A warm orange-and-gold sun with a calm face and alternating rays, gently pulsing outward.",
+      "rationale": "The title's literal image gives an immediate, joyful subject; no film association is implied.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Here Comes the Sun"
+      ]
+    },
+    {
+      "title": "Under the Sea",
+      "artist": "Samuel E. Wright",
+      "verified_associations": [
+        {
+          "note": "Song from Disney's 1989 animated film The Little Mermaid, composed by Alan Menken with lyrics by Howard Ashman and performed by Samuel E. Wright as Sebastian; it won the Academy Award for Best Original Song.",
+          "source": "Wikipedia - Under the Sea"
+        }
+      ],
+      "interpretations": [
+        "A bright tropical fish blowing bubbles through a coral-colored underwater scene."
+      ],
+      "candidate_concepts": [
+        "tropical fish with bubbles",
+        "cartoon crab with calypso rhythm",
+        "coral and seaweed"
+      ],
+      "recommended_direction": "A cheerful tropical fish with bold stripes and trailing fins, swaying side to side among bubbles.",
+      "rationale": "The Oscar-winning song is inseparable from its underwater setting; a tropical fish faithfully reflects that setting without adding unsupported associations.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Under the Sea"
+      ]
+    },
+    {
+      "title": "Ghostbusters",
+      "artist": "Ray Parker Jr.",
+      "verified_associations": [
+        {
+          "note": "1984 theme song by Ray Parker Jr. for the film Ghostbusters, known for its call-and-response 'Ghostbusters!' hook.",
+          "source": "Wikipedia - Ghostbusters (song)"
+        }
+      ],
+      "interpretations": [
+        "A round green ghost with raised arms wobbling through explicit poses."
+      ],
+      "candidate_concepts": [
+        "friendly green ghost with raised arms",
+        "ghost inside a red prohibition circle",
+        "proton pack and ghost trap"
+      ],
+      "recommended_direction": "A bright green ghost with raised arms and a goofy grin, wobbling through four authored poses.",
+      "rationale": "The song is tied to the film's ghost-comedy identity; a grinning green ghost is the most recognizable compact subject.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Ghostbusters (song)"
+      ]
+    }
+  ]
+}

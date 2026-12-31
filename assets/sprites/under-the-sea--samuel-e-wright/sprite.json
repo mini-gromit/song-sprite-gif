@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "song": {
+    "title": "Under the Sea",
+    "artist": "Samuel E. Wright"
+  },
+  "authoring_strategy": "deterministic",
+  "visual_subject": "Cheerful teal tropical fish with sunny yellow fins, coral cheek, and rising bubbles",
+  "source_rationale": "Curated deterministic tropical-fish template: it reflects the underwater setting of 'Under the Sea' without depicting or claiming any specific film character. Title keyword 'sea' selected the curated 'fish' template and its 'sway' animation.",
+  "confidence": "high",
+  "canvas": {
+    "width": 32,
+    "height": 32
+  },
+  "palette": {
+    "K": [
+      22,
+      34,
+      62,
+      255
+    ],
+    "T": [
+      40,
+      174,
+      194,
+      255
+    ],
+    "D": [
+      26,
+      112,
+      150,
+      255
+    ],
+    "L": [
+      134,
+      232,
+      220,
+      255
+    ],
+    "Y": [
+      255,
+      214,
+      84,
+      255
+    ],
+    "O": [
+      250,
+      142,
+      62,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ],
+    "P": [
+      255,
+      128,
+      138,
+      255
+    ],
+    "U": [
+      162,
+      226,
+      250,
+      255
+    ]
+  },
+  "grid": [
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................KK........U.....",
+    "......KKK.....KKKKKK.....UWU....",
+    "....KKKKK....KKKYYYKKK....U.....",
+    "....KKKKKK..KKKYYOOYYK..........",
+    ".....KYYYK..KKKKKKKKKKK.........",
+    ".....KYYYYK.KKTLDDTTTKK.....U...",
+    ".....KKOYYKKDDLTDDTWWWTKK.......",
+    "......KYOKKLDDTTDDWWWKWTKK..U...",
+    "......KKYKLTDDTTDDWWKKWTTK......",
+    ".......KKTLTDDTTDDTWWWTTTTK.....",
+    ".......KKTTLDDTTDDTTTTTTTTK.....",
+    "........KTTTDDTTDDTTTPPTTTK.....",
+    ".......KKTTTDDTTDDTTTPTTTTK.....",
+    "......KKKTTTDDTTDDTTTTTTDTK.....",
+    "......KYYKTTDDTTDDTTTTKTKK......",
+    ".....KKYOKKTDDTTDDTTTTDKKK......",
+    ".....KYOYYKKDDTDDDTTDDTKK.......",
+    ".....KYYKYK.KKTTDDDDTKK.........",
+    "....KKYYYK....KKKKKKKK..........",
+    "....KKKKKK.....KYYOYYK..........",
+    "....KKKKK......KYYOYYK..........",
+    ".......KK......KKYY.KK..........",
+    ".................KKK............",
+    "................................",
+    "................................",
+    "................................",
+    "................................"
+  ],
+  "animation": {
+    "type": "sway",
+    "frame_count": 8,
+    "frame_duration_ms": 100,
+    "params": {
+      "amplitude": 2
+    }
+  },
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Song from Disney's 1989 animated film The Little Mermaid, composed by Alan Menken with lyrics by Howard Ashman and performed by Samuel E. Wright as Sebastian; it won the Academy Award for Best Original Song.",
+      "source": "Wikipedia - Under the Sea"
+    },
+    {
+      "type": "interpretation",
+      "note": "A bright tropical fish blowing bubbles through a coral-colored underwater scene."
+    },
+    {
+      "type": "interpretation",
+      "note": "Deterministic template 'fish': Title keyword 'sea' selected the curated 'fish' template and its 'sway' animation."
+    }
+  ],
+  "notes": "Side-to-side sway uses integer pixel offsets and keeps one transparent pixel of margin at every extreme. Selection: Title keyword 'sea' selected the curated 'fish' template and its 'sway' animation. Context: The Oscar-winning song is inseparable from its underwater setting; a tropical fish faithfully reflects that setting without adding unsupported associations."
+}
