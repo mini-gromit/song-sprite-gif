@@ -212,7 +212,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         print(
             f"VALID: {asset.song.display_name()} | {asset.authoring_strategy} | "
             f"{asset.width}x{asset.height} | animation={asset.animation.type} "
-            f"({asset.animation.frame_count} frames, {asset.animation.frame_duration_ms} ms)"
+            f"({asset.animation.frame_count} frames, {asset.animation.timing_summary()})"
         )
         print(quality.format_text())
     else:
@@ -234,7 +234,7 @@ def _cmd_preview(service: SongSpriteService, args: argparse.Namespace) -> int:
     print(f"  Enlarged preview:  {result.preview_path}")
     print(f"  Frame sheet:       {result.contact_sheet_path}")
     print(f"  Animation:         {result.asset.animation.type}, {result.frame_count} frames, "
-          f"{result.frame_duration_ms} ms per frame")
+          f"{result.asset.animation.timing_summary()}")
     print(result.quality.format_text())
     print("Inspect both PNG files before approving: technical validity is not visual quality.")
     return 0
@@ -262,7 +262,7 @@ def _cmd_author(service: SongSpriteService, args: argparse.Namespace) -> int:
     print(f"Staged {result.asset.authoring_strategy} sprite: {result.path}")
     print(f"  Subject:   {result.asset.visual_subject}")
     print(f"  Animation: {result.asset.animation.type}, {result.asset.animation.frame_count} frames, "
-          f"{result.asset.animation.frame_duration_ms} ms per frame")
+          f"{result.asset.animation.timing_summary()}")
     print(result.quality.format_text())
     quoted = f'"{result.path}"'
     print(f"Next: song-sprite validate {quoted}")
@@ -297,7 +297,7 @@ def _cmd_generate(service: SongSpriteService, args: argparse.Namespace) -> int:
     print(
         f"  Animation:          {result.asset.animation.type}, "
         f"{result.asset.animation.frame_count} frames, "
-        f"{result.asset.animation.frame_duration_ms} ms per frame (verified after reopening)"
+        f"{result.asset.animation.timing_summary()} (verified after reopening)"
     )
     quality = result.render.manifest["quality"]
     if quality["findings"]:

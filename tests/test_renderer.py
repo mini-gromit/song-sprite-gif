@@ -47,7 +47,7 @@ def test_render_outputs_and_manifest(mini_asset, tmp_path):
     assert manifest["renderer_version"] == "0.1.0"
     assert manifest["asset"] == {
         "id": "mini",
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "title": "Mini Song",
         "artist": "Test Artist",
         "authoring_strategy": "ai_assisted",
@@ -62,6 +62,8 @@ def test_render_outputs_and_manifest(mini_asset, tmp_path):
     assert manifest["gif"]["height"] == 10
     assert manifest["gif"]["frame_count"] == 4
     assert manifest["gif"]["frame_duration_ms"] == 100
+    assert manifest["gif"]["frame_durations_ms"] == [100, 100, 100, 100]
+    assert manifest["gif"]["cycle_duration_ms"] == 400
     assert manifest["gif"]["loop"] == 0
     assert manifest["gif"]["transparent_index"] == 0
     assert manifest["gif"]["disposal"] == 2
@@ -76,9 +78,9 @@ def test_render_outputs_and_manifest(mini_asset, tmp_path):
     }
     assert manifest["contact_sheet"] == {
         "file": "mini_frames.png",
-        "scale": 4,
-        "width": 200,
-        "height": 56,
+        "scale": 8,
+        "width": 400,
+        "height": 112,
         "columns": 4,
         "rows": 1,
         "resampling": "nearest",
@@ -203,8 +205,9 @@ def test_static_animation_renders_a_single_transparent_frame(static_asset, tmp_p
     assert result.manifest["gif"]["frame_count"] == 1
     assert result.manifest["gif"]["disposal"] == 2
     assert result.manifest["contact_sheet"]["columns"] == 1
-    assert result.manifest["contact_sheet"]["width"] == 56
-    assert result.manifest["contact_sheet"]["height"] == 56
+    assert result.manifest["contact_sheet"]["scale"] == 8
+    assert result.manifest["contact_sheet"]["width"] == 112
+    assert result.manifest["contact_sheet"]["height"] == 112
 
 
 def test_saved_gif_preserves_consecutive_identical_frames_and_their_durations(tmp_path):
@@ -234,6 +237,41 @@ def test_saved_gif_preserves_consecutive_identical_frames_and_their_durations(tm
             assert image.info["duration"] == 110
             assert image.disposal_method == 2
             assert image.convert("RGBA").tobytes() == expected[index].tobytes()
+
+
+def test_per_frame_durations_are_encoded_verified_and_recorded(tmp_path):
+    asset = make_authored_asset(
+        animation=AnimationConfig(
+            type="authored",
+            frame_count=2,
+            frame_duration_ms=120,
+            params={},
+            frame_durations_ms=(700, 70),
+        )
+    )
+    result = render_asset_to_directory(asset, tmp_path / "out", asset_id="timed", scale=8)
+    assert result.manifest["animation"]["frame_duration_ms"] == 120
+    assert result.manifest["animation"]["frame_durations_ms"] == [700, 70]
+    assert result.manifest["gif"]["frame_duration_ms"] == 120
+    assert result.manifest["gif"]["frame_durations_ms"] == [700, 70]
+    assert result.manifest["gif"]["cycle_duration_ms"] == 770
+    assert result.manifest["gif"]["frame_count"] == 2
+
+    expected = asset_frames_rgba(asset, generate_frames(asset))
+    with Image.open(result.gif_path) as image:
+        assert image.n_frames == 2
+        durations = []
+        for index in range(2):
+            image.seek(index)
+            durations.append(image.info["duration"])
+            assert image.convert("RGBA").tobytes() == expected[index].tobytes()
+        assert durations == [700, 70]
+
+    assert verify_gif(result.gif_path, expected, [700, 70])["cycle_duration_ms"] == 770
+    with pytest.raises(RenderingError, match="duration"):
+        verify_gif(result.gif_path, expected, [70, 700])
+    with pytest.raises(RenderingError, match="durations"):
+        verify_gif(result.gif_path, expected, [700])
 
 
 def test_preview_uses_nearest_neighbour_scaling_over_a_checkerboard(mini_asset):

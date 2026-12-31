@@ -1,97 +1,177 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "song": {
     "title": "Here Comes the Sun",
     "artist": "The Beatles"
   },
   "authoring_strategy": "deterministic",
-  "visual_subject": "Warm orange-and-gold sun with a calm smiling face and chunky rays",
-  "source_rationale": "Curated deterministic sun template: the Beatles song's title is taken literally with a bright retro palette; a gentle nearest-neighbour pulse makes the rays breathe. Title keyword 'sun' selected the curated 'sun' template and its 'pulse' animation.",
+  "visual_subject": "Radiant golden sun with chunky coral rays, rosy cheeks, and a playful wink",
+  "source_rationale": "Curated deterministic 16x16 sun: the song's title is taken literally as a flat gold disc with chunky coral rays, rosy cheeks and a wink; authored ray and face poses make the sun shimmer and wink. Title keyword 'sun' selected the curated 'sun' template and its 'authored' animation.",
   "confidence": "high",
   "canvas": {
-    "width": 32,
-    "height": 32
+    "width": 16,
+    "height": 16
   },
   "palette": {
     "K": [
-      92,
-      42,
-      34,
+      76,
+      40,
+      44,
       255
     ],
     "Y": [
       255,
-      214,
+      211,
       78,
-      255
-    ],
-    "O": [
-      249,
-      152,
-      52,
-      255
-    ],
-    "R": [
-      236,
-      104,
-      56,
       255
     ],
     "L": [
       255,
-      242,
-      168,
+      240,
+      170,
       255
     ],
-    "P": [
-      255,
-      132,
+    "O": [
+      247,
+      160,
+      52,
+      255
+    ],
+    "R": [
+      242,
       104,
+      64,
+      255
+    ],
+    "C": [
+      255,
+      126,
+      106,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      235,
       255
     ]
   },
   "grid": [
-    "................................",
-    "................................",
-    "................................",
-    "..............KKKK..............",
-    "........KKK..KRRRRK..KKK........",
-    ".......KRRRK.KRRRRK.KRRRK.......",
-    ".......KRRRKKKKKKKKKKRRRK.......",
-    ".......KRRKKKYYYYYYKKKRRK.......",
-    "........KKKYYYYYYYYYYKKK........",
-    "........KLYYYYYYYYYYYYYK........",
-    ".......KKYYYYYYYYYYYYYYKK.......",
-    ".......KYYYYYYYYYYYYYYYYK.......",
-    "......KKYYYYYYYYYYYYYYYYKK......",
-    "....KKKYYYYYYYYYYYYYYYYYYKKK....",
-    "...KRRKYYYYKYYYYYYYYKYYYYKRRK...",
-    "...KRRKYYYKYKYYYYYYKYKYYYKRRK...",
-    "...KRRKYYYYYYYYYYYYYYYYYYKRRK...",
-    "...KRRKYYYYYYYYYYYYYYYYYYKRRK...",
-    "....KKKYYPPYYYYYYYYYYPPYOKKK....",
-    "......KKYYYYYKYYYYKYYYYOKK......",
-    ".......KYYYYYYKKKKYYYYOOK.......",
-    ".......KKYYYYYPYYPYYYOOKK.......",
-    "........KYYYYYYYYYYYOOOK........",
-    "........KKKYYYYYYYYOOKKK........",
-    ".......KRRKKKYYYYYOKKKRRK.......",
-    ".......KRRRKKKKKKKKKKRRRK.......",
-    ".......KRRRK.KRRRRK.KRRRK.......",
-    "........KKK..KRRRRK..KKK........",
-    "..............KKKK..............",
-    "................................",
-    "................................",
-    "................................"
+    "................",
+    ".......RR.......",
+    "..RR..RRRR..RR..",
+    "..RR..LLYY..RR..",
+    "...RYLLYYYYYR...",
+    "...YLLYYYYYYY...",
+    "..RYLWKYYWKYYR..",
+    ".RYYYKKYYKKYYYR.",
+    ".RYYYYYYYYYYYOR.",
+    "..RYCCKYYKCCOR..",
+    "...YYYYKKYYOO...",
+    "...RYYYYYOOOR...",
+    "..RR..YYOO..RR..",
+    "..RR..RRRR..RR..",
+    ".......RR.......",
+    "................"
   ],
   "animation": {
-    "type": "pulse",
-    "frame_count": 8,
+    "type": "authored",
+    "frame_count": 4,
     "frame_duration_ms": 110,
-    "params": {
-      "amount_percent": 6
-    }
+    "params": {},
+    "frame_durations_ms": [
+      620,
+      110,
+      280,
+      110
+    ]
   },
+  "frames": [
+    {
+      "name": "glow",
+      "grid": [
+        "................",
+        ".......RR.......",
+        "..RR..RRRR..RR..",
+        "..RR..LLYY..RR..",
+        "...RYLLYYYYYR...",
+        "...YLLYYYYYYY...",
+        "..RYLWKYYWKYYR..",
+        ".RYYYKKYYKKYYYR.",
+        ".RYYYYYYYYYYYOR.",
+        "..RYCCKYYKCCOR..",
+        "...YYYYKKYYOO...",
+        "...RYYYYYOOOR...",
+        "..RR..YYOO..RR..",
+        "..RR..RRRR..RR..",
+        ".......RR.......",
+        "................"
+      ]
+    },
+    {
+      "name": "shimmer",
+      "grid": [
+        "................",
+        "................",
+        "......RRRR......",
+        "...R..LLYY..R...",
+        "...RYLLYYYYYR...",
+        "...YLLYYYYYYY...",
+        "..RYLWKYYWKYYR..",
+        "..YYYKKYYKKYYY..",
+        "..YYYYYYYYYYYO..",
+        "..RYCCKYYKCCOR..",
+        "...YYYYKKYYOO...",
+        "...RYYYYYOOOR...",
+        "...R..YYOO..R...",
+        "......RRRR......",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "wink",
+      "grid": [
+        "................",
+        "................",
+        "......RRRR......",
+        "...R..LLYY..R...",
+        "...RYLLYYYYYR...",
+        "...YLLYYYYYYY...",
+        "..RYLYYYYWKYYR..",
+        "..YYYKKYYKKYYY..",
+        "..YYYYYYYYYYYO..",
+        "..RYCYKKKKYCOR..",
+        "...YYYKCCKYOO...",
+        "...RYYYYYOOOR...",
+        "...R..YYOO..R...",
+        "......RRRR......",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "wink-glow",
+      "grid": [
+        "................",
+        ".......RR.......",
+        "..RR..RRRR..RR..",
+        "..RR..LLYY..RR..",
+        "...RYLLYYYYYR...",
+        "...YLLYYYYYYY...",
+        "..RYLYYYYWKYYR..",
+        ".RYYYKKYYKKYYYR.",
+        ".RYYYYYYYYYYYOR.",
+        "..RYCYKKKKYCOR..",
+        "...YYYKCCKYOO...",
+        "...RYYYYYOOOR...",
+        "..RR..YYOO..RR..",
+        "..RR..RRRR..RR..",
+        ".......RR.......",
+        "................"
+      ]
+    }
+  ],
   "provenance": [
     {
       "type": "verified",
@@ -104,8 +184,8 @@
     },
     {
       "type": "interpretation",
-      "note": "Deterministic template 'sun': Title keyword 'sun' selected the curated 'sun' template and its 'pulse' animation."
+      "note": "Deterministic template 'sun': Title keyword 'sun' selected the curated 'sun' template and its 'authored' animation."
     }
   ],
-  "notes": "Pulse uses integer nearest-neighbour sampling about the canvas centre; no blur or antialiasing. Selection: Title keyword 'sun' selected the curated 'sun' template and its 'pulse' animation. Context: The title's literal image gives an immediate, joyful subject; no film association is implied."
+  "notes": "Authored 16x16 frames with per-frame durations (620, 110, 280, 110 ms): glow, shimmer, wink, wink-glow. Rays alternate between full tabs and connected stubs so the light feels alive without scaling the whole icon. Selection: Title keyword 'sun' selected the curated 'sun' template and its 'authored' animation. Context: The title's literal image gives an immediate, joyful subject; no film association is implied."
 }

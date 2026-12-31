@@ -121,6 +121,56 @@ def test_frame_generation_is_deterministic():
         assert first == second
 
 
+def test_each_frame_carries_its_effective_playback_duration():
+    uniform = generate_frames(make_roomy_asset())
+    assert [frame.duration_ms for frame in uniform] == [80] * 8
+
+    timed = make_authored_asset(
+        animation=AnimationConfig(
+            type="authored",
+            frame_count=2,
+            frame_duration_ms=120,
+            params={},
+            frame_durations_ms=(700, 70),
+        )
+    )
+    frames = generate_frames(timed)
+    assert [frame.duration_ms for frame in frames] == [700, 70]
+
+    sparkle = make_asset(
+        animation=AnimationConfig(
+            type="sparkle",
+            frame_count=4,
+            frame_duration_ms=100,
+            params={"points": [{"x": 7, "y": 7}], "color": "D", "duty": 0.5},
+            frame_durations_ms=(360, 110, 110, 110),
+        )
+    )
+    assert [frame.duration_ms for frame in generate_frames(sparkle)] == [360, 110, 110, 110]
+
+
+def test_invalid_per_frame_duration_lists_are_rejected_directly():
+    cases = [
+        ((100,), "provide exactly one duration per frame"),
+        ((100, 100, 100), "provide exactly one duration per frame"),
+        ((100, 95), "multiple of 10"),
+        ((100, 10), "between"),
+        ((100, True), "must be an integer"),
+    ]
+    for durations, message in cases:
+        asset = make_authored_asset(
+            animation=AnimationConfig(
+                type="authored",
+                frame_count=2,
+                frame_duration_ms=120,
+                params={},
+                frame_durations_ms=durations,
+            )
+        )
+        with pytest.raises(AnimationError, match=message):
+            generate_frames(asset)
+
+
 def test_bob_that_would_cross_the_safe_margin_is_rejected():
     asset = make_asset(
         animation=AnimationConfig(

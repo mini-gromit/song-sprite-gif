@@ -154,18 +154,90 @@
         }
       ],
       "interpretations": [
-        "A round green ghost with raised arms wobbling through explicit poses."
+        "A round green ghost with raised arms floating in a bouncy little bob."
       ],
       "candidate_concepts": [
         "friendly green ghost with raised arms",
         "ghost inside a red prohibition circle",
         "proton pack and ghost trap"
       ],
-      "recommended_direction": "A bright green ghost with raised arms and a goofy grin, wobbling through four authored poses.",
+      "recommended_direction": "A bright green ghost with raised arms and a goofy grin, floating in a gentle bob.",
       "rationale": "The song is tied to the film's ghost-comedy identity; a grinning green ghost is the most recognizable compact subject.",
       "confidence": "high",
       "sources": [
         "Wikipedia - Ghostbusters (song)"
+      ]
+    },
+    {
+      "title": "Hedwig's Theme",
+      "artist": "John Williams",
+      "verified_associations": [
+        {
+          "note": "Orchestral piece composed by John Williams that serves as the main theme of the Harry Potter film series; the track is named after Harry Potter's pet owl, Hedwig.",
+          "source": "Wikipedia - Hedwig's Theme"
+        }
+      ],
+      "interpretations": [
+        "A round snowy owl with big amber eyes who glances sideways, blinks, and reopens."
+      ],
+      "candidate_concepts": [
+        "snowy owl glancing sideways and blinking",
+        "owl perched on a letter with a wax seal",
+        "owl in flight with spread wings"
+      ],
+      "recommended_direction": "A round snowy owl with big amber eyes that glances sideways and blinks, keeping the body still so the eyes carry the personality.",
+      "rationale": "The theme is named after Harry Potter's owl Hedwig, so an expressive snowy owl is the most song-specific subject; the action is a sideways glance and a slow blink.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Hedwig's Theme"
+      ]
+    },
+    {
+      "title": "Candle in the Wind",
+      "artist": "Elton John",
+      "verified_associations": [
+        {
+          "note": "Song written by Elton John and Bernie Taupin, originally written in 1973 in honour of Marilyn Monroe; a rewritten 1997 version was a tribute to Diana, Princess of Wales.",
+          "source": "Wikipedia - Candle in the Wind"
+        }
+      ],
+      "interpretations": [
+        "A steady ivory candle in a brass holder whose coral-and-gold flame sways, flares, dips, and leaps."
+      ],
+      "candidate_concepts": [
+        "ivory candle with a flickering flame",
+        "candle in a brass holder with wax drips",
+        "a candle snuffed with a curl of smoke"
+      ],
+      "recommended_direction": "A single ivory candle on a brass holder, with only the flame changing shape through authored poses.",
+      "rationale": "The title gives a literal, instantly readable subject; keeping the candle still and animating only the flame makes the flicker feel natural and focused.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Candle in the Wind"
+      ]
+    },
+    {
+      "title": "Butterfly",
+      "artist": "Crazy Town",
+      "verified_associations": [
+        {
+          "note": "Song by American rap rock band Crazy Town from its debut album The Gift of Game; it samples Red Hot Chili Peppers' 'Pretty Little Ditty' and reached number one on the US Billboard Hot 100 in 2001.",
+          "source": "Wikipedia - Butterfly (Crazy Town song)"
+        }
+      ],
+      "interpretations": [
+        "A violet butterfly with golden forewing spots and coral hindwing spots that opens, half-folds, and closes its wings."
+      ],
+      "candidate_concepts": [
+        "violet butterfly with golden spots flapping its wings",
+        "butterfly landing on a flower",
+        "butterfly silhouette against a bright sky"
+      ],
+      "recommended_direction": "A violet butterfly with golden and coral spots whose wings spread wide, fold up, and reopen in distinct poses.",
+      "rationale": "The song's title gives a clear subject; wing articulation is the action that makes a butterfly icon feel alive at 16x16.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Butterfly (Crazy Town song)"
       ]
     }
   ]

@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Hedwig's Theme",
+    "artist": "John Williams"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Snowy white owl with big amber eyes that glances sideways, blinks, and reopens",
+  "source_rationale": "Hedwig's Theme is named after Harry Potter's owl Hedwig; a round snowy owl with big amber eyes that glances sideways and blinks gives the theme a clear character action at native 16x16.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "D": [
+      124,
+      138,
+      172,
+      255
+    ],
+    "W": [
+      252,
+      250,
+      243,
+      255
+    ],
+    "S": [
+      196,
+      208,
+      228,
+      255
+    ],
+    "E": [
+      232,
+      224,
+      210,
+      255
+    ],
+    "Y": [
+      255,
+      194,
+      64,
+      255
+    ],
+    "K": [
+      52,
+      40,
+      64,
+      255
+    ],
+    "O": [
+      244,
+      146,
+      58,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "...D........D...",
+    "..DDD......DDD..",
+    "..DDDDDDDDDDDD..",
+    ".DWWYYWWWWYYWWD.",
+    ".DWYWKYWWYKWYWD.",
+    ".DWYKKYWWYKKYWD.",
+    ".DWWYYWWWWYYWWD.",
+    ".DSDWWWOOWWWDSD.",
+    "..DSSWWOOWWSSD..",
+    "..DSDWEEEEWDSD..",
+    "...DSSEEEESSD...",
+    "...DSDSEESDSD...",
+    "....DDDDDDDD....",
+    ".....OO..OO.....",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 5,
+    "frame_duration_ms": 70,
+    "params": {},
+    "frame_durations_ms": [
+      700,
+      420,
+      70,
+      150,
+      70
+    ]
+  },
+  "frames": [
+    {
+      "name": "awake",
+      "grid": [
+        "................",
+        "...D........D...",
+        "..DDD......DDD..",
+        "..DDDDDDDDDDDD..",
+        ".DWWYYWWWWYYWWD.",
+        ".DWYWKYWWYKWYWD.",
+        ".DWYKKYWWYKKYWD.",
+        ".DWWYYWWWWYYWWD.",
+        ".DSDWWWOOWWWDSD.",
+        "..DSSWWOOWWSSD..",
+        "..DSDWEEEEWDSD..",
+        "...DSSEEEESSD...",
+        "...DSDSEESDSD...",
+        "....DDDDDDDD....",
+        ".....OO..OO.....",
+        "................"
+      ]
+    },
+    {
+      "name": "glance-left",
+      "grid": [
+        "................",
+        "...D........D...",
+        "..DDD......DDD..",
+        "..DDDDDDDDDDDD..",
+        ".DWWYYWWWWYYWWD.",
+        ".DWWKYYWWWKYYWD.",
+        ".DWKKYYWWKKYYWD.",
+        ".DWWYYWWWWYYWWD.",
+        ".DSDWWWOOWWWDSD.",
+        "..DSSWWOOWWSSD..",
+        "..DSDWEEEEWDSD..",
+        "...DSSEEEESSD...",
+        "...DSDSEESDSD...",
+        "....DDDDDDDD....",
+        ".....OO..OO.....",
+        "................"
+      ]
+    },
+    {
+      "name": "half-blink",
+      "grid": [
+        "................",
+        "...D........D...",
+        "..DDD......DDD..",
+        "..DDDDDDDDDDDD..",
+        ".DWWWWWWWWWWWWD.",
+        ".DWSSSSWWSSSSWD.",
+        ".DWYKKYWWYKKYWD.",
+        ".DWWYYWWWWYYWWD.",
+        ".DSDWWWOOWWWDSD.",
+        "..DSSWWOOWWSSD..",
+        "..DSDWEEEEWDSD..",
+        "...DSSEEEESSD...",
+        "...DSDSEESDSD...",
+        "....DDDDDDDD....",
+        ".....OO..OO.....",
+        "................"
+      ]
+    },
+    {
+      "name": "closed",
+      "grid": [
+        "................",
+        "...D........D...",
+        "..DDD......DDD..",
+        "..DDDDDDDDDDDD..",
+        ".DWWWWWWWWWWWWD.",
+        ".DWSWWSWWSWWSWD.",
+        ".DWSSSSWWSSSSWD.",
+        ".DWWWWWWWWWWWWD.",
+        ".DSDWWWOOWWWDSD.",
+        "..DSSWWOOWWSSD..",
+        "..DSDWEEEEWDSD..",
+        "...DSSEEEESSD...",
+        "...DSDSEESDSD...",
+        "....DDDDDDDD....",
+        ".....OO..OO.....",
+        "................"
+      ]
+    },
+    {
+      "name": "half-open",
+      "grid": [
+        "................",
+        "...D........D...",
+        "..DDD......DDD..",
+        "..DDDDDDDDDDDD..",
+        ".DWWWWWWWWWWWWD.",
+        ".DWSSSSWWSSSSWD.",
+        ".DWYKKYWWYKKYWD.",
+        ".DWWYYWWWWYYWWD.",
+        ".DSDWWWOOWWWDSD.",
+        "..DSSWWOOWWSSD..",
+        "..DSDWEEEEWDSD..",
+        "...DSSEEEESSD...",
+        "...DSDSEESDSD...",
+        "....DDDDDDDD....",
+        ".....OO..OO.....",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Orchestral piece composed by John Williams that serves as the main theme of the Harry Potter film series; the track is named after Harry Potter's pet owl, Hedwig.",
+      "source": "Wikipedia - Hedwig's Theme"
+    },
+    {
+      "type": "interpretation",
+      "note": "A round snowy owl with big amber eyes who glances sideways, blinks, and reopens."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Periwinkle outline and wings keep the snowy owl readable on light backgrounds. Authored frames: 700 ms awake hold, 420 ms sideways glance, then 70/150/70 ms half-blink, closed, half-open; the body stays still while the eyes act."
+}

@@ -1,0 +1,76 @@
+# Visual Guide: Polished 16x16 Animated Icons
+
+This guide turns the visual-quality upgrade into repeatable criteria for future artwork. The animated Yoto icon collection at <https://www.yotoeverything.com/icons/animated> was studied as a quality reference only; none of its artwork is copied or reproduced in this project.
+
+## What the reference collection does well
+
+Eight animated icons from the reference collection were inspected frame by frame with Pillow (owl blinking, butterfly flapping, candle flickering, present popping, alien glowing, ghost floating, star shining, storm cloud flashing). Useful observations:
+
+- **Every icon is native 16x16** - no downscaled illustrations, no hidden extra resolution.
+- **Bold, flat shapes fill most of the canvas.** Icons are built from large connected colour regions with minimal outlines. The silhouette alone usually identifies the subject.
+- **Tiny, deliberate palettes.** The studied icons use roughly 2-10 opaque colours, often 2-3 tones for one material plus one accent. Highlights and shadows are single clean clusters, not dithering.
+- **Faces and key motifs are oversized.** Eyes, flame cores, wings, and faces get the pixels they need; secondary detail is dropped.
+- **Animation is an action, not a transform.** The owl's eyes close and reopen; the butterfly's wings sweep through open, half, and folded poses; the candle body never moves while the flame changes shape; the present lid opens and settles. None of these rely on whole-sprite bouncing or scaling as the main idea.
+- **Timing has rhythm.** Holds of 0.6-2.4 seconds sit next to 70-210 ms action beats. Frame counts stay small (4-12), with per-frame durations rather than padding.
+- **Every frame changes the read.** Adjacent frames differ; loops return naturally to the starting pose.
+
+## Practical criteria for Song Sprite GIF
+
+### 1. Canvas and composition
+- Native 16x16 with a 1px transparent border on every side in every frame.
+- Subject fills about 35-60% of the canvas; keep moving room for rays, wings, ears, or flame.
+- One subject and one action. A strong subject that can *do* something beats a busier static emblem.
+- Use negative space intentionally; do not fill corners with decoration.
+- Break symmetry where it adds personality: one winking eye, an off-centre flame tip, asymmetric spots or highlights.
+
+### 2. Silhouette and pixel placement
+- Check the silhouette as a single solid shape; if it could be confused with an unrelated blob, the pose needs simplification.
+- Build with clean colour clusters and stair-stepped curves; avoid single-pixel noise and jagged 1px bumps.
+- Keep moving parts attached cleanly to the body/anchor.
+- Remove details that vanish at actual 16x16. If it only works enlarged, it does not work.
+
+### 3. Palette, contrast, and shading
+- 5-12 used opaque colours is a good target; fewer is fine when every colour has a job. Do not leave unused palette entries.
+- Use 2-3 tones per material (highlight, base, shade) with a consistent light direction (upper-left light is a safe default).
+- Prefer flat fills and selective dark lines for features/separation over near-black outlines around every shape.
+- Light subjects (snow, wax) need a tinted outline or coloured neighbour shapes to read on light backgrounds.
+- Reserve bright white for glints and sparkle cores; use off-white and tinted darks elsewhere.
+
+### 4. Character and expression
+- Eyes carry tiny characters: 2x2 amber irises with dark pupils and one white glint, or 2x2 dark eyes with a glint.
+- Give the face a clearable beat: a sideways glance, a wink, a slow blink, a small smile, a tongue in an open mouth.
+- Keep the body anchored while the expressive part moves. That contrast reads better than moving everything at once.
+
+### 5. Animation quality
+- Choose authored multi-frame poses when the subject changes shape or pose: wing flap, flame flicker, blink/glance, wink, pop-open, dance.
+- Use procedural motion only where it fits: twinkling sparkles around a star/note, gentle floating for a ghost. Avoid applying generic `bob` or `pulse` to every subject.
+- Plan timing: a resting hold plus quick action beats, for example `[620, 110, 280, 110]` ms for a sun shimmer-and-wink or `[700, 420, 70, 150, 70]` ms for a glance followed by a blink.
+- Keep authored frames small in number but distinct. 4-6 frames usually tell an action better than 10 padded ones.
+- Adjacent frames and the loop seam must differ visibly. Duplicate poses are acceptable only as non-adjacent closing/opening beats (for example, half-closed eyes on the way into and out of a blink).
+- Verify the loop returns to the first pose without a jump in position, size, or expression.
+
+### 6. Review workflow
+1. Validate the asset technically.
+2. Render the GIF and previews.
+3. Look at the GIF at native 16x16 (or a 1:1 frame strip) first: does the subject and action read instantly?
+4. Inspect the enlarged first-frame preview and the all-frame contact sheet: composition, pixel clusters, palette, margins, and pose differences.
+5. Name the single most important weakness. Make at most one targeted refinement.
+6. Approve and store only after native and enlarged inspection.
+
+## Benchmark assets
+
+| Asset | Strategy | Native canvas | Action | Frames | Per-frame durations (ms) |
+| --- | --- | --- | --- | --- | --- |
+| Here Comes the Sun | deterministic | 16x16 | Coral rays flare and settle; the sun winks and laughs | 4 | 620, 110, 280, 110 |
+| Hedwig's Theme | AI-assisted | 16x16 | Snowy owl glances sideways, then blinks and reopens | 5 | 700, 420, 70, 150, 70 |
+| Candle in the Wind | AI-assisted | 16x16 | Flame sways, flares, dips, and leaps while the candle and brass holder stay still | 5 | 380, 110, 130, 110, 120 |
+| Butterfly | AI-assisted | 16x16 | Wings open wide, half-fold, close, and half-open again | 4 | 220, 90, 140, 90 |
+
+Legacy approved assets from schema 1.0 (32x32 samples and the earlier star) remain valid and reusable, but new work should meet the native-16x16 standard above.
+
+## Source files for the benchmark artwork
+
+- Deterministic templates and authored sun frames: `src/song_sprite_gif/templates.py`
+- AI-assisted approved artwork: `assets/sprites/` (owl, candle, butterfly)
+- Benchmark song list: `fixtures/benchmark_songs.json`
+- Rendered outputs (gitignored): `output/benchmark/`

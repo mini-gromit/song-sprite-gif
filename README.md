@@ -2,17 +2,18 @@
 
 Turn songs into tiny, expressive, animated pixel-art sprites.
 
-Song Sprite GIF is a Python CLI that turns song titles and optional artists into distinctive pixel-art artwork and seamless transparent GIF animations. AI makes the creative artwork decisions; Python handles validation, animation, rendering, and reproducibility.
+Song Sprite GIF is a Python CLI that turns song titles and optional artists into distinctive 16x16 pixel-art icons and seamless transparent GIF animations. AI makes the creative artwork decisions; Python handles validation, animation, rendering, and reproducibility.
 
 ## Features
 
-- AI-assisted, song-specific pixel-art authoring through the coding-agent workflow.
-- Fully deterministic authoring from curated templates and procedural drawing helpers.
-- One shared, versioned sprite asset contract for both strategies.
+- Native **16x16** pixel-art icons designed for the small canvas, not downscaled from larger drawings.
+- Polished, subject-specific motion: blinking snowy owl, flickering candle flame, flapping butterfly wings, a sun that shimmers and winks.
+- AI-assisted authoring through the coding-agent workflow, plus a fully deterministic authoring alternative.
+- One shared, versioned sprite asset contract for both strategies (schema 1.1; legacy 1.0 assets stay valid).
+- Per-frame animation timing (`frame_durations_ms`) for natural holds and quick action beats.
 - Reusable library of approved artwork that is never overwritten silently.
-- Procedural animation (`bob`, `sway`, `pulse`, `sparkle`) and explicit authored multi-frame animation.
 - Transparent, infinitely looping GIF output verified by reopening the saved file.
-- Crisp nearest-neighbor previews and all-frame contact sheets.
+- Crisp nearest-neighbor previews and all-frame contact sheets at the same scale.
 - Offline operation: no runtime AI APIs, paid services, or network access.
 - Batch processing for song collections.
 
@@ -32,47 +33,44 @@ pytest
 
 ## Quick Start
 
-The repository ships with seven approved example sprites in `assets/sprites/`, so they can be rendered immediately:
+The repository ships approved examples in `assets/sprites/`, including the four-icon visual benchmark. Render them immediately:
 
 ```bash
 song-sprite list
-song-sprite generate "Eye of the Tiger" --artist "Survivor"
-song-sprite generate "Never Gonna Give You Up" --artist "Rick Astley"
+song-sprite batch fixtures/benchmark_songs.json --out output/benchmark
+song-sprite generate "Here Comes the Sun" --artist "The Beatles"
 ```
 
-Each `generate` writes to `output/<asset-id>/`:
+Each song writes to `<out>/<asset-id>/`:
 
-- `<asset-id>.gif` - native, transparent, infinitely looping GIF.
-- `<asset-id>_preview.png` - first frame enlarged 8x with nearest-neighbor scaling.
-- `<asset-id>_frames.png` - every frame enlarged 4x on a contact sheet.
-- `manifest.json` - asset metadata, animation settings, quality metrics, and verification results.
+- `<asset-id>.gif` - native 16x16 (or legacy canvas size), transparent, infinitely looping GIF.
+- `<asset-id>_preview.png` - first frame enlarged 8x with nearest-neighbor scaling on a checkerboard.
+- `<asset-id>_frames.png` - every frame enlarged 8x on a contact sheet, in loop order.
+- `manifest.json` - asset metadata, per-frame timing, quality metrics, GIF hash, and verification results.
 
-Generate the whole example collection (all approved sprites are reused):
+## Visual Benchmark
 
-```bash
-song-sprite batch fixtures/example_songs.json --out output/examples
-```
+The benchmark demonstrates the project's visual standard at native 16x16. Each icon was designed in one focused pass, refined at most once, validated, inspected at native and enlarged sizes, and approved.
+
+| Song | Strategy | Subject and action | Frames | Per-frame durations (ms) |
+| --- | --- | --- | --- | --- |
+| Here Comes the Sun - The Beatles | Deterministic | Golden sun flares its coral rays and winks with a laughing mouth | 4 | 620, 110, 280, 110 |
+| Hedwig's Theme - John Williams | AI-assisted | Snowy owl glances sideways, then blinks and reopens | 5 | 700, 420, 70, 150, 70 |
+| Candle in the Wind - Elton John | AI-assisted | Ivory candle on a brass dish; only its flame sways, flares, dips, and leaps | 5 | 380, 110, 130, 110, 120 |
+| Butterfly - Crazy Town | AI-assisted | Violet butterfly with gold and coral spots opens, half-folds, and closes its wings | 4 | 220, 90, 140, 90 |
+
+The approved artwork is stored in `assets/sprites/`; the song list is `fixtures/benchmark_songs.json`. See `docs/VISUAL_GUIDE.md` for the reference study and the repeatable quality criteria.
+
+Six earlier approved assets (`fixtures/example_songs.json`) remain in the library as valid schema 1.0 legacy examples. They still render and are reused, but new artwork follows the native-16x16 standard.
 
 ## How It Works
 
 1. Resolve useful song context from the offline catalog or cached metadata.
-2. Select one strong visual subject and an animation approach.
-3. Author or load pixel artwork in the shared sprite contract.
-4. Validate geometry, palette, transparency, color limits, and animation safety.
-5. Generate deterministic animation frames.
-6. Render a transparent GIF, previews, and a manifest, then reopen the GIF to verify it.
-
-### Included examples
-
-| Song | Strategy | Visual subject | Animation |
-| --- | --- | --- | --- |
-| Never Gonna Give You Up - Rick Astley | AI-assisted | Auburn-haired crooner with microphone | `bob` |
-| Thriller - Michael Jackson | AI-assisted | Red-jacketed zombie dancer | `authored` (4 poses) |
-| Ghostbusters - Ray Parker Jr. | AI-assisted | Grinning green ghost | `bob` |
-| Eye of the Tiger - Survivor | Deterministic | Tiger head | `sway` |
-| Twinkle Twinkle Little Star - Traditional | Deterministic | 16x16 smiling star | `sparkle` |
-| Here Comes the Sun - The Beatles | Deterministic | Smiling sun with rays | `pulse` |
-| Under the Sea - Samuel E. Wright | Deterministic | Tropical fish with bubbles | `sway` |
+2. Select one strong subject and a clear action it can perform at 16x16.
+3. Author or load pixel artwork in the shared sprite contract - authored poses when the subject changes shape, procedural motion only for natural secondary movement such as twinkling.
+4. Validate geometry, palette, transparency, color limits, per-frame timing, and animation-safe boundaries.
+5. Generate deterministic animation frames with their durations.
+6. Render a transparent GIF, previews, and a manifest, then reopen the GIF to verify every frame and duration.
 
 ## AI-Assisted Authoring Workflow
 
@@ -80,20 +78,18 @@ AI-assisted authoring is the primary strategy. The Python application does not c
 
 For a new song:
 
-1. **Get context** (offline catalog, plus optional cached research JSON):
+1. **Get context** (offline catalog plus optional cached research JSON):
 
    ```bash
    song-sprite context "Song Title" --artist "Artist"
    song-sprite context "Song Title" --artist "Artist" --json
    ```
 
-2. **Author one design.** Follow `skills/song-context-resolver/SKILL.md` and `skills/pixel-art-authoring/SKILL.md`. Write a complete sprite JSON (character grid, RGBA palette, metadata, animation) to:
+2. **Author one design.** Follow `skills/song-context-resolver/SKILL.md`, `skills/pixel-art-authoring/SKILL.md`, and `skills/pixel-motion-renderer/SKILL.md`. Decide the action, then write one complete native-16x16 sprite JSON (palette, pixel grid, animation, and authored frames with per-frame durations when needed) to:
 
    ```text
    output/staging/<asset-id>/sprite.json
    ```
-
-   For example, `output/staging/never-gonna-give-you-up--rick-astley/sprite.json`. The asset id is the lowercase, hyphenated title and artist joined by `--`.
 
 3. **Validate and preview:**
 
@@ -102,7 +98,7 @@ For a new song:
    song-sprite preview output/staging/<asset-id>/sprite.json
    ```
 
-   Inspect both generated PNGs (`output/previews/<asset-id>/preview.png` and `frames.png`). Technical validity is not visual quality. Refine at most once if the preview shows a real problem.
+   Inspect the native 16x16 result first, then the enlarged `preview.png` and `frames.png` in `output/previews/<asset-id>/`. Technical validity is not visual quality. Make at most one targeted refinement if needed.
 
 4. **Approve and store permanently:**
 
@@ -118,13 +114,13 @@ For a new song:
    song-sprite generate "Song Title" --artist "Artist"
    ```
 
-   Every later `generate` or `batch` reuses the approved asset without any AI involvement. If `generate` is called with the default AI strategy and no approved sprite exists, it exits with an error explaining this workflow instead of fabricating artwork.
+   Every later `generate` or `batch` reuses the approved asset without AI involvement. If `generate` is called with the default AI strategy and no approved sprite exists, it exits with an error explaining this workflow instead of fabricating artwork.
 
-Cached research can be supplied with `--metadata file.json` to `context`, `author`, or `generate`. Metadata can add verified associations, concepts, direction, rationale, and confidence to the offline context. Facts and creative interpretations stay clearly separated. See `docs/SPRITE_CONTRACT.md` for the field reference.
+Cached research can be supplied with `--metadata file.json` to `context`, `author`, or `generate`. Metadata can add verified associations, concepts, direction, rationale, and confidence. Facts and creative interpretations stay clearly separated. See `docs/SPRITE_CONTRACT.md` for the field reference.
 
 ## Deterministic Authoring
 
-The deterministic strategy implements the same authoring interface using curated templates and procedural drawing helpers:
+The deterministic strategy implements the same authoring interface using curated native-16x16 templates and authored frames:
 
 ```bash
 song-sprite author "Here Comes the Sun" --artist "The Beatles"
@@ -133,9 +129,17 @@ song-sprite generate "Here Comes the Sun" --artist "The Beatles" --strategy dete
 
 - `author --strategy deterministic` writes a staged JSON file for inspection and approval.
 - `generate --strategy deterministic` authors, validates, approves, and renders in one step when no approved sprite exists for the song.
-- If an approved sprite already exists for the song, it is reused no matter which strategy authored it. Use `author` followed by `approve --replace` only when you have explicit permission to replace approved artwork.
+- If an approved sprite already exists for the song, it is reused no matter which strategy authored it. Use `author` followed by `approve --replace` only with explicit permission to replace approved artwork.
 
-Templates are chosen from literal title keywords: tiger, star, sun, and sea/ocean/fish match the `tiger`, `star` (16x16), `sun`, and `fish` templates; any other title falls back to sparkling beamed notes.
+Templates are chosen from literal title keywords: tiger, star, sun, and sea/ocean/fish match the `tiger`, `star`, `sun`, and `fish` icons; any other title falls back to a sparkling eighth note.
+
+| Template | Canvas | Animation | Timing (ms) |
+| --- | --- | --- | --- |
+| tiger | 16x16 | Authored glare, half-blink, closed, half-open | 820, 70, 130, 70 |
+| star | 16x16 | Procedural sparkle, 8 frames | 140 each |
+| sun | 16x16 | Authored glow, shimmer, wink, wink-glow | 620, 110, 280, 110 |
+| fish | 16x16 | Authored tail-center, up, center, down | 240, 110, 100, 110 |
+| note | 16x16 | Procedural sparkle around a violet eighth note, 8 frames | 360, 110, 110, 110 per half |
 
 ## Commands
 
@@ -144,7 +148,7 @@ Templates are chosen from literal title keywords: tiger, star, sun, and sea/ocea
 | `song-sprite context TITLE [--artist A] [--metadata F] [--json]` | Resolve offline song context. |
 | `song-sprite author TITLE [--artist A] [--strategy deterministic] [--out F]` | Stage a deterministic sprite JSON file. |
 | `song-sprite validate ASSET [--max-colors N] [--json]` | Technical validation plus advisory quality metrics. |
-| `song-sprite preview ASSET [--out DIR] [--scale N]` | Validate and render enlarged previews. |
+| `song-sprite preview ASSET [--out DIR] [--scale N]` | Validate and render enlarged preview and frame sheet. |
 | `song-sprite approve ASSET [--replace]` | Validate and permanently store approved artwork. |
 | `song-sprite generate TITLE [--artist A] [--strategy ai_assisted\|deterministic] [--out DIR] [--scale N] [--json]` | Reuse or author an asset, then render GIF, previews, and manifest. |
 | `song-sprite batch SONGS.json [--strategy ...] [--out DIR] [--scale N]` | Render a JSON list of songs and write `batch_manifest.json`. |
@@ -154,50 +158,62 @@ Global option `--assets-dir DIR` (before the command) points at a different appr
 
 ## Sprite Asset Format
 
-The canonical asset is JSON built around a character grid and explicit RGBA palette:
+The canonical asset is JSON built around a character grid and explicit RGBA palette. Here is an authored-timing example:
 
 ```json
 {
-  "schema_version": "1.0",
-  "song": {"title": "Song Title", "artist": "Artist"},
-  "authoring_strategy": "ai_assisted",
-  "visual_subject": "One strong recognizable subject",
-  "source_rationale": "Why this subject fits the song",
+  "schema_version": "1.1",
+  "song": {"title": "Here Comes the Sun", "artist": "The Beatles"},
+  "authoring_strategy": "deterministic",
+  "visual_subject": "Radiant golden sun with chunky coral rays, rosy cheeks, and a playful wink",
+  "source_rationale": "The song's title is taken literally as a beaming sun; authored rays and a wink give it warmth and personality.",
   "confidence": "high",
-  "canvas": {"width": 32, "height": 32},
-  "palette": {"K": [28, 24, 40, 255], "A": [240, 140, 60, 255]},
-  "grid": ["................................", "..."],
-  "animation": {"type": "bob", "frame_count": 8, "frame_duration_ms": 100, "params": {"amplitude": 2}}
+  "canvas": {"width": 16, "height": 16},
+  "palette": {"K": [76, 40, 44, 255], "Y": [255, 211, 78, 255], "R": [242, 104, 64, 255]},
+  "grid": ["................", ".......RR.......", "..."],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 110,
+    "frame_durations_ms": [620, 110, 280, 110],
+    "params": {}
+  },
+  "frames": [
+    {"name": "glow", "grid": ["..."]},
+    {"name": "shimmer", "grid": ["..."]},
+    {"name": "wink", "grid": ["..."]},
+    {"name": "wink-glow", "grid": ["..."]}
+  ]
 }
 ```
 
 - `.` is always transparent; every other grid character must be a palette key.
 - Palette colors are opaque RGBA values (alpha 255).
 - Artwork must keep a 1px transparent border on every side, including every authored frame and generated frame.
-- Target 5-12 opaque colors; the default hard limit is 12 (`--max-colors` changes it, up to 255).
-- Authored animation adds `frames`: `[{"name": "pose-name", "grid": [...]}, ...]`.
-- `provenance` and `notes` preserve sources and rationale.
+- Native 16x16 is the default; target 5-12 opaque colors. The default hard limit is 12 (`--max-colors` changes it, up to 255).
+- `animation.frame_durations_ms` is optional; when omitted, every frame uses `frame_duration_ms`. Each duration is a multiple of 10 ms.
 
-See `docs/SPRITE_CONTRACT.md` for validation rules, animation parameters, quality metrics, storage layout, and GIF verification details.
+See `docs/SPRITE_CONTRACT.md` for full validation rules, animation parameters, quality metrics, storage layout, and GIF verification details.
 
 ## Project Structure
 
-- `src/song_sprite_gif/` - Application code: contract, context resolver, planner, authoring strategies, templates, validation, animation, renderer, storage, service, CLI.
-- `assets/sprites/` - Approved, reusable sprite assets (JSON only).
+- `src/song_sprite_gif/` - Application code: contract, context resolver, planner, authoring strategies, 16x16 templates, validation, animation, renderer, storage, service, CLI.
+- `assets/sprites/` - Approved, reusable sprite assets (JSON only): four 16x16 benchmark icons plus six legacy 1.0 examples.
 - `skills/` - Specialized agent instructions, loaded in OpenCode via `opencode.json`.
-- `docs/` - Architecture and sprite contract reference.
+- `docs/` - Architecture, sprite contract reference, and visual guide.
 - `tests/` - Automated tests.
-- `fixtures/` - Offline example song list and development fixtures.
+- `fixtures/` - Offline song lists (`benchmark_songs.json`, `example_songs.json`).
 - `output/` - Generated GIFs, previews, staging files, and manifests (not committed).
 
 ## Project Status
 
-**Working foundation.** The sprite contract, both authoring strategies, validation, procedural and authored animation, verified GIF rendering, reuse, batch processing, CLI, tests, and seven inspected example sprites are in place.
+**Visual quality upgrade complete.** The pipeline defaults to native 16x16 artwork, supports authored multi-frame animation with per-frame timing, renders and verifies every saved GIF frame, and includes four inspected benchmark icons alongside the valid legacy examples.
 
 Known limitations:
 
-- The offline catalog covers the seven example songs; other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.
+- The offline catalog covers ten songs; other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.
 - AI-assisted authoring requires a coding agent working in the repository; Python intentionally cannot generate AI artwork on its own.
 - The deterministic planner matches whole title words only and has five curated templates.
 - GIF frame delays must be multiples of 10 ms (GIF timing resolution), and artwork is limited to 255 opaque colors (254 when consecutive identical frames need a duplicate palette slot).
-- Visual quality beyond the advisory metrics still requires inspecting the generated previews.
+- Visual quality beyond the advisory metrics still requires inspecting native-size and enlarged previews.
+- Legacy 1.0 examples remain at their original 32x32 (or earlier 16x16) designs; the new 16x16 standard applies to new and refined artwork.

@@ -27,11 +27,12 @@ MAX_SPARKLE_POINTS = 16
 
 @dataclass(frozen=True)
 class Frame:
-    """One full-canvas frame of an animated sprite."""
+    """One full-canvas frame of an animated sprite with its playback duration."""
 
     index: int
     name: str
     grid: tuple[str, ...]
+    duration_ms: int = 0
 
 
 def generate_frames(asset: SpriteAsset) -> list[Frame]:
@@ -44,7 +45,7 @@ def generate_frames(asset: SpriteAsset) -> list[Frame]:
             f"Unsupported animation type '{animation_type}'. "
             f"Supported types: {', '.join(SUPPORTED_ANIMATION_TYPES)}."
         )
-    _check_common_config(animation.frame_count, animation.frame_duration_ms)
+    _check_common_config(animation)
 
     params = animation.params
     if not isinstance(params, Mapping):
@@ -54,35 +55,62 @@ def generate_frames(asset: SpriteAsset) -> list[Frame]:
         _require_params(params, set(), animation_type)
         if animation.frame_count != 1:
             raise AnimationError("Animation 'none' must use frame_count 1.")
-        return [Frame(index=0, name="base", grid=asset.grid)]
+        built = [Frame(index=0, name="base", grid=asset.grid)]
+    elif animation_type in ("bob", "sway"):
+        built = _translate_frames(asset)
+    elif animation_type == "pulse":
+        built = _pulse_frames(asset)
+    elif animation_type == "sparkle":
+        built = _sparkle_frames(asset)
+    else:
+        built = _authored_frames(asset)
 
-    if animation_type in ("bob", "sway"):
-        return _translate_frames(asset)
+    durations = animation.effective_durations()
+    return [
+        Frame(
+            index=frame.index,
+            name=frame.name,
+            grid=frame.grid,
+            duration_ms=durations[frame.index],
+        )
+        for frame in built
+    ]
 
-    if animation_type == "pulse":
-        return _pulse_frames(asset)
 
-    if animation_type == "sparkle":
-        return _sparkle_frames(asset)
-
-    return _authored_frames(asset)
-
-
-def _check_common_config(frame_count: int, duration_ms: int) -> None:
+def _check_common_config(animation: Any) -> None:
+    frame_count = animation.frame_count
+    duration_ms = animation.frame_duration_ms
     if not _is_int(frame_count) or not 1 <= frame_count <= MAX_FRAME_COUNT:
         raise AnimationError(
             f"animation.frame_count must be an integer between 1 and {MAX_FRAME_COUNT}."
         )
     if not _is_int(duration_ms):
         raise AnimationError("animation.frame_duration_ms must be an integer.")
+    _check_duration(duration_ms, "animation.frame_duration_ms")
+
+    per_frame = animation.frame_durations_ms
+    if per_frame:
+        if len(per_frame) != frame_count:
+            raise AnimationError(
+                f"animation.frame_durations_ms has {len(per_frame)} entries but frame_count is "
+                f"{frame_count}; provide exactly one duration per frame."
+            )
+        for index, value in enumerate(per_frame):
+            if not _is_int(value):
+                raise AnimationError(
+                    f"animation.frame_durations_ms[{index}] must be an integer."
+                )
+            _check_duration(value, f"animation.frame_durations_ms[{index}]")
+
+
+def _check_duration(duration_ms: int, label: str) -> None:
     if not MIN_FRAME_DURATION_MS <= duration_ms <= MAX_FRAME_DURATION_MS:
         raise AnimationError(
-            "animation.frame_duration_ms must be between "
-            f"{MIN_FRAME_DURATION_MS} and {MAX_FRAME_DURATION_MS} ms."
+            f"{label} must be between {MIN_FRAME_DURATION_MS} and {MAX_FRAME_DURATION_MS} ms."
         )
     if duration_ms % 10 != 0:
         raise AnimationError(
-            "animation.frame_duration_ms must be a multiple of 10 ms so GIF timing is exact."
+            f"{label} must be a multiple of 10 ms so GIF timing is exact."
         )
 
 

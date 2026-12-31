@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Butterfly",
+    "artist": "Crazy Town"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Violet butterfly with golden forewing spots and coral hindwing spots flapping its wings",
+  "source_rationale": "The song's title gives a clear subject; a violet butterfly with golden and coral spots is an original 16x16 design whose wings spread wide, fold up, and reopen in a four-pose flap.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      48,
+      36,
+      82,
+      255
+    ],
+    "P": [
+      150,
+      92,
+      232,
+      255
+    ],
+    "L": [
+      212,
+      180,
+      255,
+      255
+    ],
+    "D": [
+      96,
+      56,
+      176,
+      255
+    ],
+    "Y": [
+      255,
+      214,
+      90,
+      255
+    ],
+    "C": [
+      255,
+      128,
+      150,
+      255
+    ],
+    "W": [
+      255,
+      252,
+      240,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    ".....K....K.....",
+    "......K..K......",
+    "....LLPKKPLL....",
+    "..PLPPPPKPPPLP..",
+    ".PPWYPPPKPPYWPP.",
+    ".PCYYDDPKDDYYCP.",
+    "..DPPD.PK.DPPD..",
+    "...PPDDPKDDPP...",
+    "..PDCCDDKDCCDP..",
+    "..DDCCDDKDCCDD..",
+    "...DDDDDKDDDD...",
+    "....DD.DK.DD....",
+    "................",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 90,
+    "params": {},
+    "frame_durations_ms": [
+      220,
+      90,
+      140,
+      90
+    ]
+  },
+  "frames": [
+    {
+      "name": "wings-open",
+      "grid": [
+        "................",
+        ".....K....K.....",
+        "......K..K......",
+        "....LLPKKPLL....",
+        "..PLPPPPKPPPLP..",
+        ".PPWYPPPKPPYWPP.",
+        ".PCYYDDPKDDYYCP.",
+        "..DPPD.PK.DPPD..",
+        "...PPDDPKDDPP...",
+        "..PDCCDDKDCCDP..",
+        "..DDCCDDKDCCDD..",
+        "...DDDDDKDDDD...",
+        "....DD.DK.DD....",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "wings-half",
+      "grid": [
+        "................",
+        ".....K....K.....",
+        "......K..K......",
+        ".....LPKKPL.....",
+        "...PLPPPKPPLP...",
+        "...WYPDPKDPYW...",
+        "...YYDDPKDDYY...",
+        "....PD.PK.DP....",
+        "....PP.PK.PP....",
+        "...PCCDDKDCCP...",
+        "...DCCDDKDCCD...",
+        "....DD.DK.DD....",
+        ".......DK.......",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "wings-closed",
+      "grid": [
+        "................",
+        ".....K....K.....",
+        "......K..K......",
+        ".....LPKKPL.....",
+        ".....LPPKPL.....",
+        ".....YPPKPY.....",
+        ".....PDPKDP.....",
+        ".....DDPKDD.....",
+        ".....PDPKDP.....",
+        ".....CDDKDC.....",
+        ".....CDDKDC.....",
+        ".....DDDKDD.....",
+        ".....DDDKDD.....",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "wings-half-again",
+      "grid": [
+        "................",
+        ".....K....K.....",
+        "......K..K......",
+        ".....LPKKPL.....",
+        "...PLPPPKPPLP...",
+        "...WYPDPKDPYW...",
+        "...YYDDPKDDYY...",
+        "....PD.PK.DP....",
+        "....PP.PK.PP....",
+        "...PCCDDKDCCP...",
+        "...DCCDDKDCCD...",
+        "....DD.DK.DD....",
+        ".......DK.......",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Song by American rap rock band Crazy Town from its debut album The Gift of Game; it samples Red Hot Chili Peppers' 'Pretty Little Ditty' and reached number one on the US Billboard Hot 100 in 2001.",
+      "source": "Wikipedia - Butterfly (Crazy Town song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A violet butterfly with golden forewing spots and coral hindwing spots that opens, half-folds, and closes its wings."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored wing poses: open (220 ms), half (90 ms), closed (140 ms), half again (90 ms). Antennae, head, and body stay anchored while the wings spread, fold up, and reopen; duplicate half poses are non-adjacent so the GIF keeps all four frames."
+}

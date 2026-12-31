@@ -131,17 +131,21 @@ def test_deterministic_generate_authors_stores_then_reuses(service, tmp_path):
     assert first.reused is False
     assert first.asset.authoring_strategy == STRATEGY_DETERMINISTIC
     assert first.asset_id == "eye-of-the-tiger--survivor"
-    assert first.asset.animation.type == "sway"
-    assert first.asset.animation.frame_count == 8
+    assert first.asset.animation.type == "authored"
+    assert first.asset.animation.frame_count == 4
+    assert first.asset.animation.effective_durations() == (820, 70, 130, 70)
+    assert (first.asset.width, first.asset.height) == (16, 16)
     assert first.stored_path == service.store.root / first.asset_id / "sprite.json"
     assert first.stored_path.read_text(encoding="utf-8") == first.asset.to_json()
     assert sorted(p.name for p in first.stored_path.parent.iterdir()) == ["sprite.json"]
 
     assert first.render.manifest["asset_reused"] is False
-    assert first.render.manifest["gif"]["width"] == 32
-    assert first.render.manifest["gif"]["height"] == 32
-    assert first.render.manifest["gif"]["frame_count"] == 8
-    assert first.render.manifest["gif"]["frame_duration_ms"] == 90
+    assert first.render.manifest["gif"]["width"] == 16
+    assert first.render.manifest["gif"]["height"] == 16
+    assert first.render.manifest["gif"]["frame_count"] == 4
+    assert first.render.manifest["gif"]["frame_duration_ms"] == 70
+    assert first.render.manifest["gif"]["frame_durations_ms"] == [820, 70, 130, 70]
+    assert first.render.manifest["gif"]["cycle_duration_ms"] == 1090
     assert first.render.manifest["gif"]["verified"] is True
 
     gif_bytes = first.render.gif_path.read_bytes()
@@ -226,7 +230,8 @@ def test_author_stages_deterministic_assets_and_rejects_runtime_ai(service, tmp_
     assert staged.path == expected_relative
     assert (tmp_path / staged.path).is_file()
     assert staged.asset.authoring_strategy == STRATEGY_DETERMINISTIC
-    assert staged.asset.animation.type == "pulse"
+    assert staged.asset.animation.type == "authored"
+    assert (staged.asset.width, staged.asset.height) == (16, 16)
     assert staged.quality.ok
     assert service.list_assets() == []  # staging is not approval
 
@@ -234,12 +239,14 @@ def test_author_stages_deterministic_assets_and_rejects_runtime_ai(service, tmp_
         "Eye of the Tiger", "Survivor", strategy=STRATEGY_DETERMINISTIC, out_path=tmp_path / "custom" / "tiger.json"
     )
     assert custom.path == tmp_path / "custom" / "tiger.json"
-    assert custom.asset.animation.type == "sway"
+    assert custom.asset.animation.type == "authored"
+    assert (custom.asset.width, custom.asset.height) == (16, 16)
 
     preview = service.preview_file(staged.path, out_dir=tmp_path / "pv", scale=4)
-    assert preview.frame_count == 8
+    assert preview.frame_count == 4
+    assert preview.frame_durations_ms == (620, 110, 280, 110)
     with Image.open(preview.preview_path) as image:
-        assert image.size == (128, 128)
+        assert image.size == (64, 64)
 
     stored = service.approve(staged.path)
     assert stored.asset == staged.asset
@@ -320,7 +327,7 @@ def test_batch_deterministic_then_reuses_all_songs(service, tmp_path):
         gifs[entry.asset_id] = gif_path.read_bytes()
 
     with Image.open(out_root / first.entries[0].preview) as image:
-        assert image.size == (256, 256)
+        assert image.size == (128, 128)  # 16x16 tiger at scale 8
     with Image.open(out_root / first.entries[1].preview) as image:
         assert image.size == (128, 128)  # 16x16 star at scale 8
 
@@ -470,7 +477,7 @@ def test_cli_full_workflow_author_validate_preview_approve_reuse(tmp_path, capsy
     code, out, err = run_cli(capsys, *base, "validate", str(staged))
     assert code == 0
     assert "VALID: Twinkle Twinkle Little Star - Traditional | deterministic | 16x16" in out
-    assert "animation=sparkle (8 frames, 140 ms)" in out
+    assert "animation=sparkle (8 frames, 140 ms per frame)" in out
     assert "Advisory findings: none" in out
 
     code, out, err = run_cli(capsys, *base, "preview", str(staged))
@@ -613,16 +620,18 @@ def test_cli_generate_deterministic_with_output_and_scale_options(tmp_path, caps
     assert (out_root / slug / f"{slug}_preview.png").is_file()
     assert (out_root / slug / f"{slug}_frames.png").is_file()
     assert (out_root / slug / "manifest.json").is_file()
-    assert "8 frames, 90 ms per frame (verified after reopening)" in out
+    assert "authored, 4 frames, per-frame 820, 70, 130, 70 ms (1090 ms loop) (verified after reopening)" in out
 
     manifest = json.loads((out_root / slug / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["asset_reused"] is False
     assert manifest["preview"]["scale"] == 4
-    assert manifest["contact_sheet"]["scale"] == 2
+    assert manifest["contact_sheet"]["scale"] == 4
+    assert manifest["gif"]["frame_durations_ms"] == [820, 70, 130, 70]
+    assert manifest["gif"]["cycle_duration_ms"] == 1090
     with Image.open(out_root / slug / f"{slug}_preview.png") as image:
-        assert image.size == (128, 128)
+        assert image.size == (64, 64)
     with Image.open(out_root / slug / f"{slug}_frames.png") as image:
-        assert image.size == (276, 140)
+        assert image.size == (296, 80)
 
     code, out, err = run_cli(
         capsys, *base, "generate", "Eye of the Tiger", "--artist", "Survivor", "--out", str(out_root)

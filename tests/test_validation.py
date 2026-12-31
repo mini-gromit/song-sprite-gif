@@ -46,7 +46,44 @@ def test_both_authoring_strategies_are_technically_valid():
 def test_unsupported_schema_version_is_rejected():
     result = validate_asset(make_asset(schema_version="0.9"))
     assert "unsupported_schema_version" in result.codes()
-    assert "Supported: 1.0" in result.issues[0].message
+    assert "Supported: 1.0, 1.1" in result.issues[0].message
+
+
+def test_legacy_1_0_assets_remain_valid_alongside_1_1_assets():
+    legacy = make_asset(schema_version="1.0")
+    current = make_asset(schema_version="1.1")
+    assert validate_asset(legacy).is_valid
+    assert validate_asset(current).is_valid
+
+
+def test_per_frame_durations_are_validated():
+    base = make_authored_asset().animation
+    assert base.frame_durations_ms == ()
+    valid = make_authored_asset(
+        animation=AnimationConfig(
+            type="authored",
+            frame_count=2,
+            frame_duration_ms=120,
+            params={},
+            frame_durations_ms=(700, 70),
+        )
+    )
+    assert validate_asset(valid).is_valid
+
+    for bad_durations in ((100,), (100, 120, 140), (100, 95), (100, 10), (100, 70_000), (100, True)):
+        candidate = make_authored_asset(
+            animation=AnimationConfig(
+                type="authored",
+                frame_count=2,
+                frame_duration_ms=120,
+                params={},
+                frame_durations_ms=bad_durations,
+            )
+        )
+        result = validate_asset(candidate)
+        assert "animation" in result.codes(), bad_durations
+        issue = next(issue for issue in result.issues if issue.code == "animation")
+        assert "frame_durations_ms" in issue.message
 
 
 @pytest.mark.parametrize(

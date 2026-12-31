@@ -11,9 +11,11 @@ import pytest
 from song_sprite_gif.errors import ContractError
 from song_sprite_gif.models import (
     AUTHORING_STRATEGIES,
+    DEFAULT_CANVAS_SIZE,
     SCHEMA_VERSION,
     STRATEGY_AI,
     STRATEGY_DETERMINISTIC,
+    SUPPORTED_SCHEMA_VERSIONS,
     AnimationConfig,
     AuthoredFrame,
     ProvenanceEntry,
@@ -26,15 +28,17 @@ from support import BASE_GRID, make_asset, make_authored_asset
 
 
 def test_schema_version_and_strategies_are_exposed():
-    assert SCHEMA_VERSION == "1.0"
+    assert SCHEMA_VERSION == "1.1"
+    assert SUPPORTED_SCHEMA_VERSIONS == {"1.0", "1.1"}
     assert AUTHORING_STRATEGIES == {"ai_assisted", "deterministic"}
+    assert DEFAULT_CANVAS_SIZE == 16
 
 
 def test_asset_round_trips_through_json_with_all_optional_fields():
     asset = make_authored_asset()
     payload = asset.to_dict()
 
-    assert payload["schema_version"] == "1.0"
+    assert payload["schema_version"] == "1.1"
     assert payload["song"] == {"title": "Mini Song", "artist": "Test Artist"}
     assert payload["authoring_strategy"] == "ai_assisted"
     assert payload["confidence"] == "high"
@@ -109,6 +113,18 @@ def test_artist_is_optional_in_song_metadata():
         (lambda d: d["animation"].update(frame_count="4"), "frame_count must be an integer"),
         (lambda d: d["animation"].update(params=[]), "params must be an object"),
         (lambda d: d["animation"].pop("type"), "animation.type must be a string"),
+        (
+            lambda d: d["animation"].update(frame_durations_ms=100),
+            "frame_durations_ms must be a list of integers",
+        ),
+        (
+            lambda d: d["animation"].update(frame_durations_ms=[100, "120"]),
+            "frame_durations_ms must be a list of integers",
+        ),
+        (
+            lambda d: d["animation"].update(frame_durations_ms=[100, True]),
+            "frame_durations_ms must be a list of integers",
+        ),
         (lambda d: d.update(frames={}), "asset.frames must be a list"),
         (lambda d: d.update(frames=[{"name": "a"}]), "frames[0].grid"),
         (lambda d: d.update(provenance={}), "asset.provenance must be a list"),
@@ -194,4 +210,54 @@ def test_strategy_constants_used_by_animation_config():
     assert animation.frame_count == 8
     assert animation.params == {"amplitude": 2}
     assert animation.to_dict()["params"] == {"amplitude": 2}
+    assert "frame_durations_ms" not in animation.to_dict()
+    assert animation.effective_durations() == (90,) * 8
+    assert animation.timing_summary() == "90 ms per frame"
     assert STRATEGY_AI != STRATEGY_DETERMINISTIC
+
+
+def test_per_frame_durations_round_trip_and_summary():
+    animation = AnimationConfig(
+        type="authored",
+        frame_count=3,
+        frame_duration_ms=100,
+        params={},
+        frame_durations_ms=(700, 70, 140),
+    )
+    payload = animation.to_dict()
+    assert payload["frame_durations_ms"] == [700, 70, 140]
+    assert payload["frame_duration_ms"] == 100
+    restored = AnimationConfig.from_dict(payload)
+    assert restored == animation
+    assert restored.effective_durations() == (700, 70, 140)
+    assert restored.timing_summary() == "per-frame 700, 70, 140 ms (910 ms loop)"
+
+
+def test_schema_1_0_assets_without_per_frame_durations_remain_supported():
+    payload = make_asset().to_dict()
+    payload["schema_version"] = "1.0"
+    payload["animation"] = {
+        "type": "bob",
+        "frame_count": 4,
+        "frame_duration_ms": 100,
+        "params": {"amplitude": 1},
+    }
+    restored = SpriteAsset.from_dict(payload)
+    assert restored.schema_version == "1.0"
+    assert restored.animation.frame_durations_ms == ()
+    assert restored.animation.effective_durations() == (100, 100, 100, 100)
+    assert SpriteAsset.from_json(restored.to_json()) == restored
+
+
+def test_optional_frame_durations_are_omitted_when_uniform():
+    asset = make_asset(
+        animation=AnimationConfig(
+            type="authored",
+            frame_count=2,
+            frame_duration_ms=120,
+            params={},
+            frame_durations_ms=(),
+        )
+    )
+    assert "frame_durations_ms" not in asset.to_dict()["animation"]
+    assert asset.animation.effective_durations() == (120, 120)

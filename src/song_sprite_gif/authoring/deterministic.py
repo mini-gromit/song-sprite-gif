@@ -44,7 +44,7 @@ class DeterministicAuthoring(AuthoringStrategy):
             palette=dict(artwork.palette),
             grid=artwork.grid,
             animation=plan.animation,
-            frames=(),
+            frames=artwork.frames,
             provenance=tuple(provenance),
             notes=(
                 f"{artwork.notes} Selection: {plan.rationale} "

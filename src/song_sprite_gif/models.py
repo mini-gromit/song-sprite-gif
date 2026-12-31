@@ -17,8 +17,8 @@ from typing import Any
 
 from .errors import ContractError
 
-SCHEMA_VERSION = "1.0"
-SUPPORTED_SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION})
+SCHEMA_VERSION = "1.1"
+SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.0", SCHEMA_VERSION})
 
 STRATEGY_AI = "ai_assisted"
 STRATEGY_DETERMINISTIC = "deterministic"
@@ -28,7 +28,7 @@ CONFIDENCE_LEVELS = frozenset({"high", "medium", "low"})
 PROVENANCE_TYPES = frozenset({"verified", "interpretation"})
 
 TRANSPARENT = "."
-DEFAULT_CANVAS_SIZE = 32
+DEFAULT_CANVAS_SIZE = 16
 MIN_CANVAS_SIZE = 8
 MAX_CANVAS_SIZE = 128
 DEFAULT_MAX_OPAQUE_COLORS = 12
@@ -142,20 +142,42 @@ class AnimationConfig:
     frame_count: int
     frame_duration_ms: int
     params: Mapping[str, Any] = field(default_factory=dict)
+    frame_durations_ms: tuple[int, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "type": self.type,
             "frame_count": self.frame_count,
             "frame_duration_ms": self.frame_duration_ms,
             "params": dict(self.params),
         }
+        if self.frame_durations_ms:
+            payload["frame_durations_ms"] = list(self.frame_durations_ms)
+        return payload
+
+    def effective_durations(self) -> tuple[int, ...]:
+        """Per-frame timing to use for playback and GIF encoding."""
+        if self.frame_durations_ms:
+            return tuple(self.frame_durations_ms)
+        return (self.frame_duration_ms,) * self.frame_count
+
+    def timing_summary(self) -> str:
+        """Compact human-readable timing, used by CLI output."""
+        durations = self.effective_durations()
+        if not durations:
+            return "no frames"
+        if len(set(durations)) == 1:
+            return f"{durations[0]} ms per frame"
+        joined = ", ".join(str(value) for value in durations)
+        return f"per-frame {joined} ms ({sum(durations)} ms loop)"
 
     @classmethod
     def from_dict(cls, data: Any, location: str = "animation") -> "AnimationConfig":
         mapping = _require_mapping(data, location)
         _reject_unknown_keys(
-            mapping, {"type", "frame_count", "frame_duration_ms", "params"}, location
+            mapping,
+            {"type", "frame_count", "frame_duration_ms", "params", "frame_durations_ms"},
+            location,
         )
         animation_type = mapping.get("type")
         frame_count = mapping.get("frame_count")
@@ -169,11 +191,23 @@ class AnimationConfig:
             raise ContractError(f"{location}.frame_duration_ms must be an integer")
         if not isinstance(params, Mapping):
             raise ContractError(f"{location}.params must be an object")
+        raw_durations = mapping.get("frame_durations_ms")
+        if raw_durations is None:
+            frame_durations: tuple[int, ...] = ()
+        else:
+            if not isinstance(raw_durations, list) or not all(
+                _is_int(value) for value in raw_durations
+            ):
+                raise ContractError(
+                    f"{location}.frame_durations_ms must be a list of integers"
+                )
+            frame_durations = tuple(raw_durations)
         return cls(
             type=animation_type,
             frame_count=frame_count,
             frame_duration_ms=duration,
             params=dict(params),
+            frame_durations_ms=frame_durations,
         )
 
 

@@ -29,9 +29,9 @@ AI-assisted authoring is the primary creative workflow.
 
 Use the coding agent to:
 - Interpret available song context.
-- Select one strong visual subject.
-- Create pixel artwork.
-- Consider animation when composing the artwork.
+- Select one strong visual subject and a clear action it can perform.
+- Create pixel artwork designed for native 16x16 viewing.
+- Compose with the intended animation in mind.
 - Refine artwork only when a meaningful quality issue exists.
 
 Efficiency requirements:
@@ -45,23 +45,29 @@ Efficiency requirements:
 
 AI makes creative decisions. Python handles validation, transformations, animation, and rendering.
 
+Quality reference: the animated Yoto icon collection (https://www.yotoeverything.com/icons/animated) is a visual bar for economy, personality, and readable motion at tiny sizes. Study its principles; never copy or reproduce its artwork.
+
 ## Artwork requirements
 
-- Default canvas: 32x32 pixels.
-- Support configurable dimensions, including 16x16.
+- **Default and primary canvas: 16x16 pixels.** Artwork must be designed natively for 16x16, not downscaled from a larger drawing.
+- Larger canvases (including legacy 32x32 assets) remain supported where genuinely needed or for backward compatibility; they are not the default.
 - Transparent RGBA background.
 - Crisp pixel-art edges.
 - Nearest-neighbor scaling only.
 - No antialiasing or blurred pixels.
 - Configurable opaque color limits.
-- Target approximately 5-12 opaque colors.
-- Strong silhouettes and effective canvas occupancy.
-- Animation-safe margins.
-- No silent clipping.
+- Target approximately 5-12 opaque colors, each with a clear role.
+- Strong silhouettes and effective canvas occupancy (typically 35-60% of a 16x16 canvas).
+- Bold, connected color blocks and intentional clusters of 2-4 pixels; avoid random stray pixels, noise, and generic emoji-like forms.
+- Selective shading and highlights with a consistent light direction; avoid outlining every shape.
+- Expressive faces/personality where the subject allows (eyes with glints, winks, small mouths, cheeks).
+- Purposeful asymmetry and negative space; avoid mechanical mirror symmetry.
+- Animation-safe margins and no silent clipping: every pose keeps a 1px transparent border on all sides.
+- Details must remain readable at actual 16x16 size; remove anything that turns to noise at 1x.
 
-Use a structured pixel-grid representation as the initial canonical artwork format.
+Use a structured pixel-grid representation with an explicit RGBA palette as the canonical artwork format (schema 1.1; legacy 1.0 assets stay valid).
 
-Support authored animation frames where actual pose changes materially improve the result.
+Support authored multi-frame poses where actual changes to shape or pose improve the result, with per-frame durations. Keep animation metadata separate from artwork data.
 
 ## Song context
 
@@ -71,15 +77,17 @@ Distinguish verified facts from creative interpretations.
 
 Use available metadata and cached research efficiently.
 
+Recommend both a visual subject and a clear action the subject can perform at 16x16.
+
 Do not download or retain full copyrighted lyrics. Use short contextual concepts rather than reproducing lyrics.
 
-External services must be optional and have graceful failure handling.
+External services must be optional and have graceful failure handling. The application and its tests must work offline.
 
 ## Asset management
 
 Approved assets must be saved and reusable.
 
-Never silently overwrite an approved sprite.
+Never silently overwrite an approved sprite. Replacement requires explicit permission (`--replace` / `replace=True`).
 
 Preserve:
 - Song title and artist.
@@ -87,26 +95,33 @@ Preserve:
 - Authoring strategy.
 - Source rationale.
 - Sprite contract version.
-- Artwork and palette.
-- Animation configuration.
+- Artwork and palette (and authored frames when present).
+- Animation configuration and per-frame timing.
 - Relevant provenance and notes.
 
-Keep temporary output and previews separate from permanent assets.
+Keep temporary output and previews separate from permanent assets. Only `sprite.json` belongs in `assets/sprites/<asset-id>/`.
 
 ## Animation and rendering
 
 Use Pillow.
 
-Support:
+Animation should give each subject personality and communicate what it is doing:
+- Use authored multi-frame poses when the action changes shape or pose (blinking/glancing owl, flickering candle flame with a still body, butterfly wing flap, winking sun, pop-open props).
+- Use procedural motion (`bob`, `sway`, `pulse`, `sparkle`) only for natural secondary movement such as floating or twinkling.
+- Do not apply the same generic bobbing or pulsing to every subject as a substitute for meaningful animation.
+- Keep an anchor stable while the moving part acts.
+- Use natural timing: resting holds (hundreds of ms) plus quick action beats (tens to ~150 ms) through `frame_durations_ms`, rather than padding frame count.
+- Every frame should contribute; adjacent frames including the loop seam must differ visibly. Use non-adjacent duplicate poses only when they are genuine closing/opening beats.
+- 3-6 well-chosen poses usually beat a long uniform loop.
+
+Technical requirements:
 - Procedural animation.
 - Authored multi-frame animation.
 - Seamless looping.
 - Transparent GIF output.
-- Enlarged nearest-neighbor previews.
-
-Verify actual saved GIF frames by reopening generated files.
-
-Ensure correct transparency, palette indexing, disposal, frame duration, and infinite looping.
+- Enlarged nearest-neighbor previews and all-frame contact sheets at the same scale.
+- Deterministic output, verified by reopening saved GIFs (dimensions, frame count, per-frame durations, infinite looping, transparency index, disposal, actual RGBA frames).
+- Legacy 1.0 assets render through the same pipeline.
 
 ## Quality standards
 
@@ -114,14 +129,15 @@ Technical validity alone is not sufficient.
 
 Prioritize:
 1. Song-specific recognizability.
-2. Visual clarity.
-3. Strong composition.
-4. Effective canvas occupancy.
-5. Attractive pixel-art style.
-6. Animation quality.
-7. Technical correctness.
+2. Strong silhouette and visual clarity at native 16x16.
+3. Intentional composition and pixel placement.
+4. Effective canvas occupancy and negative space.
+5. Deliberate palette, contrast, shading, and highlights.
+6. Expressive character and subject-specific action.
+7. Animation timing and seamless loop quality.
+8. Technical correctness.
 
-Inspect artwork at native size and enlarged preview size.
+Inspect artwork at actual 16x16 size first, then at enlarged preview and all-frame contact-sheet size. A technically valid but visually weak or generically animated sprite is not complete.
 
 ## Development practices
 
@@ -133,6 +149,7 @@ Inspect artwork at native size and enlarged preview size.
 - Maintain offline fixtures.
 - Test both authoring strategies.
 - Avoid unnecessary configuration.
+- Preserve backward compatibility where practical (schema 1.0 assets remain readable).
 - Do not commit generated GIFs, previews, caches, or temporary output.
 
 ## Agent workflow
@@ -144,10 +161,8 @@ Skills:
 - pixel-art-authoring
 - pixel-motion-renderer
 
-Follow the repository architecture and existing implementation conventions.
+Follow the repository architecture and existing implementation conventions. See `docs/VISUAL_GUIDE.md` for the practical visual standard and `docs/SPRITE_CONTRACT.md` for the asset and animation contract.
 
 Do not stop for routine decisions.
 
-Do not claim visual quality has been verified without inspecting generated previews.
-
-Report actual test results and known limitations.
+Do not claim visual quality has been verified without inspecting generated previews. Report actual test results and known limitations.

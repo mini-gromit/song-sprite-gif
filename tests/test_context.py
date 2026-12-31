@@ -29,6 +29,9 @@ CATALOG_SONGS = [
     ("Here Comes the Sun", "The Beatles"),
     ("Under the Sea", "Samuel E. Wright"),
     ("Ghostbusters", "Ray Parker Jr."),
+    ("Hedwig's Theme", "John Williams"),
+    ("Candle in the Wind", "Elton John"),
+    ("Butterfly", "Crazy Town"),
 ]
 
 
@@ -64,6 +67,18 @@ def test_catalog_facts_are_song_specific_and_sourced(resolver):
 
     ghost = resolver.resolve("Ghostbusters", "Ray Parker Jr.")
     assert any("1984" in item.note for item in ghost.verified_associations)
+
+    owl = resolver.resolve("Hedwig's Theme", "John Williams")
+    assert any("Harry Potter" in item.note and "Hedwig" in item.note for item in owl.verified_associations)
+    assert "Wikipedia - Hedwig's Theme" in owl.sources
+
+    candle = resolver.resolve("Candle in the Wind", "Elton John")
+    assert any("Marilyn Monroe" in item.note for item in candle.verified_associations)
+    assert any("Diana" in item.note for item in candle.verified_associations)
+
+    butterfly = resolver.resolve("Butterfly", "Crazy Town")
+    assert any("Pretty Little Ditty" in item.note for item in butterfly.verified_associations)
+    assert any("Billboard Hot 100" in item.note for item in butterfly.verified_associations)
 
 
 def test_artist_is_optional_and_filled_from_catalog(resolver):

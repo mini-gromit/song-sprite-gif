@@ -64,6 +64,7 @@ class PreviewResult:
     contact_sheet_path: Path
     frame_count: int
     frame_duration_ms: int
+    frame_durations_ms: tuple[int, ...]
 
 
 @dataclass(frozen=True)
@@ -203,7 +204,7 @@ class SongSpriteService:
         preview_path = target_dir / "preview.png"
         sheet_path = target_dir / "frames.png"
         write_preview_png(frames_rgba[0], scale, preview_path)
-        write_contact_sheet_png(frames_rgba, max(1, scale // 2), sheet_path)
+        write_contact_sheet_png(frames_rgba, scale, sheet_path)
         return PreviewResult(
             asset=asset,
             quality=quality,
@@ -212,6 +213,7 @@ class SongSpriteService:
             contact_sheet_path=sheet_path,
             frame_count=len(frames),
             frame_duration_ms=asset.animation.frame_duration_ms,
+            frame_durations_ms=tuple(frame.duration_ms for frame in frames),
         )
 
     def approve(

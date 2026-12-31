@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -175,14 +176,14 @@ def write_gif(
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     indexed_frames, _ = build_gif_frames(asset, frames)
-    duration = asset.animation.frame_duration_ms
+    durations = [frame.duration_ms for frame in frames]
     try:
         indexed_frames[0].save(
             target,
             format="GIF",
             save_all=True,
             append_images=indexed_frames[1:],
-            duration=duration,
+            duration=durations,
             loop=0,
             transparency=0,
             disposal=GIF_DISPOSAL,
@@ -193,7 +194,7 @@ def write_gif(
         raise RenderingError(f"Cannot write GIF '{target}': {exc}") from exc
 
     expected = expected_rgba if expected_rgba is not None else asset_frames_rgba(asset, frames)
-    verification = verify_gif(target, expected, duration)
+    verification = verify_gif(target, expected, durations)
     verification["sha256"] = _sha256(target)
     verification["size_bytes"] = target.stat().st_size
     return verification
@@ -202,9 +203,23 @@ def write_gif(
 def verify_gif(
     path: str | Path,
     expected_frames: list[Image.Image],
-    expected_duration_ms: int,
+    expected_duration_ms: int | Sequence[int],
 ) -> dict[str, Any]:
-    """Reopen a saved GIF and check every rendered frame against expectations."""
+    """Reopen a saved GIF and check every rendered frame against expectations.
+
+    ``expected_duration_ms`` may be one uniform duration or a per-frame sequence.
+    """
+    if isinstance(expected_duration_ms, bool):
+        raise RenderingError("Expected GIF durations must be an integer or a sequence of integers.")
+    if isinstance(expected_duration_ms, int):
+        expected_durations = [expected_duration_ms] * len(expected_frames)
+    else:
+        expected_durations = list(expected_duration_ms)
+        if len(expected_durations) != len(expected_frames):
+            raise RenderingError(
+                f"Expected {len(expected_frames)} frame durations, got "
+                f"{len(expected_durations)}."
+            )
     target = Path(path)
     try:
         with Image.open(target) as image:
@@ -243,10 +258,11 @@ def verify_gif(
             for index in range(frame_count):
                 image.seek(index)
                 duration = image.info.get("duration")
-                if duration != expected_duration_ms:
+                expected_duration = expected_durations[index]
+                if duration != expected_duration:
                     raise RenderingError(
                         f"Saved GIF frame {index} duration is {duration!r} ms; expected "
-                        f"{expected_duration_ms} ms."
+                        f"{expected_duration} ms."
                     )
                 disposal = getattr(image, "disposal_method", None)
                 if disposal != GIF_DISPOSAL:
@@ -270,7 +286,8 @@ def verify_gif(
         "width": width,
         "height": height,
         "frame_count": frame_count,
-        "frame_duration_ms": expected_duration_ms,
+        "frame_durations_ms": expected_durations,
+        "cycle_duration_ms": sum(expected_durations),
         "loop": 0,
         "transparent_index": 0,
         "disposal": GIF_DISPOSAL,
@@ -403,7 +420,7 @@ def render_asset_to_directory(
     gif_info = write_gif(asset, frames, target_dir / gif_name, expected_rgba=frames_rgba)
 
     preview_size = write_preview_png(frames_rgba[0], scale, target_dir / preview_name)
-    sheet_scale = max(1, scale // 2)
+    sheet_scale = scale
     sheet_w, sheet_h, cols, rows = write_contact_sheet_png(
         frames_rgba, sheet_scale, target_dir / sheet_name
     )
@@ -475,7 +492,9 @@ def _build_manifest(
             "width": gif_info["width"],
             "height": gif_info["height"],
             "frame_count": gif_info["frame_count"],
-            "frame_duration_ms": gif_info["frame_duration_ms"],
+            "frame_duration_ms": asset.animation.frame_duration_ms,
+            "frame_durations_ms": gif_info["frame_durations_ms"],
+            "cycle_duration_ms": gif_info["cycle_duration_ms"],
             "loop": gif_info["loop"],
             "transparent_index": gif_info["transparent_index"],
             "disposal": gif_info["disposal"],

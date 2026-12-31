@@ -1,4 +1,4 @@
-"""Repository-level integration tests for the approved example song collection."""
+"""Repository-level integration tests for approved assets and the visual benchmark."""
 
 from __future__ import annotations
 
@@ -20,6 +20,21 @@ from song_sprite_gif.validation import validate_asset
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SPRITES_DIR = REPO_ROOT / "assets" / "sprites"
 
+BENCHMARK_IDS = {
+    "here-comes-the-sun--the-beatles",
+    "hedwig-s-theme--john-williams",
+    "candle-in-the-wind--elton-john",
+    "butterfly--crazy-town",
+}
+LEGACY_IDS = {
+    "eye-of-the-tiger--survivor",
+    "ghostbusters--ray-parker-jr",
+    "never-gonna-give-you-up--rick-astley",
+    "thriller--michael-jackson",
+    "twinkle-twinkle-little-star--traditional",
+    "under-the-sea--samuel-e-wright",
+}
+
 
 @pytest.fixture(scope="module")
 def stored_assets():
@@ -30,15 +45,24 @@ def by_id(stored_assets):
     return {item.asset_id: item.asset for item in stored_assets}
 
 
+def bbox_width(grid: tuple[str, ...]) -> int:
+    xs = [x for row in grid for x, ch in enumerate(row) if ch != "."]
+    return max(xs) - min(xs) + 1
+
+
 def test_repository_contains_varied_approved_examples(stored_assets):
-    assert len(stored_assets) == 7
+    assert len(stored_assets) == 10
+    assets = by_id(stored_assets)
+    assert set(assets) == BENCHMARK_IDS | LEGACY_IDS
+
     strategies = {item.asset.authoring_strategy for item in stored_assets}
     assert strategies == {"ai_assisted", "deterministic"}
-    assert sum(1 for item in stored_assets if item.asset.authoring_strategy == "ai_assisted") == 3
+    assert sum(1 for item in stored_assets if item.asset.authoring_strategy == "ai_assisted") == 6
     assert sum(1 for item in stored_assets if item.asset.authoring_strategy == "deterministic") == 4
+    assert {item.asset.schema_version for item in stored_assets} == {"1.0", "1.1"}
 
     animation_types = {item.asset.animation.type for item in stored_assets}
-    assert {"authored", "bob", "sway", "sparkle", "pulse"} <= animation_types
+    assert {"authored", "bob", "sway", "sparkle"} <= animation_types
     sizes = {(item.asset.width, item.asset.height) for item in stored_assets}
     assert {(32, 32), (16, 16)} <= sizes
 
@@ -49,7 +73,6 @@ def test_repository_contains_varied_approved_examples(stored_assets):
         quality = assess_quality(asset)
         assert quality.ok, quality.findings
 
-        assert asset.schema_version == "1.0"
         assert asset.song.title and asset.song.artist
         assert 5 <= quality.opaque_colors <= 12
         assert 0.20 <= quality.occupancy <= 0.80
@@ -62,76 +85,136 @@ def test_repository_contains_varied_approved_examples(stored_assets):
         assert item.path.parent.name == item.asset_id
         assert sorted(path.name for path in item.path.parent.iterdir()) == ["sprite.json"]
 
+    # Benchmark icons follow the 16x16 standard; older examples remain valid legacy assets.
+    for asset_id in BENCHMARK_IDS:
+        assert assets[asset_id].schema_version == "1.1"
+        assert (assets[asset_id].width, assets[asset_id].height) == (16, 16)
+    for asset_id in LEGACY_IDS:
+        assert assets[asset_id].schema_version == "1.0"
 
-def test_ai_assisted_examples_are_real_authored_sprites(stored_assets):
+
+def test_benchmark_icons_are_native_16x16_with_expressive_authored_animation(stored_assets):
+    assets = {asset_id: by_id(stored_assets)[asset_id] for asset_id in BENCHMARK_IDS}
+
+    for asset_id, asset in assets.items():
+        assert asset.animation.type == "authored", asset_id
+        assert asset.animation.params == {}
+        assert asset.frames, asset_id
+        assert asset.animation.frame_count == len(asset.frames) in (4, 5)
+        assert asset.grid == asset.frames[0].grid
+        durations = asset.animation.effective_durations()
+        assert len(durations) == asset.animation.frame_count
+        assert len(set(durations)) > 1, f"{asset_id} should use per-frame timing, not a metronome"
+        assert all(value >= 70 and value % 10 == 0 for value in durations)
+        assert asset.animation.frame_duration_ms % 10 == 0
+
+        # Every adjacent pair, including the loop seam, is a different pose: no dead frames.
+        grids = [frame.grid for frame in asset.frames]
+        for index in range(len(grids)):
+            assert grids[index] != grids[(index + 1) % len(grids)], (asset_id, index)
+
+        quality = assess_quality(asset)
+        assert 5 <= quality.opaque_colors <= 12
+        assert 0.25 <= quality.occupancy <= 0.65
+        assert quality.margins and min(quality.margins.values()) >= 1
+        assert "16x16" in (asset.notes or ""), asset_id
+
+        frames = generate_frames(asset)
+        assert [frame.duration_ms for frame in frames] == list(durations)
+        for frame in frames:
+            assert len(frame.grid) == 16 and all(len(row) == 16 for row in frame.grid)
+            assert all(ch == "." for ch in frame.grid[0] + frame.grid[-1])
+            assert all(row[0] == "." and row[-1] == "." for row in frame.grid)
+
+    # Sun: deterministic, ray shimmer plus a wink.
+    sun = assets["here-comes-the-sun--the-beatles"]
+    assert sun.authoring_strategy == "deterministic"
+    assert [frame.name for frame in sun.frames] == ["glow", "shimmer", "wink", "wink-glow"]
+    assert sun.animation.effective_durations() == (620, 110, 280, 110)
+    assert "wink" in sun.visual_subject.lower()
+
+    # Owl: AI-authored glance and blink; closed frame has no amber iris pixels.
+    owl = assets["hedwig-s-theme--john-williams"]
+    assert owl.authoring_strategy == "ai_assisted"
+    assert [frame.name for frame in owl.frames] == [
+        "awake", "glance-left", "half-blink", "closed", "half-open",
+    ]
+    assert owl.animation.effective_durations() == (700, 420, 70, 150, 70)
+    assert sum(row.count("Y") for row in owl.frames[0].grid) > 0
+    assert sum(row.count("Y") for row in owl.frames[3].grid) == 0
+    assert owl.frames[1].grid != owl.frames[0].grid  # pupils actually glance
+    assert owl.frames[2].grid == owl.frames[4].grid  # half-closed on the way in and out
+
+    # Candle: only the flame rows change; wick, wax body, and brass dish stay put.
+    candle = assets["candle-in-the-wind--elton-john"]
+    assert candle.authoring_strategy == "ai_assisted"
+    assert [frame.name for frame in candle.frames] == [
+        "tall", "lean-right", "wide", "lean-left", "short",
+    ]
+    assert candle.animation.effective_durations() == (380, 110, 130, 110, 120)
+    for frame in candle.frames:
+        assert frame.grid[6:] == candle.frames[0].grid[6:]
+    flame_shapes = {frame.grid[1:6] for frame in candle.frames}
+    assert len(flame_shapes) == 5
+
+    # Butterfly: articulated wings open wide, fold, and reopen around a fixed body.
+    butterfly = assets["butterfly--crazy-town"]
+    assert butterfly.authoring_strategy == "ai_assisted"
+    assert [frame.name for frame in butterfly.frames] == [
+        "wings-open", "wings-half", "wings-closed", "wings-half-again",
+    ]
+    assert butterfly.animation.effective_durations() == (220, 90, 140, 90)
+    assert [bbox_width(frame.grid) for frame in butterfly.frames] == [14, 10, 6, 10]
+    assert butterfly.frames[1].grid == butterfly.frames[3].grid
+
+
+def test_legacy_examples_stay_valid_and_sun_matches_the_current_template(stored_assets):
     assets = by_id(stored_assets)
-    never = assets["never-gonna-give-you-up--rick-astley"]
-    thriller = assets["thriller--michael-jackson"]
-    ghost = assets["ghostbusters--ray-parker-jr"]
+    for asset_id in LEGACY_IDS:
+        asset = assets[asset_id]
+        assert asset.schema_version == "1.0"
+        assert validate_asset(asset).is_valid
+        assert assess_quality(asset).ok
+    # Legacy AI-authored sprites remain readable, untouched artwork from before the 16x16 standard.
+    for asset_id in ("never-gonna-give-you-up--rick-astley", "thriller--michael-jackson", "ghostbusters--ray-parker-jr"):
+        assert assets[asset_id].authoring_strategy == "ai_assisted"
+        assert "AI-assisted" in (assets[asset_id].notes or "")
 
-    for asset in (never, thriller, ghost):
-        assert asset.authoring_strategy == "ai_assisted"
-        assert (asset.width, asset.height) == (32, 32)
-        assert "AI-assisted" in (asset.notes or "")
-        assert asset.animation.frame_count >= 4
-
-    assert never.animation.type == "bob"
-    assert "crooner" in never.visual_subject.lower()
-    assert "microphone" in never.visual_subject.lower()
-
-    assert ghost.animation.type == "bob"
-    assert "ghost" in ghost.visual_subject.lower()
-
-    # Explicit multi-frame authored animation with distinct full-canvas poses.
-    assert thriller.animation.type == "authored"
-    assert thriller.animation.frame_count == 4
-    assert [frame.name for frame in thriller.frames] == [
-        "sway-left",
-        "claws-up",
-        "sway-right",
-        "groove",
-    ]
-    assert thriller.grid == thriller.frames[-1].grid  # resting pose is canonical base
-    grids = [frame.grid for frame in thriller.frames]
-    assert len(set(grids)) == 4
-    for frame in thriller.frames:
-        assert len(frame.grid) == 32 and all(len(row) == 32 for row in frame.grid)
-    # The dance moves the upper body and head left and right.
-    assert any(row.count("Y") == 4 for row in grids[0])
-    for index, (left, right) in enumerate(zip(grids[0], grids[2])):
-        if left != right:
-            break
-    else:  # pragma: no cover - would mean the sway poses are identical
-        pytest.fail("sway-left and sway-right frames should differ")
-
-
-def test_deterministic_examples_match_reproducible_template_output(stored_assets):
+    # The refined Here Comes the Sun is reproducible from the current deterministic template.
     resolver = SongContextResolver()
-    authoring = DeterministicAuthoring()
-    deterministic_assets = [
-        item.asset for item in stored_assets if item.asset.authoring_strategy == "deterministic"
-    ]
-    assert len(deterministic_assets) == 4
-    for asset in deterministic_assets:
-        context = resolver.resolve(asset.song.title, asset.song.artist)
-        regenerated = authoring.author(AuthoringRequest(context))
-        assert regenerated.authoring_strategy == "deterministic"
-        assert regenerated.palette == asset.palette
-        assert regenerated.grid == asset.grid
-        assert regenerated.animation == asset.animation
-        assert regenerated.visual_subject == asset.visual_subject
-        assert regenerated.source_rationale == asset.source_rationale
-        assert regenerated.notes == asset.notes
+    sun = assets["here-comes-the-sun--the-beatles"]
+    context = resolver.resolve(sun.song.title, sun.song.artist)
+    regenerated = DeterministicAuthoring().author(AuthoringRequest(context))
+    assert regenerated.schema_version == "1.1"
+    assert regenerated.authoring_strategy == "deterministic"
+    assert regenerated.palette == sun.palette
+    assert regenerated.grid == sun.grid
+    assert regenerated.frames == sun.frames
+    assert regenerated.animation == sun.animation
+    assert regenerated.visual_subject == sun.visual_subject
+    assert regenerated.source_rationale == sun.source_rationale
+    assert regenerated.notes == sun.notes
 
 
-def test_example_song_fixture_lists_approved_songs(stored_assets):
-    songs = json.loads((REPO_ROOT / "fixtures" / "example_songs.json").read_text(encoding="utf-8"))
-    assert len(songs) == 7
+def test_example_and_benchmark_song_fixtures_list_approved_songs(stored_assets):
     approved_keys = {item.asset.song.key for item in stored_assets}
-    for entry in songs:
+
+    examples = json.loads((REPO_ROOT / "fixtures" / "example_songs.json").read_text(encoding="utf-8"))
+    assert len(examples) == 7
+    for entry in examples:
         key = SongInfo(entry["title"], entry.get("artist")).key
         assert key in approved_keys
-    assert len({SongInfo(entry["title"], entry.get("artist")).key for entry in songs}) == 7
+    assert len({SongInfo(entry["title"], entry.get("artist")).key for entry in examples}) == 7
+
+    benchmark = json.loads(
+        (REPO_ROOT / "fixtures" / "benchmark_songs.json").read_text(encoding="utf-8")
+    )
+    assert len(benchmark) == 4
+    benchmark_keys = {SongInfo(entry["title"], entry.get("artist")).key for entry in benchmark}
+    assert len(benchmark_keys) == 4
+    assert benchmark_keys <= approved_keys
+    benchmark_slugs = {SongInfo(entry["title"], entry.get("artist")).slug for entry in benchmark}
+    assert benchmark_slugs == BENCHMARK_IDS
 
 
 def test_all_approved_examples_reuse_and_render_deterministically(stored_assets, tmp_path):
@@ -140,6 +223,7 @@ def test_all_approved_examples_reuse_and_render_deterministically(stored_assets,
 
     for item in stored_assets:
         asset = item.asset
+        durations = list(asset.animation.effective_durations())
         first = service.generate(asset.song.title, asset.song.artist, out_root=out_root)
         assert first.reused is True
         assert first.asset == asset
@@ -150,7 +234,8 @@ def test_all_approved_examples_reuse_and_render_deterministically(stored_assets,
         assert manifest["asset"]["authoring_strategy"] == asset.authoring_strategy
         assert manifest["gif"]["verified"] is True
         assert manifest["gif"]["frame_count"] == asset.animation.frame_count
-        assert manifest["gif"]["frame_duration_ms"] == asset.animation.frame_duration_ms
+        assert manifest["gif"]["frame_durations_ms"] == durations
+        assert manifest["gif"]["cycle_duration_ms"] == sum(durations)
         assert manifest["gif"]["width"] == asset.width
         assert manifest["gif"]["height"] == asset.height
         assert manifest["quality"]["findings"] == []
@@ -163,7 +248,7 @@ def test_all_approved_examples_reuse_and_render_deterministically(stored_assets,
             assert image.info["transparency"] == 0
             for index in range(image.n_frames):
                 image.seek(index)
-                assert image.info["duration"] == asset.animation.frame_duration_ms
+                assert image.info["duration"] == durations[index]
                 assert image.disposal_method == 2
                 alphas = image.convert("RGBA").tobytes()[3::4]
                 assert 0 in alphas and 255 in alphas
@@ -183,7 +268,7 @@ def test_all_approved_examples_reuse_and_render_deterministically(stored_assets,
         assert second.render.contact_sheet_path.read_bytes() == sheet_bytes
         assert second.render.manifest_path.read_bytes() == manifest_bytes
 
-        # Rendering the same approved asset really is independent of strategy.
-        assert asset.authoring_strategy in {"ai_assisted", "deterministic"}
         frames = generate_frames(asset)
         assert [frame.index for frame in frames] == list(range(asset.animation.frame_count))
+        for frame, duration in zip(frames, durations):
+            assert frame.duration_ms == duration

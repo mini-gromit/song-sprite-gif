@@ -42,12 +42,12 @@ CATALOG_SONGS = [
 ]
 
 EXPECTED_TEMPLATES = [
-    ("Eye of the Tiger", "Survivor", "tiger", "sway", 32, "high"),
+    ("Eye of the Tiger", "Survivor", "tiger", "authored", 16, "high"),
     ("Twinkle Twinkle Little Star", "Traditional", "star", "sparkle", 16, "high"),
-    ("Here Comes the Sun", "The Beatles", "sun", "pulse", 32, "high"),
-    ("Under the Sea", "Samuel E. Wright", "fish", "sway", 32, "high"),
-    ("Never Gonna Give You Up", "Rick Astley", "note", "bob", 32, "medium"),
-    ("Ghostbusters", "Ray Parker Jr.", "note", "bob", 32, "medium"),
+    ("Here Comes the Sun", "The Beatles", "sun", "authored", 16, "high"),
+    ("Under the Sea", "Samuel E. Wright", "fish", "authored", 16, "high"),
+    ("Never Gonna Give You Up", "Rick Astley", "note", "sparkle", 16, "medium"),
+    ("Ghostbusters", "Ray Parker Jr.", "note", "sparkle", 16, "medium"),
 ]
 
 
@@ -81,7 +81,12 @@ def test_deterministic_authoring_produces_valid_quality_assets(resolver, title, 
     assert asset.visual_subject
     assert asset.source_rationale
     assert asset.confidence in {"high", "medium"}
-    assert asset.frames == ()
+    assert (asset.width, asset.height) == (16, 16)
+    if asset.animation.type == "authored":
+        assert len(asset.frames) == asset.animation.frame_count >= 2
+        assert asset.grid == asset.frames[0].grid
+    else:
+        assert asset.frames == ()
     assert asset.notes and "Context:" in asset.notes
 
     result = validate_asset(asset)
@@ -147,7 +152,18 @@ def test_planner_fallback_is_explicit_and_uses_note_template(resolver):
     assert plan.confidence == "medium"
     assert "No title keyword matched" in plan.rationale
     assert plan.animation == AnimationConfig(
-        type="bob", frame_count=8, frame_duration_ms=90, params={"amplitude": 2}
+        type="sparkle",
+        frame_count=8,
+        frame_duration_ms=110,
+        params={
+            "points": [
+                {"x": 3, "y": 3, "phase": 0},
+                {"x": 13, "y": 9, "phase": 4},
+            ],
+            "color": "W",
+            "duty": 0.5,
+        },
+        frame_durations_ms=(360, 110, 110, 110, 360, 110, 110, 110),
     )
 
 
@@ -179,20 +195,61 @@ def test_unknown_template_is_rejected():
         build_template("dragon")
 
 
-def test_tiger_asset_carries_curated_provenance_and_16x16_star_is_supported(resolver):
+def test_deterministic_templates_are_native_16x16_with_authored_actions(resolver):
     tiger = author_deterministic(resolver, "Eye of the Tiger", "Survivor")
     verified = [entry for entry in tiger.provenance if entry.type == "verified"]
     assert any("Rocky III" in entry.note for entry in verified)
     assert not any("Rocky III" in entry.note for entry in tiger.provenance if entry.type != "verified")
+    assert (tiger.width, tiger.height) == (16, 16)
+    assert tiger.animation.type == "authored"
+    assert [frame.name for frame in tiger.frames] == ["glare", "half-blink", "closed", "half-open"]
+    assert tiger.animation.effective_durations() == (820, 70, 130, 70)
 
     star = author_deterministic(resolver, "Twinkle Twinkle Little Star", "Traditional")
     assert (star.width, star.height) == (16, 16)
     assert star.animation.type == "sparkle"
+    assert star.frames == ()
     assert len(generate_frames(star)) == 8
 
     sun = author_deterministic(resolver, "Here Comes the Sun", "The Beatles")
-    assert sun.animation.type == "pulse"
-    assert len(generate_frames(sun)) == 8
+    assert (sun.width, sun.height) == (16, 16)
+    assert sun.animation.type == "authored"
+    assert [frame.name for frame in sun.frames] == ["glow", "shimmer", "wink", "wink-glow"]
+    assert sun.animation.effective_durations() == (620, 110, 280, 110)
+    assert [frame.duration_ms for frame in generate_frames(sun)] == [620, 110, 280, 110]
+
+    fish = author_deterministic(resolver, "Under the Sea", "Samuel E. Wright")
+    assert (fish.width, fish.height) == (16, 16)
+    assert fish.animation.type == "authored"
+    assert [frame.name for frame in fish.frames] == [
+        "tail-center", "tail-up", "tail-center-again", "tail-down",
+    ]
+    assert fish.animation.effective_durations() == (240, 110, 100, 110)
+
+    fallback = author_deterministic(resolver, "Unknown Melody", "Nobody")
+    assert (fallback.width, fallback.height) == (16, 16)
+    assert fallback.animation.type == "sparkle"
+    assert fallback.animation.effective_durations() == (360, 110, 110, 110, 360, 110, 110, 110)
+
+
+def test_all_templates_are_native_16x16_and_every_frame_keeps_safe_margins():
+    for template_id in TEMPLATE_IDS:
+        artwork = build_template(template_id)
+        assert (artwork.width, artwork.height) == (16, 16)
+        asset = author_deterministic(SongContextResolver(), *{
+            "tiger": ("Eye of the Tiger", "Survivor"),
+            "star": ("Twinkle Twinkle Little Star", "Traditional"),
+            "sun": ("Here Comes the Sun", "The Beatles"),
+            "fish": ("Under the Sea", "Samuel E. Wright"),
+            "note": ("Unknown Melody", None),
+        }[template_id])
+        assert validate_asset(asset).is_valid
+        frames = generate_frames(asset)
+        assert len(frames) == asset.animation.frame_count
+        for frame in frames:
+            assert len(frame.grid) == 16 and all(len(row) == 16 for row in frame.grid)
+            assert all(ch == "." for ch in frame.grid[0] + frame.grid[-1])
+            assert all(row[0] == "." and row[-1] == "." for row in frame.grid)
 
 
 def test_authoring_strategies_share_one_interface(deterministic):
@@ -257,9 +314,9 @@ def test_switching_strategy_requires_no_downstream_changes(resolver, tmp_path):
     for candidate in (asset, switched):
         assert validate_asset(candidate).is_valid
         frames = generate_frames(candidate)
-        assert len(frames) == 8
+        assert len(frames) == candidate.animation.frame_count == 4
         rgba = asset_frames_rgba(candidate, frames)
-        assert len(rgba) == 8
+        assert len(rgba) == 4
         render = render_asset_to_directory(candidate, tmp_path / candidate.authoring_strategy, asset_id="sun")
         assert render.manifest["gif"]["verified"] is True
 
