@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Bloom",
+    "artist": "The Paper Kites"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Pink flower on a green stem with two leaves that opens from a tight bud to a wide full bloom with a golden heart and closes halfway again",
+  "source_rationale": "Bloom is a life-cycle in four poses: a pink bud opens to a half-flower, bursts into a wide bloom around a golden centre with sparkles, and closes halfway to loop smoothly.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      46,
+      38,
+      62,
+      255
+    ],
+    "P": [
+      255,
+      118,
+      168,
+      255
+    ],
+    "L": [
+      255,
+      184,
+      214,
+      255
+    ],
+    "D": [
+      198,
+      62,
+      124,
+      255
+    ],
+    "G": [
+      88,
+      176,
+      108,
+      255
+    ],
+    "g": [
+      48,
+      126,
+      86,
+      255
+    ],
+    "Y": [
+      255,
+      210,
+      84,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    ".......LP.......",
+    "......LLPP......",
+    "......LPPD......",
+    "......LPPD......",
+    "......PPPD......",
+    "......PPDD......",
+    ".......PD.......",
+    ".....gg..gg.....",
+    ".....gggGgg.....",
+    "....GG.Gg.......",
+    "...GgG.GgGG.....",
+    ".......GgGGg....",
+    ".......Gg.......",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 130,
+    "params": {},
+    "frame_durations_ms": [
+      240,
+      130,
+      300,
+      130
+    ]
+  },
+  "frames": [
+    {
+      "name": "bud",
+      "grid": [
+        "................",
+        "................",
+        ".......LP.......",
+        "......LLPP......",
+        "......LPPD......",
+        "......LPPD......",
+        "......PPPD......",
+        "......PPDD......",
+        ".......PD.......",
+        ".....gg..gg.....",
+        ".....gggGgg.....",
+        "....GG.Gg.......",
+        "...GgG.GgGG.....",
+        ".......GgGGg....",
+        ".......Gg.......",
+        "................"
+      ]
+    },
+    {
+      "name": "half-open",
+      "grid": [
+        "................",
+        "..Y.............",
+        ".YWY............",
+        "..Y...LLPP......",
+        "....LLPPPPDP....",
+        "....LDPPPPDD....",
+        "....PDPWYPDD....",
+        "....PPPYYPDP....",
+        ".....PPPPDD.....",
+        ".....PP.DDD.....",
+        ".......gG.......",
+        "....GG.Gg.......",
+        "...GgG.GgGG.....",
+        ".......GgGGg....",
+        ".......Gg.......",
+        "................"
+      ]
+    },
+    {
+      "name": "full-bloom",
+      "grid": [
+        "................",
+        "..Y..........Y..",
+        ".YWY........YWY.",
+        "..Y..LL..LL..Y..",
+        "...LLPPPPPPLP...",
+        "..LLLPPPPPPPDP..",
+        "..LLDPPWYPDDDD..",
+        "..PLDPPYYPPDDD..",
+        "...PPPDPPDPDD...",
+        "....PGgPPGGD....",
+        ".....G.gG.G.....",
+        "....GG.Gg.......",
+        "...GgG.GgGG.....",
+        ".......GgGGg....",
+        ".......Gg.......",
+        "................"
+      ]
+    },
+    {
+      "name": "closing",
+      "grid": [
+        "................",
+        ".............Y..",
+        "............YWY.",
+        "......LLPP...Y..",
+        "....LLPPPPDP....",
+        "....LDPPPPDD....",
+        "....PDPWYPDD....",
+        "....PPPYYPDP....",
+        ".....PPPPDD.....",
+        ".....PP.DDD.....",
+        ".......gG.......",
+        "....GG.Gg.......",
+        "...GgG.GgGG.....",
+        ".......GgGGg....",
+        ".......Gg.......",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "2010 song by Australian indie-folk band The Paper Kites from their debut EP, later featured on their album Woodland.",
+      "source": "Wikipedia - Bloom (The Paper Kites song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A pink flower opens from a tight bud into a wide golden-hearted bloom, then folds halfway back."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: bud (240 ms), half-open (130 ms), full-bloom (300 ms), closing (130 ms). Stem, leaves, and sepals stay anchored while petals open and fold."
+}

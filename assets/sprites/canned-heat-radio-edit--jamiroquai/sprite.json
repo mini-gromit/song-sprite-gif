@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Canned Heat (Radio Edit)",
+    "artist": "Jamiroquai"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Red tin can with a silver lid, a golden flame label, and little heat sparks popping above it while the lid rattles open",
+  "source_rationale": "Canned Heat is taken playfully literally: a retro red can with a flame on its label heats up until its silver lid pops and tiny sparks jump off the top.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      42,
+      34,
+      68,
+      255
+    ],
+    "R": [
+      230,
+      74,
+      78,
+      255
+    ],
+    "D": [
+      168,
+      46,
+      64,
+      255
+    ],
+    "M": [
+      176,
+      186,
+      212,
+      255
+    ],
+    "L": [
+      224,
+      230,
+      244,
+      255
+    ],
+    "W": [
+      255,
+      248,
+      236,
+      255
+    ],
+    "Y": [
+      255,
+      204,
+      78,
+      255
+    ],
+    "O": [
+      244,
+      142,
+      54,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    ".........Y......",
+    "......O.YYY.....",
+    ".....OOO.Y......",
+    "......O.........",
+    "....KLLLLLLK....",
+    "....KMWWMMMK....",
+    "....KRWRRRRK....",
+    "....KRRYORRK....",
+    "....KROYYORK....",
+    "....KROWYORK....",
+    "....KWROORWK....",
+    "....KDDDDDDK....",
+    "....KKKKKKKK....",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 90,
+    "params": {},
+    "frame_durations_ms": [
+      220,
+      100,
+      130,
+      90
+    ]
+  },
+  "frames": [
+    {
+      "name": "simmer",
+      "grid": [
+        "................",
+        ".........Y......",
+        "......O.YYY.....",
+        ".....OOO.Y......",
+        "......O.........",
+        "....KLLLLLLK....",
+        "....KMWWMMMK....",
+        "....KRWRRRRK....",
+        "....KRRYORRK....",
+        "....KROYYORK....",
+        "....KROWYORK....",
+        "....KWROORWK....",
+        "....KDDDDDDK....",
+        "....KKKKKKKK....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "puff",
+      "grid": [
+        "................",
+        ".......Y........",
+        "......YWY.O.....",
+        ".......Y.OOO....",
+        "..........O.....",
+        "....KLLLLLLK....",
+        "....KMWWMMMK....",
+        "....KRWRRRRK....",
+        "....KRRYORRK....",
+        "....KROYYORK....",
+        "....KROWYORK....",
+        "....KWROORWK....",
+        "....KDDDDDDK....",
+        "....KKKKKKKK....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "pop",
+      "grid": [
+        "................",
+        "......Y.........",
+        ".....YYY.Y......",
+        "......Y.YWY.....",
+        "....KLLLLYLK....",
+        "....KMWWMMMK....",
+        "....KKYKKOKK....",
+        "....KRWRRRRK....",
+        "....KRRYORRK....",
+        "....KROYYORK....",
+        "....KROWYORK....",
+        "....KWROORWK....",
+        "....KDDDDDDK....",
+        "....KKKKKKKK....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "whistle",
+      "grid": [
+        "................",
+        ".......W........",
+        ".....OWWW.......",
+        "....OOOW........",
+        "....KOLLLLLK....",
+        "....KMWWMMMK....",
+        "....KKYKKOKK....",
+        "....KRWRRRRK....",
+        "....KRRYORRK....",
+        "....KROYYORK....",
+        "....KROWYORK....",
+        "....KWROORWK....",
+        "....KDDDDDDK....",
+        "....KKKKKKKK....",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "1999 single by English band Jamiroquai from the album Synkronized; the radio edit is a shorter version of the track.",
+      "source": "Wikipedia - Canned Heat (song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A red tin can with a flame label whose silver lid pops while heat sparks rise above it."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: simmer (220 ms), puff (100 ms), pop (130 ms), whistle (90 ms). The can stays anchored; lid and flame-sparks change."
+}

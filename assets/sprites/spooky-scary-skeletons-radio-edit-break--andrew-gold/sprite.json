@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Spooky Scary Skeletons (Radio Edit) BREAK",
+    "artist": "Andrew Gold"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Cute white skull with dark eye sockets glowing gold or orange, a chattering jaw, and pale crossed bones behind it, with purple spooky sparks",
+  "source_rationale": "The title demands a skeleton, so the icon is a friendly spooky skull with glowing eye sockets over crossed bones: its jaw clacks open and shut while the eye glow flickers gold, orange, and white-hot and purple sparks pop around it.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      38,
+      28,
+      66,
+      255
+    ],
+    "W": [
+      255,
+      248,
+      232,
+      255
+    ],
+    "S": [
+      198,
+      190,
+      218,
+      255
+    ],
+    "Y": [
+      255,
+      214,
+      90,
+      255
+    ],
+    "O": [
+      244,
+      142,
+      54,
+      255
+    ],
+    "P": [
+      168,
+      120,
+      230,
+      255
+    ],
+    "D": [
+      124,
+      108,
+      164,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "..WW........WW..",
+    "..WS..SSSS..SW..",
+    "...DSSWWWWSSD...",
+    "..P.SKYWWYKS....",
+    ".PWPSKKWWKKS....",
+    "..P.SWWKKWWS....",
+    ".....WWSSWW.....",
+    "....SSWKWKSS....",
+    "...SDDSWWSDDS...",
+    "..SD........DS..",
+    "..W..........W..",
+    "..WW........WW..",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 100,
+    "params": {},
+    "frame_durations_ms": [
+      210,
+      100,
+      130,
+      100
+    ]
+  },
+  "frames": [
+    {
+      "name": "rattle",
+      "grid": [
+        "................",
+        "................",
+        "..WW........WW..",
+        "..WS..SSSS..SW..",
+        "...DSSWWWWSSD...",
+        "..P.SKYWWYKS....",
+        ".PWPSKKWWKKS....",
+        "..P.SWWKKWWS....",
+        ".....WWSSWW.....",
+        "....SSWKWKSS....",
+        "...SDDSWWSDDS...",
+        "..SD........DS..",
+        "..W..........W..",
+        "..WW........WW..",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "chatter-up",
+      "grid": [
+        "................",
+        "................",
+        "..WW........WW..",
+        "..WS..SSSS..SW..",
+        "...DSSWWWWSSD...",
+        "....SKKWWKKS.P..",
+        "....SKOWWOKSPWP.",
+        "....SWWKKWWS.P..",
+        ".....WWSSWW.....",
+        "....SSKKKKSS....",
+        "...SDDWKWKDDS...",
+        "..SD..SWWS..DS..",
+        "..W..........W..",
+        "..WW........WW..",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "clack",
+      "grid": [
+        "................",
+        "................",
+        "..WW........WW..",
+        "..WS..SSSS..SW..",
+        "...DSSWWWWSSD...",
+        "....SKWWWWKS....",
+        "..P.SKYWWYKS.P..",
+        ".PWPSWWKKWWSPWP.",
+        "..P..WWSSWW..P..",
+        "....SSWKWKSS....",
+        "...SDDSWWSDDS...",
+        "..SD........DS..",
+        "..W..........W..",
+        "..WW........WW..",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "spooky",
+      "grid": [
+        "................",
+        "................",
+        "..WW........WW..",
+        "..WS..SSSS..SW..",
+        "...DSSWWWWSSD...",
+        "..P.SKYWWYKS.P..",
+        ".PWPSKKWWKKSPWP.",
+        "..P.SWWKKWWS.P..",
+        ".....WWSSWW.....",
+        "....SSKKKKSS....",
+        "...SDDWKWKDDS...",
+        "..SD..SWWS..DS..",
+        "..W..........W..",
+        "..WW........WW..",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "Halloween song written and performed by Andrew Gold, originally released in 1996; the playlist lists a 'Radio Edit' version.",
+      "source": "Wikipedia - Spooky, Scary Skeletons"
+    },
+    {
+      "type": "interpretation",
+      "note": "A cute white skull with glowing eye sockets chatters its jaw over crossed bones while purple sparks pop around it."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: rattle (210 ms), chatter-up (100 ms), clack (130 ms), spooky (100 ms). Crossed bones and cranium stay anchored while the jaw opens/closes, eye glow changes, and purple sparks alternate."
+}

@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Tongue Tied",
+    "artist": "GROUPLOVE"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Big grinning coral mouth with white teeth and a long pink tongue that wiggles left, right, and flicks at the tip",
+  "source_rationale": "Tongue Tied is playful and silly: a bold open grin with a long pink tongue that wiggles and flicks gives the title one unmistakable, cheeky action.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      62,
+      34,
+      58,
+      255
+    ],
+    "R": [
+      236,
+      82,
+      92,
+      255
+    ],
+    "D": [
+      176,
+      48,
+      68,
+      255
+    ],
+    "L": [
+      255,
+      132,
+      158,
+      255
+    ],
+    "H": [
+      255,
+      194,
+      206,
+      255
+    ],
+    "P": [
+      214,
+      86,
+      126,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ],
+    "Y": [
+      255,
+      204,
+      78,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".....DRRRRD.....",
+    "...RRRRRRRRRR...",
+    "..RRWWWKKWWWRR..",
+    "..RKKKKKKKKKKR..",
+    "..RKKKHHLLKKKR..",
+    "...RKKHLLLKKR...",
+    "....RRLLLPRR....",
+    "......LHPP......",
+    ".......LL.......",
+    "................",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 90,
+    "params": {},
+    "frame_durations_ms": [
+      220,
+      100,
+      120,
+      90
+    ]
+  },
+  "frames": [
+    {
+      "name": "ahh",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....DRRRRD.....",
+        "...RRRRRRRRRR...",
+        "..RRWWWKKWWWRR..",
+        "..RKKKKKKKKKKR..",
+        "..RKKKHHLLKKKR..",
+        "...RKKHLLLKKR...",
+        "....RRLLLPRR....",
+        "......LHPP......",
+        ".......LL.......",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "wiggle-left",
+      "grid": [
+        "................",
+        "..Y.............",
+        ".YWY............",
+        "..Y.............",
+        ".....DRRRRD.....",
+        "...RRRRRRRRRR...",
+        "..RRWWWKKWWWRR..",
+        "..RKKKKKKKKKKR..",
+        "..RKKHHLLKKKKR..",
+        "...RKHLLLKKKR...",
+        "....RLLLPRRR....",
+        ".....LHPPD......",
+        ".....LL.........",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "wiggle-right",
+      "grid": [
+        "................",
+        ".............Y..",
+        "............YWY.",
+        ".............Y..",
+        ".....DRRRRD.....",
+        "...RRRRRRRRRR...",
+        "..RRWWWKKWWWRR..",
+        "..RKKKKKKKKKKR..",
+        "..RKKKKHHLLKKR..",
+        "...RKKKHLLLKR...",
+        "....RRRLLLPR....",
+        "......DLHPP.....",
+        ".........LL.....",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "flick",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....DRRRRD.....",
+        "...RRRRRRRRRR...",
+        "..RRWWWKKWWWRR..",
+        "..RKKKKKKKKKKR..",
+        "..RKKKHHLLKKKR..",
+        "...RKKHLLLKKR...",
+        "....RRLLLPRR....",
+        "......LHPP...Y..",
+        "........LL..YWY.",
+        ".............Y..",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "2011 single by American band GROUPLOVE from their debut album Never Trust a Happy Song.",
+      "source": "Wikipedia - Tongue Tied (Grouplove song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A grinning coral mouth with white teeth and a pink tongue that wiggles and flicks."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames keep the coral lips, teeth, and dark mouth fixed while the tongue swings and the tip flicks; two small gold sparkles accent the wiggles (220/100/120/90 ms)."
+}

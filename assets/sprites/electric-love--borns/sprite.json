@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Electric Love",
+    "artist": "BORNS"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Bright magenta heart with pink highlights, struck through by a golden lightning bolt outlined in dark indigo and ringed by cyan and gold sparks",
+  "source_rationale": "Electric Love is taken as a literal spark: a neon magenta heart with a jagged golden bolt running through it while cyan sparks flash around the edges.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      38,
+      28,
+      72,
+      255
+    ],
+    "M": [
+      255,
+      84,
+      160,
+      255
+    ],
+    "P": [
+      255,
+      172,
+      216,
+      255
+    ],
+    "D": [
+      190,
+      44,
+      128,
+      255
+    ],
+    "C": [
+      96,
+      224,
+      236,
+      255
+    ],
+    "Y": [
+      255,
+      220,
+      88,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ],
+    "O": [
+      236,
+      150,
+      50,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "..C.............",
+    ".CWCMMK.WOKMM...",
+    "..CMPKKWYKKPMM..",
+    "..MPKKWYKKKMPM..",
+    "..MPKWWYOOKDMM..",
+    "...MKKKWOKKMD...",
+    "...MKKYOKKMMD...",
+    "....KYOKKMDD....",
+    ".....KKKMDD.....",
+    "......MMDD......",
+    ".......MD.......",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 100,
+    "params": {},
+    "frame_durations_ms": [
+      230,
+      100,
+      120,
+      100
+    ]
+  },
+  "frames": [
+    {
+      "name": "zap-a",
+      "grid": [
+        "................",
+        "..C.............",
+        ".CWCMMK.WOKMM...",
+        "..CMPKKWYKKPMM..",
+        "..MPKKWYKKKMPM..",
+        "..MPKWWYOOKDMM..",
+        "...MKKKWOKKMD...",
+        "...MKKYOKKMMD...",
+        "....KYOKKMDD....",
+        ".....KKKMDD.....",
+        "......MMDD......",
+        ".......MD.......",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "zap-b",
+      "grid": [
+        "................",
+        "................",
+        "...MMMK.WOKMMC..",
+        "..MMWKKWYKKWCWC.",
+        "..MWKWWYKKKMPC..",
+        "..MPKWYYWOKDMM..",
+        "...MKKKOOKKMD...",
+        "...MKKWOKKMMD...",
+        "....KYOKKMDD....",
+        ".....KKKMDD.....",
+        "......MMDD......",
+        "..Y....MD.......",
+        ".YWY............",
+        "..Y.............",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "zap-c",
+      "grid": [
+        "................",
+        "...C............",
+        "..CWCMK.WWKMM...",
+        "..MCPKKWYKKPMM..",
+        "..MPKKWYKKKMPM..",
+        "..MPKWYWOOKDMM..",
+        "...MKKKOOKKMD...",
+        "...MKKYOKKMMD...",
+        "....KWOKKMDD.Y..",
+        ".....KKKMDD.YWY.",
+        "......MMDD...Y..",
+        ".......MD.......",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "zap-d",
+      "grid": [
+        "................",
+        "..Y.............",
+        ".YWYMMK.WOKMMC..",
+        "..YMWKKWYKKWCWC.",
+        "..MWKWWYKKKMPC..",
+        "..MPKWWYOOKDMM..",
+        "...MKKKOOKKMD...",
+        "...MKKYWKKMMD...",
+        "....KYOKKMDD....",
+        ".....KKKMDD.....",
+        "......MMDD......",
+        ".......MD....C..",
+        "............CWC.",
+        ".............C..",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "2015 song by American musician BORNS (Garrett Borns) from the album Dopamine.",
+      "source": "Wikipedia - Electric Love (song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A magenta heart cut by a golden lightning bolt with cyan sparkles flashing around it."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames keep the magenta heart anchored; the lightning bolt's white-hot glints travel down it and corner sparks alternate (230/100/120/100 ms)."
+}

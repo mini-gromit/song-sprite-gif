@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -37,6 +38,49 @@ CATALOG_SONGS = [
     ("Don't Stop Me Now", "Queen"),
     ("September", "Earth, Wind & Fire"),
     ("Beat It", "Michael Jackson"),
+    ("Blame It on the Boogie", "The Jacksons"),
+    ("ABC", "Michael Jackson and the Jackson 5"),
+    ("I Want You Back", "The Jackson Five"),
+    ("Sir Duke", "Stevie Wonder"),
+    ("Dancing In The Street", "Martha Reeves & The Vandellas"),
+    ("Best of My Love", "The Emotions"),
+    ("We Are Family", "Sister Sledge"),
+    ("Canned Heat (Radio Edit)", "Jamiroquai"),
+    ("Let's Go Back", "Jungle"),
+    ("Tongue Tied", "GROUPLOVE"),
+    ("Electric Love", "BORNS"),
+    ("All Star", "Smash Mouth"),
+    ("Treasure", "Bruno Mars"),
+    ("Baby feat. Ludacris", "Justin Bieber"),
+    ("I Knew It, I Knew You", "Taylor Swift"),
+    ("Man I Need", "Olivia Dean"),
+    ("Choosin' Texas", "Ella Langley"),
+    ("Ripple", "Good Neighbours"),
+    ("Sophie's House", "half alive"),
+    ("Young Folks", "Peter Bjorn and John"),
+    ("Ophelia", "The Lumineers"),
+    ("Send Me On My Way", "Rusted Root"),
+    ("Riptide", "Vance Joy"),
+    ("Saturday Sun", "Vance Joy"),
+    ("Rock With You", "Michael Jackson"),
+    ("The Way You Make Me Feel", "Michael Jackson"),
+    ("Better Together", "Jack Johnson"),
+    ("Lovely Day", "Bill Withers"),
+    ("Mr. Blue Sky", "Electric Light Orchestra"),
+    ("Everybody Wants To Rule The World", "Tears For Fears"),
+    ("Mr. Jones", "Counting Crows"),
+    ("Lavender Girl", "Caamp"),
+    ("Bloom", "The Paper Kites"),
+    ("Little Bitty Pretty One", "Thurston Harris, The Sharps"),
+    ("Back Pocket", "Vulfpeck"),
+    ("God Made Me", "Andrew Peterson & Randall Goodgame"),
+    ("Tractor Tractor", "Andrew Peterson & Randall Goodgame"),
+    ("Settle In, My Child, And Sleep", "Andrew Peterson"),
+    ("The Lord Bless and Keep You", "Andrew Peterson"),
+    ("Baby Beluga", "Raffi"),
+    ("Follow The Light", "Brandon Engman; Phil Wickham; Angel"),
+    ("GIRL DAD", "Zoe Levert"),
+    ("Spooky Scary Skeletons (Radio Edit) BREAK", "Andrew Gold"),
 ]
 
 
@@ -102,6 +146,38 @@ def test_catalog_facts_are_song_specific_and_sourced(resolver):
 
     beat_it = resolver.resolve("Beat It", "Michael Jackson")
     assert any("Eddie Van Halen" in item.note for item in beat_it.verified_associations)
+
+
+def test_full_playlist_49_catalog_entries_are_sourced_and_handle_recovered_metadata(resolver):
+    fixture = Path(__file__).resolve().parents[1] / "fixtures" / "playlist_all_49.json"
+    songs = json.loads(fixture.read_text(encoding="utf-8"))
+    assert len(songs) == 49
+    for entry in songs:
+        context = resolver.resolve(entry["title"], entry["artist"])
+        assert context.catalog_match is True, entry["title"]
+        assert context.confidence == "high"
+        assert context.verified_associations
+        assert all(item.note.strip() and item.source for item in context.verified_associations)
+        assert context.interpretations
+        assert len(context.candidate_concepts) >= 2
+        assert context.recommended_direction.strip()
+        assert context.rationale.strip()
+        assert context.sources
+
+    back_pocket = resolver.resolve("Back Pocket", "Vulfpeck")
+    assert any("missing title" in item.note and "Back Pocket" in item.note
+               for item in back_pocket.verified_associations)
+    assert "draft_full_49.txt file path" in back_pocket.sources
+
+    sophie = resolver.resolve("Sophie's House", "half alive")
+    assert any("2024" in item.note for item in sophie.verified_associations)
+
+    alphabet = resolver.resolve("ABC", "Michael Jackson and the Jackson 5")
+    assert alphabet.catalog_match is True
+    assert any("Jackson" in item.note for item in alphabet.verified_associations)
+
+    skeletons = resolver.resolve("Spooky Scary Skeletons (Radio Edit) BREAK", "Andrew Gold")
+    assert any("1996" in item.note for item in skeletons.verified_associations)
 
 
 def test_artist_is_optional_and_filled_from_catalog(resolver):

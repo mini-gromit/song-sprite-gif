@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "ABC",
+    "artist": "Michael Jackson and the Jackson 5"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Three chunky alphabet blocks A, B, and C in coral, gold, and teal that hop up one at a time",
+  "source_rationale": "The song's alphabet-lesson hook becomes three toy blocks spelling ABC; each block takes a quick hop in turn, turning the letters into a rhythmic call-and-response.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      40,
+      34,
+      72,
+      255
+    ],
+    "R": [
+      234,
+      84,
+      86,
+      255
+    ],
+    "r": [
+      176,
+      52,
+      70,
+      255
+    ],
+    "Y": [
+      255,
+      204,
+      78,
+      255
+    ],
+    "y": [
+      214,
+      152,
+      54,
+      255
+    ],
+    "T": [
+      86,
+      198,
+      206,
+      255
+    ],
+    "t": [
+      52,
+      144,
+      164,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      236,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    ".KKRr.KKYy.KKTt.",
+    ".KRKr.KYKy.KTTt.",
+    ".KKKr.KKYy.KTTt.",
+    ".KRKr.KYKy.KTTt.",
+    ".KRKr.KKYy.KKKt.",
+    "................",
+    "..KK...KK...KK..",
+    "................",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 90,
+    "params": {},
+    "frame_durations_ms": [
+      280,
+      90,
+      100,
+      90
+    ]
+  },
+  "frames": [
+    {
+      "name": "abc",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        ".KKRr.KKYy.KKTt.",
+        ".KRKr.KYKy.KTTt.",
+        ".KKKr.KKYy.KTTt.",
+        ".KRKr.KYKy.KTTt.",
+        ".KRKr.KKYy.KKKt.",
+        "................",
+        "..KK...KK...KK..",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "a-hop",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        ".WW.............",
+        "..W.............",
+        ".KKRr...........",
+        ".KRKr.KKYy.KKTt.",
+        ".KKKr.KYKy.KTTt.",
+        ".KRKr.KKYy.KTTt.",
+        ".KRKr.KYKy.KTTt.",
+        "......KKYy.KKKt.",
+        "................",
+        "..KK...KK...KK..",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "b-hop",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "......WW........",
+        ".......W........",
+        "......KKYy......",
+        ".KKRr.KYKy.KKTt.",
+        ".KRKr.KKYy.KTTt.",
+        ".KKKr.KYKy.KTTt.",
+        ".KRKr.KKYy.KTTt.",
+        ".KRKr......KKKt.",
+        "................",
+        "..KK...KK...KK..",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "c-hop",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "...........WW...",
+        "............W...",
+        "...........KKTt.",
+        ".KKRr.KKYy.KTTt.",
+        ".KRKr.KYKy.KTTt.",
+        ".KKKr.KKYy.KTTt.",
+        ".KRKr.KYKy.KKKt.",
+        ".KRKr.KKYy......",
+        "................",
+        "..KK...KK...KK..",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "1970 number-one single by the Jackson 5, later performed by Michael Jackson with the Jackson 5.",
+      "source": "Wikipedia - ABC (The Jackson 5 song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "Three alphabet blocks spelling ABC hop up one at a time."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: all standing (280 ms), A hops (90 ms), B hops (100 ms), C hops (90 ms), with a tiny white hop spark above the moving block."
+}

@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Young Folks",
+    "artist": "Peter Bjorn and John"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Round blue songbird with a pale belly, dark wing, open orange beak, and tiny golden musical notes popping out as it whistles",
+  "source_rationale": "Young Folks is famous for its whistling hook, so the icon is a round blue songbird whistling: its beak snaps open and shut while little golden and teal notes pop up above its head.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      38,
+      34,
+      70,
+      255
+    ],
+    "B": [
+      88,
+      166,
+      232,
+      255
+    ],
+    "L": [
+      156,
+      214,
+      248,
+      255
+    ],
+    "D": [
+      50,
+      108,
+      184,
+      255
+    ],
+    "O": [
+      246,
+      148,
+      56,
+      255
+    ],
+    "Y": [
+      255,
+      206,
+      86,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ],
+    "T": [
+      92,
+      204,
+      206,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "...KK...........",
+    "..YY............",
+    ".....KKKKK......",
+    "....KKBBBKK.....",
+    "...KKBBBWWKK....",
+    ".KKKBBBBWKBOO...",
+    "..BKLLBBBBBOK...",
+    ".KBKDDDBOBBOO...",
+    ".KKKKDDLLBKK....",
+    "....KKBLLKK.....",
+    ".....KKKKK......",
+    ".....OO.OO......",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 100,
+    "params": {},
+    "frame_durations_ms": [
+      220,
+      100,
+      130,
+      100
+    ]
+  },
+  "frames": [
+    {
+      "name": "tweet",
+      "grid": [
+        "................",
+        "................",
+        "...KK...........",
+        "..YY............",
+        ".....KKKKK......",
+        "....KKBBBKK.....",
+        "...KKBBBWWKK....",
+        ".KKKBBBBWKBOO...",
+        "..BKLLBBBBBOK...",
+        ".KBKDDDBOBBOO...",
+        ".KKKKDDLLBKK....",
+        "....KKBLLKK.....",
+        ".....KKKKK......",
+        ".....OO.OO......",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "trill",
+      "grid": [
+        "................",
+        "...KK..KK.......",
+        "..YY..TT.....W..",
+        "............Y.Y.",
+        ".....KKKKK......",
+        "....KKBBBKK.....",
+        "...KKBBBWWKK....",
+        ".KKKBBBBWKBOO...",
+        "..BKLLBBBBBOK...",
+        ".KBKDDDBOBBOO...",
+        ".KKKKDDLLBKK....",
+        "....KKBLLKK.....",
+        ".....KKKKK......",
+        ".....OO.OO......",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "breathe",
+      "grid": [
+        "................",
+        "..........KK....",
+        ".........YY.....",
+        "................",
+        ".....KKKKK......",
+        "....KKBBBKK.....",
+        "...KKBBBWWKK....",
+        ".KKKBBBBWKBOOO..",
+        "..BKLLBBBBBOOO..",
+        ".KBKDDDBOBBD....",
+        ".KKKKDDLLBKK....",
+        "....KKBLLKK.....",
+        ".....KKKKK......",
+        ".....OO.OO......",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "whistle",
+      "grid": [
+        "................",
+        "................",
+        "..KK....KK...W..",
+        ".TT....YY...Y.Y.",
+        ".....KKKKK......",
+        "....KKBBBKK.....",
+        "...KKBBBWWKK....",
+        ".KKKBBBBWKBOO...",
+        "..BKLLBBBBBOK...",
+        ".KBKDDDBOBBOO...",
+        ".KKKKDDLLBKK....",
+        "....KKBLLKK.....",
+        ".....KKKKK......",
+        ".....OO.OO......",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "2006 single by Swedish band Peter Bjorn and John from their album Writer's Block, famous for its whistling hook.",
+      "source": "Wikipedia - Young Folks"
+    },
+    {
+      "type": "interpretation",
+      "note": "A round blue songbird whistles as tiny musical notes float up from its open beak."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: tweet (220 ms), trill (100 ms), breathe (130 ms), whistle (100 ms). The bird body stays anchored while the beak opens/closes and notes rise."
+}

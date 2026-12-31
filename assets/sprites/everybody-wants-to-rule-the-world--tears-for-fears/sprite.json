@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Everybody Wants To Rule The World",
+    "artist": "Tears For Fears"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Blue-and-green globe with indigo rim and a three-pointed golden crown set with red rubies and white jewels, continents shifting as the crown wobbles",
+  "source_rationale": "The title's urge to rule the world becomes a little blue-and-green globe wearing a golden crown: the continents shift between two positions like a spinning planet while the crown wobbles and its jewels glint.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      32,
+      34,
+      74,
+      255
+    ],
+    "B": [
+      72,
+      156,
+      224,
+      255
+    ],
+    "L": [
+      160,
+      220,
+      246,
+      255
+    ],
+    "G": [
+      92,
+      190,
+      116,
+      255
+    ],
+    "g": [
+      52,
+      132,
+      92,
+      255
+    ],
+    "Y": [
+      255,
+      206,
+      86,
+      255
+    ],
+    "O": [
+      240,
+      146,
+      54,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ],
+    "R": [
+      238,
+      82,
+      100,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "....Y..YY..Y....",
+    "....Y..YY..Y....",
+    "...KYOYYYYOYK...",
+    "...KYRORWYRYK...",
+    ".....KKKKKK.....",
+    "....KKLLBBKK....",
+    "...KKgLBBBBKK...",
+    "...KBLgBBBBBK...",
+    "...KGGBBBBggK...",
+    "...KBBBBgGBgK...",
+    "...KKBBBGggKK...",
+    "....KKBggBKK....",
+    ".....KKKKKK.....",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 110,
+    "params": {},
+    "frame_durations_ms": [
+      230,
+      110,
+      140,
+      110
+    ]
+  },
+  "frames": [
+    {
+      "name": "reign",
+      "grid": [
+        "................",
+        "....Y..YY..Y....",
+        "....Y..YY..Y....",
+        "...KYOYYYYOYK...",
+        "...KYRORWYRYK...",
+        ".....KKKKKK.....",
+        "....KKLLBBKK....",
+        "...KKgLBBBBKK...",
+        "...KBLgBBBBBK...",
+        "...KGGBBBBggK...",
+        "...KBBBBgGBgK...",
+        "...KKBBBGggKK...",
+        "....KKBggBKK....",
+        ".....KKKKKK.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "turn",
+      "grid": [
+        "................",
+        "..Y..Y..YY..Y...",
+        ".YWY.Y..YY..Y...",
+        "..Y.KYOYYYYOYK..",
+        "....KYROWWYRYK..",
+        ".....KKKKKK.....",
+        "....KKWLBBKK....",
+        "...KKWLGBBBKK...",
+        "...KBLGgBBBBK...",
+        "...KBGGBBBBgK...",
+        "...KBBBBBgGgK...",
+        "...KKBBBBGgKK...",
+        "....KKBggBKK....",
+        ".....KKKKKK.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "shine",
+      "grid": [
+        "................",
+        "....Y..YY..Y....",
+        "....Y..YY..Y.Y..",
+        "...KYOYYYYOYYWY.",
+        "...KYRORWYRYKY..",
+        ".....KKKKKK.....",
+        "....KKWLBBKK....",
+        "..YKKWLGBBBKK...",
+        ".YWYBLGgBBBBK...",
+        "..YKBGGBBBBgK...",
+        "...KBBBBBgGgK...",
+        "...KKBBBBGgKK...",
+        "....KKBggBKK....",
+        ".....KKKKKK.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "wobble",
+      "grid": [
+        "................",
+        "...Y..YY..Y..Y..",
+        "...Y..YY..Y.YWY.",
+        "..KYOYYYYOYK.Y..",
+        "..KYROWWYRYK....",
+        ".....KKKKKK.....",
+        "....KKWLBBKK....",
+        "...KKWLBBBBKK...",
+        "...KBLgBBBBBK...",
+        "...KGGBBBBggK...",
+        "...KBBBBgGBgK...",
+        "...KKBBBGggKK...",
+        "....KKBggBKK....",
+        ".....KKKKKK.....",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "1985 single by English band Tears for Fears from their album Songs from the Big Chair.",
+      "source": "Wikipedia - Everybody Wants to Rule the World"
+    },
+    {
+      "type": "interpretation",
+      "note": "A spinning blue-and-green globe wears a wobbling golden crown while its continents shift and jewels glint."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: reign (230 ms), turn (110 ms), shine (140 ms), wobble (110 ms). The globe stays anchored while continents alternate between two rotations and the crown tilts left/right with sparkles."
+}

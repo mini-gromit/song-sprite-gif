@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Best of My Love",
+    "artist": "The Emotions"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Cream love letter with a coral heart seal while tiny red and pink hearts rise and sparkle above it",
+  "source_rationale": "The title promises a love letter worth keeping: a sealed cream envelope with a heart stamp, while little hearts and gold sparkles float up to give the icon motion.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      56,
+      38,
+      78,
+      255
+    ],
+    "W": [
+      255,
+      247,
+      228,
+      255
+    ],
+    "S": [
+      190,
+      192,
+      224,
+      255
+    ],
+    "R": [
+      238,
+      78,
+      100,
+      255
+    ],
+    "L": [
+      255,
+      150,
+      164,
+      255
+    ],
+    "Y": [
+      255,
+      204,
+      86,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".....R......L...",
+    "..KKRKRKKKKLKL..",
+    "..KSWRWWWWWWLK..",
+    "..KWSWWWWWWSSK..",
+    "..KWWSLRRSSWSK..",
+    "..KWWSRRRSSWSK..",
+    "..KWSWWRWWWSSK..",
+    "..KSWWWWWWWWSK..",
+    "..KSSSSSSSSSSK..",
+    "................",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 110,
+    "params": {},
+    "frame_durations_ms": [
+      260,
+      110,
+      130,
+      110
+    ]
+  },
+  "frames": [
+    {
+      "name": "sealed",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....R......L...",
+        "..KKRKRKKKKLKL..",
+        "..KSWRWWWWWWLK..",
+        "..KWSWWWWWWSSK..",
+        "..KWWSLRRSSWSK..",
+        "..KWWSRRRSSWSK..",
+        "..KWSWWRWWWSSK..",
+        "..KSWWWWWWWWSK..",
+        "..KSSSSSSSSSSK..",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "hearts-rise",
+      "grid": [
+        "................",
+        ".......Y........",
+        "....R.YWY...L...",
+        "...R.R.Y...L.L..",
+        "....R.......L...",
+        "..KKKKKKKKKKKK..",
+        "..KSWWWWWWWWSK..",
+        "..KWSWWWWWWSSK..",
+        "..KWWSLRRSSWSK..",
+        "..KWWSRRRSSWSK..",
+        "..KWSWWRWWWSSK..",
+        "..KSWWWWWWWWSK..",
+        "..KSSSSSSSSSSK..",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "hearts-high",
+      "grid": [
+        "................",
+        ".....L......R...",
+        "....L.L....R.R..",
+        "..Y..L......R...",
+        ".YWY............",
+        "..YKKKKKKKKKKK..",
+        "..KSWWWWWWWWSK..",
+        "..KWSWWWWWWSSK..",
+        "..KWWSLRRSSWSK..",
+        "..KWWSRRRSSWSK..",
+        "..KWSWWRWWWSSK..",
+        "..KSWWWWWWWWSK..",
+        "..KSSSSSSSSSSK..",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "hearts-float",
+      "grid": [
+        "................",
+        "................",
+        "..........Y..L..",
+        "....R....YWYL.L.",
+        "...R.R....Y..L..",
+        "..KKRKKKKKKKKK..",
+        "..KSWWWWWWWWSK..",
+        "..KWSWWWWWWSSK..",
+        "..KWWSLRRSSWSK..",
+        "..KWWSRRRSSWSK..",
+        "..KWSWWRWWWSSK..",
+        "..KSWWWWWWWWSK..",
+        "..KSSSSSSSSSSK..",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "1977 single by the Emotions from their album Rejoice; written by Maurice White and Sheila Hutchinson and produced by White.",
+      "source": "Wikipedia - Best of My Love (The Emotions song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A sealed love letter with a coral heart seal while tiny hearts rise and sparkle above it."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: sealed (260 ms), hearts-rise (110 ms), hearts-high (130 ms), hearts-float (110 ms). The envelope and wax-heart seal stay fixed while hearts rise."
+}

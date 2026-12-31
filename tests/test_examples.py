@@ -41,6 +41,60 @@ SLICE_IDS = (
     "september--earth-wind-fire",
     "beat-it--michael-jackson",
 )
+PLAYLIST_49_IDS = (
+    "chattermax--the-bluey-music-team",
+    "walking-on-sunshine--katrina-and-the-waves",
+    "don-t-stop-me-now--queen",
+    "september--earth-wind-fire",
+    "beat-it--michael-jackson",
+    "blame-it-on-the-boogie--the-jacksons",
+    "abc--michael-jackson-and-the-jackson-5",
+    "i-want-you-back--the-jackson-five",
+    "sir-duke--stevie-wonder",
+    "dancing-in-the-street--martha-reeves-the-vandellas",
+    "best-of-my-love--the-emotions",
+    "we-are-family--sister-sledge",
+    "canned-heat-radio-edit--jamiroquai",
+    "let-s-go-back--jungle",
+    "tongue-tied--grouplove",
+    "electric-love--borns",
+    "all-star--smash-mouth",
+    "treasure--bruno-mars",
+    "baby-feat-ludacris--justin-bieber",
+    "i-knew-it-i-knew-you--taylor-swift",
+    "man-i-need--olivia-dean",
+    "choosin-texas--ella-langley",
+    "ripple--good-neighbours",
+    "sophie-s-house--half-alive",
+    "young-folks--peter-bjorn-and-john",
+    "ophelia--the-lumineers",
+    "send-me-on-my-way--rusted-root",
+    "riptide--vance-joy",
+    "saturday-sun--vance-joy",
+    "rock-with-you--michael-jackson",
+    "the-way-you-make-me-feel--michael-jackson",
+    "better-together--jack-johnson",
+    "lovely-day--bill-withers",
+    "here-comes-the-sun--the-beatles",
+    "mr-blue-sky--electric-light-orchestra",
+    "everybody-wants-to-rule-the-world--tears-for-fears",
+    "mr-jones--counting-crows",
+    "lavender-girl--caamp",
+    "bloom--the-paper-kites",
+    "little-bitty-pretty-one--thurston-harris-the-sharps",
+    "back-pocket--vulfpeck",
+    "god-made-me--andrew-peterson-randall-goodgame",
+    "tractor-tractor--andrew-peterson-randall-goodgame",
+    "settle-in-my-child-and-sleep--andrew-peterson",
+    "the-lord-bless-and-keep-you--andrew-peterson",
+    "baby-beluga--raffi",
+    "follow-the-light--brandon-engman-phil-wickham-angel",
+    "girl-dad--zoe-levert",
+    "spooky-scary-skeletons-radio-edit-break--andrew-gold",
+)
+PLAYLIST_49_NEW_IDS = tuple(
+    asset_id for asset_id in PLAYLIST_49_IDS if asset_id not in SLICE_IDS and asset_id != "here-comes-the-sun--the-beatles"
+)
 
 
 @pytest.fixture(scope="module")
@@ -58,13 +112,15 @@ def bbox_width(grid: tuple[str, ...]) -> int:
 
 
 def test_repository_contains_varied_approved_examples(stored_assets):
-    assert len(stored_assets) == 15
+    assert len(stored_assets) == 58
     assets = by_id(stored_assets)
-    assert set(assets) == BENCHMARK_IDS | LEGACY_IDS | set(SLICE_IDS)
+    assert set(assets) == BENCHMARK_IDS | LEGACY_IDS | set(PLAYLIST_49_IDS)
+    assert len(PLAYLIST_49_IDS) == 49 and len(set(PLAYLIST_49_IDS)) == 49
+    assert len(PLAYLIST_49_NEW_IDS) == 43
 
     strategies = {item.asset.authoring_strategy for item in stored_assets}
     assert strategies == {"ai_assisted", "deterministic"}
-    assert sum(1 for item in stored_assets if item.asset.authoring_strategy == "ai_assisted") == 11
+    assert sum(1 for item in stored_assets if item.asset.authoring_strategy == "ai_assisted") == 54
     assert sum(1 for item in stored_assets if item.asset.authoring_strategy == "deterministic") == 4
     assert {item.asset.schema_version for item in stored_assets} == {"1.0", "1.1"}
 
@@ -92,8 +148,8 @@ def test_repository_contains_varied_approved_examples(stored_assets):
         assert item.path.parent.name == item.asset_id
         assert sorted(path.name for path in item.path.parent.iterdir()) == ["sprite.json"]
 
-    # Benchmark icons and playlist-slice icons follow the 16x16 standard; older examples remain valid legacy assets.
-    for asset_id in BENCHMARK_IDS | set(SLICE_IDS):
+    # Benchmark icons and all 49 playlist icons follow the 16x16 standard; older examples remain valid legacy assets.
+    for asset_id in BENCHMARK_IDS | set(PLAYLIST_49_IDS):
         assert assets[asset_id].schema_version == "1.1"
         assert (assets[asset_id].width, assets[asset_id].height) == (16, 16)
     for asset_id in LEGACY_IDS:
@@ -166,6 +222,83 @@ def test_playlist_slice_01_first_five_songs_are_native_16x16_ai_icons(stored_ass
     assert guitar.grid == guitar.frames[0].grid
     assert len({frame.grid for frame in guitar.frames}) == 4  # every lightning pattern is distinct
     assert len({frame.grid[7:] for frame in guitar.frames}) == 1  # guitar body rows stay fixed
+
+
+def test_playlist_all_49_new_icons_follow_the_16x16_authored_standard(stored_assets):
+    assets = by_id(stored_assets)
+    for asset_id in PLAYLIST_49_NEW_IDS:
+        asset = assets[asset_id]
+        assert asset.schema_version == "1.1"
+        assert asset.authoring_strategy == "ai_assisted"
+        assert (asset.width, asset.height) == (16, 16)
+        assert asset.animation.type == "authored"
+        assert asset.animation.params == {}
+        assert asset.animation.frame_count == len(asset.frames) == 4
+        assert asset.grid == asset.frames[0].grid
+        durations = asset.animation.effective_durations()
+        assert len(durations) == 4 and len(set(durations)) > 1
+        assert all(value >= 70 and value % 10 == 0 for value in durations)
+        grids = [frame.grid for frame in asset.frames]
+        for index in range(4):
+            assert grids[index] != grids[(index + 1) % 4], (asset_id, index)
+        result = validate_asset(asset)
+        assert result.is_valid, [issue.message for issue in result.issues]
+        quality = assess_quality(asset)
+        assert quality.ok, (asset_id, quality.findings)
+        assert 5 <= quality.opaque_colors <= 12
+        assert 0.20 <= quality.occupancy <= 0.80
+        assert quality.margins and min(quality.margins.values()) >= 1
+        assert "16x16" in (asset.notes or "")
+        assert {entry.type for entry in asset.provenance} == {"verified", "interpretation"}
+        assert any(entry.source and entry.source != "draft_full_49.txt" for entry in asset.provenance if entry.type == "verified")
+
+    # Recovered playlist metadata: track 41 had a missing header but its file path names Back Pocket by Vulfpeck.
+    back_pocket = assets["back-pocket--vulfpeck"]
+    assert (back_pocket.song.title, back_pocket.song.artist) == ("Back Pocket", "Vulfpeck")
+    assert any("missing" in entry.note.lower() and "Back Pocket" in entry.note
+               for entry in back_pocket.provenance if entry.type == "verified")
+
+    # Track 24's artist used a control character in the source header and was sanitized to 'half alive'.
+    assert assets["sophie-s-house--half-alive"].song.artist == "half alive"
+    # Tracks 20 and 49 use cleaned playlist titles.
+    assert assets["i-knew-it-i-knew-you--taylor-swift"].song.title == "I Knew It, I Knew You"
+    assert assets["spooky-scary-skeletons-radio-edit-break--andrew-gold"].song.title == (
+        "Spooky Scary Skeletons (Radio Edit) BREAK"
+    )
+    # Track 34 reuses the existing approved Here Comes the Sun benchmark rather than duplicating it.
+    assert assets["here-comes-the-sun--the-beatles"].authoring_strategy == "deterministic"
+    assert sum(1 for item in stored_assets if item.asset_id == "here-comes-the-sun--the-beatles") == 1
+
+
+def test_playlist_all_49_batch_reuses_and_renders_all_forty_nine(stored_assets, tmp_path):
+    service = SongSpriteService(store=AssetStore(SPRITES_DIR))
+    out_root = tmp_path / "playlist_all_49"
+    result = service.batch(REPO_ROOT / "fixtures" / "playlist_all_49.json", out_root=out_root)
+
+    assert result.succeeded == 49 and result.failed == 0
+    assert [entry.asset_id for entry in result.entries] == list(PLAYLIST_49_IDS)
+    assert all(entry.status == "ok" and entry.reused is True for entry in result.entries)
+    batch_manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
+    assert batch_manifest["total"] == 49
+    assert batch_manifest["succeeded"] == 49 and batch_manifest["failed"] == 0
+    assert all(entry["reused"] is True for entry in batch_manifest["songs"])
+
+    assets = by_id(stored_assets)
+    for entry in result.entries:
+        asset = assets[entry.asset_id]
+        assert (out_root / entry.gif).is_file()
+        assert (out_root / entry.preview).is_file()
+        assert (out_root / entry.frames_preview).is_file()
+        song_manifest = json.loads((out_root / entry.manifest).read_text(encoding="utf-8"))
+        gif = song_manifest["gif"]
+        assert song_manifest["asset_reused"] is True
+        assert gif["width"] == 16 and gif["height"] == 16
+        assert gif["frame_count"] == asset.animation.frame_count
+        assert gif["frame_durations_ms"] == list(asset.animation.effective_durations())
+        assert gif["loop"] == 0
+        assert gif["transparent_index"] == 0
+        assert gif["disposal"] == 2
+        assert gif["verified"] is True
 
 
 def test_benchmark_icons_are_native_16x16_with_expressive_authored_animation(stored_assets):
@@ -337,6 +470,25 @@ def test_example_and_benchmark_song_fixtures_list_approved_songs(stored_assets):
     assert slice_slugs == SLICE_IDS
     approved_slugs = {item.asset_id for item in stored_assets}
     assert set(slice_slugs) <= approved_slugs
+
+    all_songs = json.loads(
+        (REPO_ROOT / "fixtures" / "playlist_all_49.json").read_text(encoding="utf-8")
+    )
+    assert len(all_songs) == 49
+    assert [entry["title"] for entry in all_songs[:5]] == [
+        "Chattermax",
+        "Walking on Sunshine",
+        "Don't Stop Me Now",
+        "September",
+        "Beat It",
+    ]
+    assert all(entry.get("artist") for entry in all_songs)
+    assert all_songs[33] == {"title": "Here Comes the Sun", "artist": "The Beatles"}
+    assert all_songs[40] == {"title": "Back Pocket", "artist": "Vulfpeck"}
+    all_slugs = tuple(SongInfo(entry["title"], entry.get("artist")).slug for entry in all_songs)
+    assert all_slugs == PLAYLIST_49_IDS
+    assert set(all_slugs) == set(PLAYLIST_49_IDS) <= approved_slugs
+    assert len(set(all_slugs)) == 49
 
 
 def test_all_approved_examples_reuse_and_render_deterministically(stored_assets, tmp_path):

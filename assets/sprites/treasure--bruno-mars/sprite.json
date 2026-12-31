@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Treasure",
+    "artist": "Bruno Mars"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Wooden treasure chest with gold straps that creaks open to reveal a pile of gold coins and a teal gem, with white sparkles",
+  "source_rationale": "Treasure is taken literally as a sturdy wooden chest with golden straps; its lid lifts to reveal a glittering pile of gold and a teal gem, giving the icon a clear opening-and-settling loop.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      54,
+      34,
+      46,
+      255
+    ],
+    "B": [
+      150,
+      84,
+      48,
+      255
+    ],
+    "L": [
+      206,
+      132,
+      72,
+      255
+    ],
+    "D": [
+      104,
+      56,
+      40,
+      255
+    ],
+    "G": [
+      255,
+      204,
+      78,
+      255
+    ],
+    "O": [
+      240,
+      146,
+      54,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      236,
+      255
+    ],
+    "T": [
+      96,
+      212,
+      216,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "...KKKKKKKKKK...",
+    "...KGLLLLLLGK...",
+    "..KBGLLGGBBGBK..",
+    "..KKKKKGGKKKKK..",
+    "..KBGLLKOBBGBK..",
+    "..KBGLBBBBBGBK..",
+    "..KDGDDDDDDGDK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 100,
+    "params": {},
+    "frame_durations_ms": [
+      220,
+      100,
+      300,
+      100
+    ]
+  },
+  "frames": [
+    {
+      "name": "closed",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "...KKKKKKKKKK...",
+        "...KGLLLLLLGK...",
+        "..KBGLLGGBBGBK..",
+        "..KKKKKGGKKKKK..",
+        "..KBGLLKOBBGBK..",
+        "..KBGLBBBBBGBK..",
+        "..KDGDDDDDDGDK..",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "creak",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "...KKKKKKKKKK...",
+        "...KGLLLLLLGK...",
+        "..KBGLLGGBBGBK..",
+        "...WGOWGOWGOW...",
+        "..KKKKKGGKKKKK..",
+        "..KBGLLKOBBGBK..",
+        "..KBGLBBBBBGBK..",
+        "..KDGDDDDDDGDK..",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "treasure",
+      "grid": [
+        "................",
+        "................",
+        "..G..........G..",
+        ".GWG........GWG.",
+        "..GKKKKKKKKKKG..",
+        "...KGLLLLLLGK...",
+        "..KBGLLGGBBGBK..",
+        "...OWGOTTOWGO...",
+        "...WGOWGOWGOW...",
+        "..KKKKKGGKKKKK..",
+        "..KBGLLKOBBGBK..",
+        "..KBGLBBBBBGBK..",
+        "..KDGDDDDDDGDK..",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "settle",
+      "grid": [
+        "................",
+        ".............G..",
+        "............GWG.",
+        ".............G..",
+        "................",
+        "...KKKKKKKKKK...",
+        "...KGLLLLLLGK...",
+        "..KBGLLGGBBGBK..",
+        "...WGOWGOWGOW...",
+        "..KKKKKGGKKKKK..",
+        "..KBGLLKOBBGBK..",
+        "..KBGLBBBBBGBK..",
+        "..KDGDDDDDDGDK..",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "2012 single by American singer Bruno Mars from his album Unorthodox Jukebox.",
+      "source": "Wikipedia - Treasure (Bruno Mars song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A wooden treasure chest opens its lid to reveal gold coins, a teal gem, and sparkles."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: closed (220 ms), creak (100 ms), treasure (300 ms), settle (100 ms). The chest box stays fixed; the lid rises two rows and gold coins/gem show in the gap."
+}

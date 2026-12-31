@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Dancing In The Street",
+    "artist": "Martha Reeves & The Vandellas"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Purple-and-indigo retro boombox with coral speakers, a teal cassette deck, golden handle, and floating notes",
+  "source_rationale": "Dancing in the street calls for a boombox: speaker cones flash and pump alternately while two notes bob above, turning the song into a portable block-party beat.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      40,
+      34,
+      68,
+      255
+    ],
+    "P": [
+      120,
+      94,
+      180,
+      255
+    ],
+    "S": [
+      180,
+      164,
+      220,
+      255
+    ],
+    "R": [
+      240,
+      94,
+      94,
+      255
+    ],
+    "D": [
+      164,
+      54,
+      74,
+      255
+    ],
+    "T": [
+      96,
+      208,
+      208,
+      255
+    ],
+    "Y": [
+      255,
+      206,
+      86,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      236,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "...K............",
+    "..KK..YYYY....K.",
+    ".YY..Y....Y..KK.",
+    "....Y......YWW..",
+    "....Y......Y....",
+    ".KKKKKKKKKKKKKK.",
+    ".KPKKKSSSSKKKPK.",
+    ".KKRRRKKKKRRRKK.",
+    ".KKRDRKTTKRDRKK.",
+    ".KKRRRKKKKRRRKK.",
+    ".KPKKKPPPPKKKPK.",
+    ".KKKKKKKKKKKKKK.",
+    "...K........K...",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 100,
+    "params": {},
+    "frame_durations_ms": [
+      220,
+      100,
+      220,
+      100
+    ]
+  },
+  "frames": [
+    {
+      "name": "thump-left",
+      "grid": [
+        "................",
+        "...K............",
+        "..KK..YYYY....K.",
+        ".YY..Y....Y..KK.",
+        "....Y......YWW..",
+        "....Y......Y....",
+        ".KKKKKKKKKKKKKK.",
+        ".KPKKKSSSSKKKPK.",
+        ".KKRRRKKKKRRRKK.",
+        ".KKRDRKTTKRDRKK.",
+        ".KKRRRKKKKRRRKK.",
+        ".KPKKKPPPPKKKPK.",
+        ".KKKKKKKKKKKKKK.",
+        "...K........K...",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "pump",
+      "grid": [
+        "................",
+        "..............K.",
+        "...K..YYYY...KK.",
+        "..KK.Y....Y.WW..",
+        ".YY.Y......Y....",
+        "....Y......Y....",
+        ".KKKKKKKKKKKKKK.",
+        ".KWKKKYSSSKKKPK.",
+        ".KKRRRKKKKRRRKK.",
+        ".KKRDRKTTKRDRKK.",
+        ".KKRRRKKKKRRRKK.",
+        ".KYKKKWPPPKKKPK.",
+        ".KKKKKKKKKKKKKK.",
+        "...K........K...",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "thump-right",
+      "grid": [
+        "................",
+        "...K............",
+        "..KK..YYYY....K.",
+        ".YY..Y....Y..KK.",
+        "....Y......YWW..",
+        "....Y......Y....",
+        ".KKKKKKKKKKKKKK.",
+        ".KPKKKSSSWKKKYK.",
+        ".KKRRRKKKKRRRKK.",
+        ".KKRDRKTTKRDRKK.",
+        ".KKRRRKKKKRRRKK.",
+        ".KPKKKPPPYKKKWK.",
+        ".KKKKKKKKKKKKKK.",
+        "...K........K...",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "pump-both",
+      "grid": [
+        "................",
+        "..............K.",
+        "...K..YYYY...KK.",
+        "..KK.Y....Y.WW..",
+        ".YY.Y......Y....",
+        "....Y......Y....",
+        ".KKKKKKKKKKKKKK.",
+        ".KWKKKYSSWKKKYK.",
+        ".KKRRRKKKKRRRKK.",
+        ".KKRDRKTTKRDRKK.",
+        ".KKRRRKKKKRRRKK.",
+        ".KYKKKWPPYKKKWK.",
+        ".KKKKKKKKKKKKKK.",
+        "...K........K...",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "1964 single by Martha and the Vandellas (credited as Martha Reeves & the Vandellas), written by Marvin Gaye, William 'Mickey' Stevenson, and Ivy Jo Hunter.",
+      "source": "Wikipedia - Dancing in the Street"
+    },
+    {
+      "type": "interpretation",
+      "note": "A retro boombox pumps out music while notes float above it."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames alternate left, right, and both speaker 'pumps' with looping notes (220/100/220/100 ms); the boombox body stays anchored."
+}

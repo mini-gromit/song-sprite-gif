@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Sir Duke",
+    "artist": "Stevie Wonder"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Golden brass trumpet with coral valve caps, blowing out tiny musical notes and white sound flashes",
+  "source_rationale": "Sir Duke opens with a jubilant brass fanfare; a compact golden trumpet whose valves bob while notes pop from its bell translates that horn hook into a lively 16x16 icon.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      44,
+      34,
+      66,
+      255
+    ],
+    "Y": [
+      255,
+      204,
+      78,
+      255
+    ],
+    "O": [
+      240,
+      146,
+      54,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      236,
+      255
+    ],
+    "R": [
+      236,
+      84,
+      86,
+      255
+    ],
+    "D": [
+      180,
+      56,
+      70,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "................",
+    ".....R.R.R......",
+    "....DRDRDRD.....",
+    "...KRK.K.K..YYK.",
+    "...K.K.K.K.YYYK.",
+    "..KK.K.K.KYYYYK.",
+    ".KKYWWYYYYYYYYK.",
+    ".KKOOOOOOOOYYYK.",
+    "..........YYYOK.",
+    "...........YOOK.",
+    "............OOK.",
+    "................",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 90,
+    "params": {},
+    "frame_durations_ms": [
+      240,
+      100,
+      130,
+      90
+    ]
+  },
+  "frames": [
+    {
+      "name": "blast",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        ".....R.R.R......",
+        "....DRDRDRD.....",
+        "...KRK.K.K..YYK.",
+        "...K.K.K.K.YYYK.",
+        "..KK.K.K.KYYYYK.",
+        ".KKYWWYYYYYYYYK.",
+        ".KKOOOOOOOOYYYK.",
+        "..........YYYOK.",
+        "...........YOOK.",
+        "............OOK.",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "pop-a",
+      "grid": [
+        "................",
+        ".......K........",
+        "......KK....W...",
+        "...KR.........W.",
+        "...K.R.R.R..W...",
+        "..KKDRDRDRD.YYK.",
+        ".....K.K.K.YYYK.",
+        ".....K.K.KYYYYK.",
+        ".KKYWWYYYYYYYYK.",
+        ".KKOOOOOOOOYYYK.",
+        "..........YYYOK.",
+        "...........YOOK.",
+        "............OOK.",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "riff",
+      "grid": [
+        "................",
+        "........K.......",
+        "..KR...KK.......",
+        "..K..RKR.R......",
+        ".KK.DKKRDRD.....",
+        ".....K.K.K..YYK.",
+        ".....K.K.K.YYYK.",
+        ".....K.K.KYYYYK.",
+        ".KKYWWYYYYYYYYK.",
+        ".KKOOOOOOOOYYYK.",
+        "..........YYYOK.",
+        "...........YOOK.",
+        "............OOK.",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "pop-b",
+      "grid": [
+        "................",
+        "...KR...........",
+        "...K........W...",
+        "..KK..........W.",
+        ".....R.K.R..W...",
+        "....DRKKDRD.YYK.",
+        ".....K.K.K.YYYK.",
+        ".....K.K.KYYYYK.",
+        ".KKYWWYYYYYYYYK.",
+        ".KKOOOOOOOOYYYK.",
+        "..........YYYOK.",
+        "...........YOOK.",
+        "............OOK.",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "1977 single by Stevie Wonder from Songs in the Key of Life, written as a tribute to Duke Ellington.",
+      "source": "Wikipedia - Sir Duke"
+    },
+    {
+      "type": "interpretation",
+      "note": "A golden trumpet plays as musical notes and little sound flashes pop from its bell."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: blast (240 ms), pop-a (100 ms), riff (130 ms), pop-b (90 ms). The trumpet body and bell stay anchored while valves dip and notes rise from the bell."
+}

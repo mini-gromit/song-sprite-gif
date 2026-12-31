@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Man I Need",
+    "artist": "Olivia Dean"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Crisp white shirt collar topped with a wide coral bow tie, while a pink heart floats and shifts above it with gold sparkles",
+  "source_rationale": "Man I Need is styled as a dapper bow tie on a crisp collar, with a pink heart hovering above and playfully drifting side to side; the contrast between formal bow tie and floating heart gives the title its charm.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      36,
+      32,
+      66,
+      255
+    ],
+    "W": [
+      255,
+      248,
+      232,
+      255
+    ],
+    "S": [
+      190,
+      198,
+      226,
+      255
+    ],
+    "R": [
+      238,
+      82,
+      92,
+      255
+    ],
+    "D": [
+      174,
+      46,
+      66,
+      255
+    ],
+    "P": [
+      255,
+      126,
+      158,
+      255
+    ],
+    "L": [
+      255,
+      190,
+      208,
+      255
+    ],
+    "Y": [
+      255,
+      206,
+      86,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    ".....LP..PP.....",
+    "..W.LLPPPPPP....",
+    ".WYW.PPPPPD.....",
+    "..W...PPPD......",
+    ".KK....PP...KKK.",
+    ".KRKKK...KKKRRK.",
+    ".KRLRKKKKKRRLRK.",
+    ".KRRRRRRDLLLRRK.",
+    ".KDKRRKKKKRRRDK.",
+    ".KRRKKWSSWKKRRK.",
+    ".KK.KWWWWWSK.KK.",
+    "....KWWWWWSK....",
+    "....SSSSSSSS....",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 100,
+    "params": {},
+    "frame_durations_ms": [
+      230,
+      100,
+      120,
+      100
+    ]
+  },
+  "frames": [
+    {
+      "name": "dapper",
+      "grid": [
+        "................",
+        ".....LP..PP.....",
+        "..W.LLPPPPPP....",
+        ".WYW.PPPPPD.....",
+        "..W...PPPD......",
+        ".KK....PP...KKK.",
+        ".KRKKK...KKKRRK.",
+        ".KRLRKKKKKRRLRK.",
+        ".KRRRRRRDLLLRRK.",
+        ".KDKRRKKKKRRRDK.",
+        ".KRRKKWSSWKKRRK.",
+        ".KK.KWWWWWSK.KK.",
+        "....KWWWWWSK....",
+        "....SSSSSSSS....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "flutter",
+      "grid": [
+        "................",
+        ".......LW..PPW..",
+        "......LLPLPPWYW.",
+        "..W....PPPLPDW..",
+        ".WYW....PPPD....",
+        ".KW......PP.KKK.",
+        ".KRKKK...KKKRRK.",
+        ".KRLRKKKKKRRLRK.",
+        ".KRRRRRRDLLLRRK.",
+        ".KDKRRKKKKRRRDK.",
+        ".KRRKKWSSWKKRRK.",
+        ".KK.KWWWWWSK.KK.",
+        "....KWWWWWSK....",
+        "....SSSSSSSS....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "sway",
+      "grid": [
+        "................",
+        "...LP..PP.......",
+        "..LLPPPPPP......",
+        "...PPPPPD....W..",
+        "....PPPD....WYW.",
+        ".KK..PP.....KWK.",
+        ".KRKKK...KKKRRK.",
+        ".KRLRKKKKKRRLRK.",
+        ".KRRRRRRDLLLRRK.",
+        ".KDKRRKKKKRRRDK.",
+        ".KRRKKWSSWKKRRK.",
+        ".KK.KWWWWWSK.KK.",
+        "....KWWWWWSK....",
+        "....SSSSSSSS....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "spark",
+      "grid": [
+        "................",
+        ".....LW..PP.....",
+        "..W.LLPLPPPP.W..",
+        ".WYW.PPPLPD.WYW.",
+        "..W...PPPD...W..",
+        ".KK....PP...KKK.",
+        ".KRKKK...KKKRRK.",
+        ".KRLRKKKKKRRLRK.",
+        ".KRRRRRRDLLLRRK.",
+        ".KDKRRKKKKRRRDK.",
+        ".KRRKKWSSWKKRRK.",
+        ".KK.KWWWWWSK.KK.",
+        "....KWWWWWSK....",
+        "....SSSSSSSS....",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "Song by British singer-songwriter Olivia Dean from her 2025 album The Art of Loving.",
+      "source": "Wikipedia - Olivia Dean"
+    },
+    {
+      "type": "interpretation",
+      "note": "A coral bow tie on a white collar with a pink heart floating and shifting above it."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: dapper (230 ms), flutter (100 ms), sway (120 ms), spark (100 ms). The shirt and bow tie stay anchored while the heart shifts and brightens."
+}

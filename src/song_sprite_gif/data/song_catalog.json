@@ -364,6 +364,1038 @@
       "sources": [
         "Wikipedia - Beat It"
       ]
+    },
+    {
+      "title": "Blame It on the Boogie",
+      "artist": "The Jacksons",
+      "verified_associations": [
+        {
+          "note": "1978 single by the Jacksons from their album Destiny; written by Michael Jackson, Randy Jackson, and Jackie Jackson.",
+          "source": "Wikipedia - Blame It on the Boogie"
+        }
+      ],
+      "interpretations": [
+        "A faceted purple disco ball sparkles while corner stars twinkle."
+      ],
+      "candidate_concepts": [
+        "purple disco ball spinning with golden sparkles",
+        "dancing feet in flared trousers under a spotlight",
+        "glittering mirror ball swinging over a dance floor"
+      ],
+      "recommended_direction": "Faceted purple disco ball with lavender, cyan, and gold mirror tiles and twinkling corner stars. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The title's 'boogie' is dance-floor energy: a glittering disco ball whose mirrored tiles catch new glints while corner stars twinkle in and out.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Blame It on the Boogie"
+      ]
+    },
+    {
+      "title": "ABC",
+      "artist": "Michael Jackson and the Jackson 5",
+      "verified_associations": [
+        {
+          "note": "1970 number-one single by the Jackson 5, later performed by Michael Jackson with the Jackson 5.",
+          "source": "Wikipedia - ABC (The Jackson 5 song)"
+        }
+      ],
+      "interpretations": [
+        "Three alphabet blocks spelling ABC hop up one at a time."
+      ],
+      "candidate_concepts": [
+        "three toy alphabet blocks A, B, C with musical notes",
+        "chalk alphabet letters singing in a row",
+        "schoolbook page with A B C and a bouncing note"
+      ],
+      "recommended_direction": "Three chunky alphabet blocks A, B, and C in coral, gold, and teal that hop up one at a time. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The song's alphabet-lesson hook becomes three toy blocks spelling ABC; each block takes a quick hop in turn, turning the letters into a rhythmic call-and-response.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - ABC (The Jackson 5 song)"
+      ]
+    },
+    {
+      "title": "I Want You Back",
+      "artist": "The Jackson Five",
+      "verified_associations": [
+        {
+          "note": "1969 number-one single by the Jackson 5 (credited to the Jackson Five); their debut single for Motown.",
+          "source": "Wikipedia - I Want You Back"
+        }
+      ],
+      "interpretations": [
+        "A red heart wrapped in a golden returning arrow with glints traveling around the loop."
+      ],
+      "candidate_concepts": [
+        "red heart pierced by a golden arrow with tiny sparkles",
+        "golden arrow flying back to a heart like a boomerang",
+        "two hands reaching back toward each other"
+      ],
+      "recommended_direction": "Coral-red heart with pink highlights, encircled by a golden U-turn arrow whose glints travel around it. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The title's plea to come back becomes a heart wrapped in a returning arrow; moving glints travel around the arrow so the loop reads as 'come back around'.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - I Want You Back"
+      ]
+    },
+    {
+      "title": "Sir Duke",
+      "artist": "Stevie Wonder",
+      "verified_associations": [
+        {
+          "note": "1977 single by Stevie Wonder from Songs in the Key of Life, written as a tribute to Duke Ellington.",
+          "source": "Wikipedia - Sir Duke"
+        }
+      ],
+      "interpretations": [
+        "A golden trumpet plays as musical notes and little sound flashes pop from its bell."
+      ],
+      "candidate_concepts": [
+        "golden trumpet with musical notes and a crown",
+        "trumpet player silhouetted in a purple suit",
+        "brass section of three trumpets in a row"
+      ],
+      "recommended_direction": "Golden brass trumpet with coral valve caps, blowing out tiny musical notes and white sound flashes. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Sir Duke opens with a jubilant brass fanfare; a compact golden trumpet whose valves bob while notes pop from its bell translates that horn hook into a lively 16x16 icon.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Sir Duke"
+      ]
+    },
+    {
+      "title": "Dancing In The Street",
+      "artist": "Martha Reeves & The Vandellas",
+      "verified_associations": [
+        {
+          "note": "1964 single by Martha and the Vandellas (credited as Martha Reeves & the Vandellas), written by Marvin Gaye, William 'Mickey' Stevenson, and Ivy Jo Hunter.",
+          "source": "Wikipedia - Dancing in the Street"
+        }
+      ],
+      "interpretations": [
+        "A retro boombox pumps out music while notes float above it."
+      ],
+      "candidate_concepts": [
+        "retro boombox with musical notes floating above it",
+        "two dancers spinning on a city sidewalk",
+        "traffic light and street sign pulsing to a beat"
+      ],
+      "recommended_direction": "Purple-and-indigo retro boombox with coral speakers, a teal cassette deck, golden handle, and floating notes. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Dancing in the street calls for a boombox: speaker cones flash and pump alternately while two notes bob above, turning the song into a portable block-party beat.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Dancing in the Street"
+      ]
+    },
+    {
+      "title": "Best of My Love",
+      "artist": "The Emotions",
+      "verified_associations": [
+        {
+          "note": "1977 single by the Emotions from their album Rejoice; written by Maurice White and Sheila Hutchinson and produced by White.",
+          "source": "Wikipedia - Best of My Love (The Emotions song)"
+        }
+      ],
+      "interpretations": [
+        "A sealed love letter with a coral heart seal while tiny hearts rise and sparkle above it."
+      ],
+      "candidate_concepts": [
+        "sealed love letter with pink hearts rising out of it",
+        "envelope with a heart seal and fluttering paper",
+        "postage stamp heart with a golden postmark"
+      ],
+      "recommended_direction": "Cream love letter with a coral heart seal while tiny red and pink hearts rise and sparkle above it. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The title promises a love letter worth keeping: a sealed cream envelope with a heart stamp, while little hearts and gold sparkles float up to give the icon motion.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Best of My Love (The Emotions song)"
+      ]
+    },
+    {
+      "title": "We Are Family",
+      "artist": "Sister Sledge",
+      "verified_associations": [
+        {
+          "note": "1979 number-one single by Sister Sledge from the album We Are Family, written by Nile Rodgers and Bernard Edwards and produced by Chic.",
+          "source": "Wikipedia - We Are Family (song)"
+        }
+      ],
+      "interpretations": [
+        "Three different smiling faces huddle together and wink in turn."
+      ],
+      "candidate_concepts": [
+        "three smiling faces with different skin tones and hair colours",
+        "three hands stacked together in a cheer",
+        "family photo frame with four portraits"
+      ],
+      "recommended_direction": "Three smiling faces with different skin tones, hair colours, and teal, gold, and coral shirts, huddled together and winking in turn. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "'We Are Family' is about togetherness, so the icon is a huddle of three different smiling faces; they blink in a playful wave to show a group that moves together.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - We Are Family (song)"
+      ]
+    },
+    {
+      "title": "Canned Heat (Radio Edit)",
+      "artist": "Jamiroquai",
+      "verified_associations": [
+        {
+          "note": "1999 single by English band Jamiroquai from the album Synkronized; the radio edit is a shorter version of the track.",
+          "source": "Wikipedia - Canned Heat (song)"
+        }
+      ],
+      "interpretations": [
+        "A red tin can with a flame label whose silver lid pops while heat sparks rise above it."
+      ],
+      "candidate_concepts": [
+        "red tin can glowing with orange heat and rising steam",
+        "dancer with flames around his shoes",
+        "thermometer bursting out of a tin can"
+      ],
+      "recommended_direction": "Red tin can with a silver lid, a golden flame label, and little heat sparks popping above it while the lid rattles open. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Canned Heat is taken playfully literally: a retro red can with a flame on its label heats up until its silver lid pops and tiny sparks jump off the top.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Canned Heat (song)"
+      ]
+    },
+    {
+      "title": "Let's Go Back",
+      "artist": "Jungle",
+      "verified_associations": [
+        {
+          "note": "2000s UK electronic soul project Jungle; 'Let's Go Back' is a track from their catalog.",
+          "source": "Song title and artist as listed in draft_full_49.txt"
+        }
+      ],
+      "interpretations": [
+        "A purple cassette tape whose two white reels spin through a rewind cycle."
+      ],
+      "candidate_concepts": [
+        "purple-and-teal cassette tape rewinding",
+        "rewind arrows circling on a tape deck",
+        "polaroid photo with a curved back arrow"
+      ],
+      "recommended_direction": "Purple retro cassette tape with a cream label, coral and teal stripes, and two white reels whose spokes spin. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The title's invitation to go back is the universal rewind gesture: a chunky purple cassette whose two reels step through four spoke positions, so the tape visibly spins and rewinds.",
+      "confidence": "high",
+      "sources": [
+        "Song title and artist as listed in draft_full_49.txt"
+      ]
+    },
+    {
+      "title": "Tongue Tied",
+      "artist": "GROUPLOVE",
+      "verified_associations": [
+        {
+          "note": "2011 single by American band GROUPLOVE from their debut album Never Trust a Happy Song.",
+          "source": "Wikipedia - Tongue Tied (Grouplove song)"
+        }
+      ],
+      "interpretations": [
+        "A grinning coral mouth with white teeth and a pink tongue that wiggles and flicks."
+      ],
+      "candidate_concepts": [
+        "open mouth with a pink tongue sticking out and sweating",
+        "knotted red tongue in a bow",
+        "two speech bubbles tangled in a knot"
+      ],
+      "recommended_direction": "Big grinning coral mouth with white teeth and a long pink tongue that wiggles left, right, and flicks at the tip. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Tongue Tied is playful and silly: a bold open grin with a long pink tongue that wiggles and flicks gives the title one unmistakable, cheeky action.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Tongue Tied (Grouplove song)"
+      ]
+    },
+    {
+      "title": "Electric Love",
+      "artist": "BORNS",
+      "verified_associations": [
+        {
+          "note": "2015 song by American musician BORNS (Garrett Borns) from the album Dopamine.",
+          "source": "Wikipedia - Electric Love (song)"
+        }
+      ],
+      "interpretations": [
+        "A magenta heart cut by a golden lightning bolt with cyan sparkles flashing around it."
+      ],
+      "candidate_concepts": [
+        "magenta heart struck through by a golden lightning bolt",
+        "two heart-shaped electric plugs sparking together",
+        "neon heart with cyan lightning arcs"
+      ],
+      "recommended_direction": "Bright magenta heart with pink highlights, struck through by a golden lightning bolt outlined in dark indigo and ringed by cyan and gold sparks. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Electric Love is taken as a literal spark: a neon magenta heart with a jagged golden bolt running through it while cyan sparks flash around the edges.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Electric Love (song)"
+      ]
+    },
+    {
+      "title": "All Star",
+      "artist": "Smash Mouth",
+      "verified_associations": [
+        {
+          "note": "1999 single by American band Smash Mouth from the album Astro Lounge.",
+          "source": "Wikipedia - All Star (song)"
+        }
+      ],
+      "interpretations": [
+        "A gold star medal on red and teal ribbons with glints flashing across its embossed star."
+      ],
+      "candidate_concepts": [
+        "gold star medal on red-and-teal ribbons",
+        "soccer ball bending into the top corner",
+        "rock star strumming a guitar on a shooting star"
+      ],
+      "recommended_direction": "Round gold medal embossed with a sparkle star, hanging from red and teal ribbons, with white glints flashing across it. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "All Star becomes a shiny gold star medal on red and teal ribbons; white star glints and corner sparkles flash across the disc so the medal feels like it is gleaming on a winner's chest.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - All Star (song)"
+      ]
+    },
+    {
+      "title": "Treasure",
+      "artist": "Bruno Mars",
+      "verified_associations": [
+        {
+          "note": "2012 single by American singer Bruno Mars from his album Unorthodox Jukebox.",
+          "source": "Wikipedia - Treasure (Bruno Mars song)"
+        }
+      ],
+      "interpretations": [
+        "A wooden treasure chest opens its lid to reveal gold coins, a teal gem, and sparkles."
+      ],
+      "candidate_concepts": [
+        "open wooden treasure chest overflowing with gold and jewels",
+        "golden key unlocking a sparkling chest",
+        "treasure map with a red X and a gold coin"
+      ],
+      "recommended_direction": "Wooden treasure chest with gold straps that creaks open to reveal a pile of gold coins and a teal gem, with white sparkles. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Treasure is taken literally as a sturdy wooden chest with golden straps; its lid lifts to reveal a glittering pile of gold and a teal gem, giving the icon a clear opening-and-settling loop.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Treasure (Bruno Mars song)"
+      ]
+    },
+    {
+      "title": "Baby feat. Ludacris",
+      "artist": "Justin Bieber",
+      "verified_associations": [
+        {
+          "note": "2010 debut single by Canadian singer Justin Bieber featuring American rapper Ludacris, from the album My World 2.0.",
+          "source": "Wikipedia - Baby (Justin Bieber song)"
+        }
+      ],
+      "interpretations": [
+        "A pastel pink baby rattle with a teal handle shakes side to side with tiny ring-marks."
+      ],
+      "candidate_concepts": [
+        "cute pink-and-teal baby rattle with sparkles",
+        "pair of tiny baby booties with hearts",
+        "smiling baby face with a curl of hair"
+      ],
+      "recommended_direction": "Pastel pink baby rattle with a teal handle, a white sparkle emblem, and tiny golden ring-marks shaking side to side. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Baby is playful and bright: a pastel pink-and-teal rattle shakes left and right while little gold and teal ring-marks pop around its head, giving the title a nursery-toy action.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Baby (Justin Bieber song)"
+      ]
+    },
+    {
+      "title": "I Knew It, I Knew You",
+      "artist": "Taylor Swift",
+      "verified_associations": [
+        {
+          "note": "Taylor Swift song identified in the playlist title as 'From Toy Story 5'.",
+          "source": "draft_full_49.txt title metadata"
+        }
+      ],
+      "interpretations": [
+        "A golden sheriff-star badge with a coral heart that glows and sparkles."
+      ],
+      "candidate_concepts": [
+        "gold sheriff star badge with a pink heart at its centre",
+        "two hearts inside a toy sheriff badge",
+        "lasso tied around a heart"
+      ],
+      "recommended_direction": "Six-point golden sheriff-star badge with a coral heart in its centre and small gold sparkles around it. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The song is listed as from Toy Story 5; a golden sheriff-star badge with a heart is a toy-friendly western emblem that nods to the film's sheriff motif without copying a character. Its star glints and heartbeat give it a warm, knowing loop.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt title metadata"
+      ]
+    },
+    {
+      "title": "Man I Need",
+      "artist": "Olivia Dean",
+      "verified_associations": [
+        {
+          "note": "Song by British singer-songwriter Olivia Dean from her 2025 album The Art of Loving.",
+          "source": "Wikipedia - Olivia Dean"
+        }
+      ],
+      "interpretations": [
+        "A coral bow tie on a white collar with a pink heart floating and shifting above it."
+      ],
+      "candidate_concepts": [
+        "red bow tie with a pink heart floating above it",
+        "suit collar and bow tie with a sparkling heart pin",
+        "hand-drawn heart on a shirt pocket"
+      ],
+      "recommended_direction": "Crisp white shirt collar topped with a wide coral bow tie, while a pink heart floats and shifts above it with gold sparkles. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Man I Need is styled as a dapper bow tie on a crisp collar, with a pink heart hovering above and playfully drifting side to side; the contrast between formal bow tie and floating heart gives the title its charm.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Olivia Dean"
+      ]
+    },
+    {
+      "title": "Choosin' Texas",
+      "artist": "Ella Langley",
+      "verified_associations": [
+        {
+          "note": "Song by American country singer Ella Langley from her 2026 album Dandelion, as listed in the playlist metadata.",
+          "source": "draft_full_49.txt file path"
+        }
+      ],
+      "interpretations": [
+        "A brown leather cowboy boot with a gold star taps its toe and heel while sparkles pop around it."
+      ],
+      "candidate_concepts": [
+        "brown cowboy boot with a golden star and sparkles",
+        "cowboy hat with a lone star and desert moon",
+        "boot stepping beside a small Lone Star flag"
+      ],
+      "recommended_direction": "Brown leather cowboy boot with a golden star on its shaft, tapping its toe and heel with little gold sparkles. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Choosin' Texas gets a western icon: a tall brown leather cowboy boot with a gold star and a pointed toe; gold sparkles pop at the toe and heel like a boot tapping along.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt file path"
+      ]
+    },
+    {
+      "title": "Ripple",
+      "artist": "Good Neighbours",
+      "verified_associations": [
+        {
+          "note": "Debut single by British duo Good Neighbours, released in 2024 and included on their 2025 release Blue Sky Mentality.",
+          "source": "Wikipedia - Ripple (Good Neighbours song)"
+        }
+      ],
+      "interpretations": [
+        "A blue water drop falls into a blue pond, splashes, and sends ripples outward."
+      ],
+      "candidate_concepts": [
+        "blue water drop falling into a pond and sending out ripples",
+        "pebble skipping across still water",
+        "concentric aqua rings spreading from a single drop"
+      ],
+      "recommended_direction": "Big blue water drop falling into an oval blue pond, splashing up a white crown and sending concentric aqua ripples outward. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Ripple is taken literally as cause and effect: a falling blue drop hits a small pond, splashes, and sends a ring expanding across the water; the four beats make a natural falling-impact-ripple loop.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Ripple (Good Neighbours song)"
+      ]
+    },
+    {
+      "title": "Sophie's House",
+      "artist": "half alive",
+      "verified_associations": [
+        {
+          "note": "Song by American band half alive from their 2024 album Persona; the artist is styled half•alive.",
+          "source": "draft_full_49.txt / album metadata"
+        }
+      ],
+      "interpretations": [
+        "A cozy cream house with a coral roof, teal door, and glowing windows while smoke curls from the chimney."
+      ],
+      "candidate_concepts": [
+        "cosy little house with glowing windows and chimney smoke",
+        "tiny house with a red roof and drifting smoke puffs",
+        "front door open with warm light spilling out"
+      ],
+      "recommended_direction": "Tiny crooked cream house with a coral roof, teal door, glowing yellow windows, a brick chimney, and curling periwinkle smoke. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Sophie's House is drawn as a cozy little home: a cream cottage with a coral roof and warm lit windows; the chimney smoke curls upward in four poses while the windows flicker brighter, making the house feel lived in.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt / album metadata"
+      ]
+    },
+    {
+      "title": "Young Folks",
+      "artist": "Peter Bjorn and John",
+      "verified_associations": [
+        {
+          "note": "2006 single by Swedish band Peter Bjorn and John from their album Writer's Block, famous for its whistling hook.",
+          "source": "Wikipedia - Young Folks"
+        }
+      ],
+      "interpretations": [
+        "A round blue songbird whistles as tiny musical notes float up from its open beak."
+      ],
+      "candidate_concepts": [
+        "bluebird with a musical note and a tiny whistle",
+        "two birds whistling to each other on a wire",
+        "bird wearing a tiny cap with a tune in the air"
+      ],
+      "recommended_direction": "Round blue songbird with a pale belly, dark wing, open orange beak, and tiny golden musical notes popping out as it whistles. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Young Folks is famous for its whistling hook, so the icon is a round blue songbird whistling: its beak snaps open and shut while little golden and teal notes pop up above its head.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Young Folks"
+      ]
+    },
+    {
+      "title": "Ophelia",
+      "artist": "The Lumineers",
+      "verified_associations": [
+        {
+          "note": "Song by American folk-rock band the Lumineers from their 2016 album Cleopatra.",
+          "source": "Wikipedia - Ophelia (The Lumineers song)"
+        }
+      ],
+      "interpretations": [
+        "A pink water lily with a golden centre opens and closes its petals on a lily pad while aqua ripples drift around it."
+      ],
+      "candidate_concepts": [
+        "pink water lily on a lily pad with ripples",
+        "water lily opening on a dark pond",
+        "girl by the river holding a flower"
+      ],
+      "recommended_direction": "Pink water lily with a golden heart resting on a round lily pad, surrounded by little aqua ripples on a teal pond. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Ophelia evokes a flower drifting on water; a pink water lily on a lily pad gives the icon a calm, literary image, with petals opening and closing while small ripples drift around the pad.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Ophelia (The Lumineers song)"
+      ]
+    },
+    {
+      "title": "Send Me On My Way",
+      "artist": "Rusted Root",
+      "verified_associations": [
+        {
+          "note": "1994 song by American band Rusted Root from their album When I Woke; it later became widely known from film and TV placements.",
+          "source": "Wikipedia - Send Me on My Way"
+        }
+      ],
+      "interpretations": [
+        "A white paper airplane glides up-right with a pulsing teal dotted trail and small gold sparkles."
+      ],
+      "candidate_concepts": [
+        "white paper airplane gliding with a dotted teal trail",
+        "paper plane flying over a winding path",
+        "folded map with a dashed line and a small plane"
+      ],
+      "recommended_direction": "White paper airplane with a cool grey underside gliding up-right, leaving a dotted teal trail and small gold sparkles. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Send Me On My Way is a feeling of setting off: a crisp folded paper plane points up and away while a dotted teal trail pulses behind it and little gold stars glint, keeping the plane anchored while the path moves.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Send Me on My Way"
+      ]
+    },
+    {
+      "title": "Riptide",
+      "artist": "Vance Joy",
+      "verified_associations": [
+        {
+          "note": "2013 single by Australian singer-songwriter Vance Joy from his debut studio album Dream Your Life Away.",
+          "source": "Wikipedia - Riptide (Vance Joy song)"
+        }
+      ],
+      "interpretations": [
+        "A blue ocean wave curls over in white foam with shifting spray droplets."
+      ],
+      "candidate_concepts": [
+        "curling blue ocean wave with white foam and spray",
+        "surfboard riding the curl of a wave",
+        "ocean wave with a tiny boat in the tube"
+      ],
+      "recommended_direction": "Big curling ocean wave in deep blue, ocean blue, and teal with a white foam crest, spray droplets, and little sparkles. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Riptide is taken literally as a breaking ocean wave: a blue swell curls over in white foam while bubbles at the lip and spray droplets shift from frame to frame, giving the title a dramatic natural action.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Riptide (Vance Joy song)"
+      ]
+    },
+    {
+      "title": "Saturday Sun",
+      "artist": "Vance Joy",
+      "verified_associations": [
+        {
+          "note": "2018 song by Australian singer-songwriter Vance Joy from his album Nation of Two.",
+          "source": "Wikipedia - Saturday Sun (Vance Joy song)"
+        }
+      ],
+      "interpretations": [
+        "A sleepy golden sun peeks from behind a fluffy cloud, winking while coral rays poke out."
+      ],
+      "candidate_concepts": [
+        "sleepy golden sun peeking over a drifting white cloud",
+        "sun lounging behind a cloud with sunglasses",
+        "weekend sun rising over a soft cloud bank"
+      ],
+      "recommended_direction": "Lazy golden sun peeking from behind a soft white-and-periwinkle cloud, with coral rays and a sleepy, winking face. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Saturday Sun is a slower, softer sun than a bright midday icon: the sun stays tucked behind a big cloud, so only its rays, rosy cheeks, and sleepy winks show while the cloud drifts a pixel left and right.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Saturday Sun (Vance Joy song)"
+      ]
+    },
+    {
+      "title": "Rock With You",
+      "artist": "Michael Jackson",
+      "verified_associations": [
+        {
+          "note": "1979 single by Michael Jackson from his album Off the Wall.",
+          "source": "Wikipedia - Rock with You"
+        }
+      ],
+      "interpretations": [
+        "A retro silver microphone flanked by a pulsing pink heart and floating golden stars."
+      ],
+      "candidate_concepts": [
+        "retro silver microphone with a pink heart and golden glints",
+        "crooner's microphone with musical notes curling around it",
+        "spotlight on a microphone stand"
+      ],
+      "recommended_direction": "Retro silver microphone with dark grille bands and a dark collar, accompanied by a little pink heart and golden glints. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Rock With You is a smooth vocal showcase: a rounded retro microphone takes centre stage while a pink heart pulses beside it and golden sparkles bounce between the corners, like a crooner's affectionate groove.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Rock with You"
+      ]
+    },
+    {
+      "title": "The Way You Make Me Feel",
+      "artist": "Michael Jackson",
+      "verified_associations": [
+        {
+          "note": "1987 single by Michael Jackson from his album Bad.",
+          "source": "Wikipedia - The Way You Make Me Feel"
+        }
+      ],
+      "interpretations": [
+        "A red rose with a pink spiral highlight while a small pink heart and gold sparkles float around it."
+      ],
+      "candidate_concepts": [
+        "red rose with a floating pink heart and gold sparkles",
+        "single red rose handed across a dark background",
+        "blooming rose with falling petals"
+      ],
+      "recommended_direction": "Red rose with a pink-highlighted spiral bloom, green leaves and stem, while a tiny pink heart and gold sparkles float around it. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The song's flirtatious sweetness becomes a single red rose: its bloom highlight flickers, and a little pink heart drifts between the left and right corners with gold sparkles, making the rose feel like a valentine in motion.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - The Way You Make Me Feel"
+      ]
+    },
+    {
+      "title": "Better Together",
+      "artist": "Jack Johnson",
+      "verified_associations": [
+        {
+          "note": "2005 single by American singer-songwriter Jack Johnson from the album In Between Dreams.",
+          "source": "Wikipedia - Better Together (Jack Johnson song)"
+        }
+      ],
+      "interpretations": [
+        "A coral heart half and a teal heart half slide together into one glowing heart and drift apart again."
+      ],
+      "candidate_concepts": [
+        "coral and teal heart halves sliding together into one heart",
+        "two puzzle-piece hearts fitting together",
+        "two halves of a heart tied with a bow"
+      ],
+      "recommended_direction": "Coral-red left heart half and teal right heart half that float apart and click together into one glowing heart. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Better Together is two halves of a heart: a coral half and a teal half move from apart to touching to a joined heart with a bright seam, then drift apart again, so the loop literally spells out better together.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Better Together (Jack Johnson song)"
+      ]
+    },
+    {
+      "title": "Lovely Day",
+      "artist": "Bill Withers",
+      "verified_associations": [
+        {
+          "note": "1977 single by American singer-songwriter Bill Withers from his album Menagerie.",
+          "source": "Wikipedia - Lovely Day"
+        }
+      ],
+      "interpretations": [
+        "A smiling golden daisy opens its petals outward, winks, and beams with tiny gold sparkles."
+      ],
+      "candidate_concepts": [
+        "smiling golden daisy opening its petals with sparkles",
+        "sunflower face beaming over a garden",
+        "daisy with a bright winking face"
+      ],
+      "recommended_direction": "Cheerful yellow daisy with a round golden face, rosy cheeks, a green stem and leaves, and petals that open outward while gold sparkles pop. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Lovely Day is pure sunshine, so the icon is a smiling daisy that brightens: its seven golden petals open outward, its face winks and beams, and tiny sparkles pop around it.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Lovely Day"
+      ]
+    },
+    {
+      "title": "Mr. Blue Sky",
+      "artist": "Electric Light Orchestra",
+      "verified_associations": [
+        {
+          "note": "1977 song by English rock band Electric Light Orchestra, written and sung by Jeff Lynne, from the album Out of the Blue.",
+          "source": "Wikipedia - Mr. Blue Sky"
+        }
+      ],
+      "interpretations": [
+        "A smiling sky-blue cloud winks and beams while a little golden sun peeks from behind it."
+      ],
+      "candidate_concepts": [
+        "smiling sky-blue cloud with a little golden sun peeking behind it",
+        "cheerful cloud with sun rays and blue sky",
+        "cloud with a beaming face and falling sunbeams"
+      ],
+      "recommended_direction": "Fluffy sky-blue cloud with a white-lit top, indigo outline, white eyes, orange cheeks, and a smiling face, with a small golden sun peeking behind it. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Mr. Blue Sky is pure blue-sky optimism: a smiling sky-blue cloud fills the icon while a little sun peeks out behind its shoulder; the cloud winks and beams while the sun glints and tiny sparkles pop.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Mr. Blue Sky"
+      ]
+    },
+    {
+      "title": "Everybody Wants To Rule The World",
+      "artist": "Tears For Fears",
+      "verified_associations": [
+        {
+          "note": "1985 single by English band Tears for Fears from their album Songs from the Big Chair.",
+          "source": "Wikipedia - Everybody Wants to Rule the World"
+        }
+      ],
+      "interpretations": [
+        "A spinning blue-and-green globe wears a wobbling golden crown while its continents shift and jewels glint."
+      ],
+      "candidate_concepts": [
+        "blue-and-green globe wearing a wobbling golden crown",
+        "crown hovering over a spinning planet",
+        "world globe with a crown and sparkling jewels"
+      ],
+      "recommended_direction": "Blue-and-green globe with indigo rim and a three-pointed golden crown set with red rubies and white jewels, continents shifting as the crown wobbles. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The title's urge to rule the world becomes a little blue-and-green globe wearing a golden crown: the continents shift between two positions like a spinning planet while the crown wobbles and its jewels glint.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Everybody Wants to Rule the World"
+      ]
+    },
+    {
+      "title": "Mr. Jones",
+      "artist": "Counting Crows",
+      "verified_associations": [
+        {
+          "note": "1993 single by American band Counting Crows from their debut album August and Everything After.",
+          "source": "Wikipedia - Mr. Jones (Counting Crows song)"
+        }
+      ],
+      "interpretations": [
+        "A dapper charcoal crow in a red bow tie blinks and caws while a gold coin flips nearby."
+      ],
+      "candidate_concepts": [
+        "dapper charcoal crow in a red bow tie with a flipping gold coin",
+        "crow in a bow tie counting coins",
+        "crow perched on a stack of coins"
+      ],
+      "recommended_direction": "Dapper charcoal crow with a big white eye, orange beak, red bow tie, and orange feet, while a gold coin flips and peeks in the upper-left corner. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Counting Crows becomes a literal dapper crow: a round charcoal bird in a red bow tie blinks and caws while a gold coin flips, twists, and glints beside it, playing on both the band name and Mr. Jones counting his coins.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Mr. Jones (Counting Crows song)"
+      ]
+    },
+    {
+      "title": "Lavender Girl",
+      "artist": "Caamp",
+      "verified_associations": [
+        {
+          "note": "Song by American band Caamp from their 2022 album Lavender Days.",
+          "source": "Wikipedia - Caamp"
+        }
+      ],
+      "interpretations": [
+        "A smiling lavender blossom with a pink bow on its stem winks and sways among gold sparkles."
+      ],
+      "candidate_concepts": [
+        "smiling lavender blossom with a pink bow on its stem",
+        "lavender sprig tied with a pink ribbon",
+        "purple flower girl with swaying buds"
+      ],
+      "recommended_direction": "Smiling lavender-purple blossom with round buds, a green stem, two leaves, and a pink ribbon bow, with gold sparkles. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Lavender Girl is personified as a purple lavender blossom: a cute round flower face surrounded by darker lavender buds sits on a green stem tied with a pink bow; it winks, sways, and sparkles.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Caamp"
+      ]
+    },
+    {
+      "title": "Bloom",
+      "artist": "The Paper Kites",
+      "verified_associations": [
+        {
+          "note": "2010 song by Australian indie-folk band The Paper Kites from their debut EP, later featured on their album Woodland.",
+          "source": "Wikipedia - Bloom (The Paper Kites song)"
+        }
+      ],
+      "interpretations": [
+        "A pink flower opens from a tight bud into a wide golden-hearted bloom, then folds halfway back."
+      ],
+      "candidate_concepts": [
+        "pink flower opening from a bud to a full bloom",
+        "bud opening into a pink blossom with a golden heart",
+        "four-stage flower blooming loop"
+      ],
+      "recommended_direction": "Pink flower on a green stem with two leaves that opens from a tight bud to a wide full bloom with a golden heart and closes halfway again. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Bloom is a life-cycle in four poses: a pink bud opens to a half-flower, bursts into a wide bloom around a golden centre with sparkles, and closes halfway to loop smoothly.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Bloom (The Paper Kites song)"
+      ]
+    },
+    {
+      "title": "Little Bitty Pretty One",
+      "artist": "Thurston Harris, The Sharps",
+      "verified_associations": [
+        {
+          "note": "1957 single by American singer Thurston Harris with the Sharps, later a rock 'n' roll standard.",
+          "source": "Wikipedia - Little Bitty Pretty One"
+        }
+      ],
+      "interpretations": [
+        "A tiny winking red ladybug wiggles its antennae and spots while gold sparkles pop around it."
+      ],
+      "candidate_concepts": [
+        "tiny winking red ladybug with gold sparkles",
+        "little ladybug wiggling its antennae",
+        "spotted ladybug with big eyes and pink cheeks"
+      ],
+      "recommended_direction": "Tiny round red ladybug with black spots, a dark head, big white eyes, pink cheeks, wiggling antennae, and gold sparkles. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Little Bitty Pretty One becomes an adorable ladybug: a tiny round red bug with big white eyes and pink cheeks winks, wiggles its antennae, and shifts its spots while gold sparkles twinkle around it.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Little Bitty Pretty One"
+      ]
+    },
+    {
+      "title": "Back Pocket",
+      "artist": "Vulfpeck",
+      "verified_associations": [
+        {
+          "note": "Playlist header is 'Unknown Artist - (missing title)'; the audio path is 'Surname2948/Thrill of the Arts/02 Back Pocket.flac', identifying the track as 'Back Pocket' from Vulfpeck's album Thrill of the Arts.",
+          "source": "draft_full_49.txt file path"
+        }
+      ],
+      "interpretations": [
+        "A blue denim back pocket with orange stitching while a gold coin peeks out, flips up, and settles."
+      ],
+      "candidate_concepts": [
+        "blue denim back pocket with orange stitching and a flipping gold coin",
+        "jeans pocket with a coin peeking out",
+        "denim pocket with a lucky coin"
+      ],
+      "recommended_direction": "Blue denim back pocket with dark rim, orange contrast stitching, and a gold coin peeking out of the top and flipping up, up, and down. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The playlist header was missing for this track, but its audio path is 'Thrill of the Arts/02 Back Pocket.flac', identifying it as Back Pocket from Vulfpeck's Thrill of the Arts. The title is drawn as a blue denim pocket with orange stitching while a gold coin peeks out and flips.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt file path"
+      ]
+    },
+    {
+      "title": "God Made Me",
+      "artist": "Andrew Peterson & Randall Goodgame",
+      "verified_associations": [
+        {
+          "note": "Children's song by Andrew Peterson and Randall Goodgame from the 2006 album Slugs & Bugs & Lullabies.",
+          "source": "draft_full_49.txt file path / album metadata"
+        }
+      ],
+      "interpretations": [
+        "A smiling brown-haired child in a green shirt blinks and grins while a golden star twinkles."
+      ],
+      "candidate_concepts": [
+        "smiling brown-haired child in a green shirt with a golden star",
+        "child's face with rosy cheeks and a twinkling star",
+        "happy child with arms open under a star"
+      ],
+      "recommended_direction": "Cheerful child with a brown bowl of hair, rosy cheeks, big white eyes, a green shirt, and a tiny golden star shining nearby. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "God Made Me is a gentle children's song about being lovingly made, so the icon is a joyful child: brown-haired, rosy-cheeked, and green-shirted, blinking and grinning while a small gold star twinkles nearby.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt file path / album metadata"
+      ]
+    },
+    {
+      "title": "Tractor Tractor",
+      "artist": "Andrew Peterson & Randall Goodgame",
+      "verified_associations": [
+        {
+          "note": "Children's song by Andrew Peterson and Randall Goodgame from the 2006 album Slugs & Bugs & Lullabies.",
+          "source": "draft_full_49.txt file path / album metadata"
+        }
+      ],
+      "interpretations": [
+        "A chunky green tractor chugs along with spinning yellow wheels and bouncing exhaust puffs."
+      ],
+      "candidate_concepts": [
+        "chunky green tractor with spinning yellow wheels and exhaust puffs",
+        "farm tractor rolling across a field",
+        "green tractor with smoke puffing from its stack"
+      ],
+      "recommended_direction": "Chunky green farm tractor with a white-windowed cab, an exhaust stack puffing, and big and small yellow wheels whose spokes rotate. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Tractor Tractor is a chugging farm tractor: a green cab and hood ride on a big rear wheel and small front wheel whose yellow spokes rotate through four positions while smoke puffs bounce above the exhaust stack.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt file path / album metadata"
+      ]
+    },
+    {
+      "title": "Settle In, My Child, And Sleep",
+      "artist": "Andrew Peterson",
+      "verified_associations": [
+        {
+          "note": "Lullaby by Andrew Peterson from the 2006 album Slugs & Bugs & Lullabies.",
+          "source": "draft_full_49.txt file path / album metadata"
+        }
+      ],
+      "interpretations": [
+        "A sleepy golden crescent moon with a rosy cheek rests above a soft cloud while Zzz letters and tiny stars drift by."
+      ],
+      "candidate_concepts": [
+        "sleepy golden crescent moon over a soft cloud with Zzz and stars",
+        "crescent moon in a nightcap with drifting Zzz",
+        "sleepy moon tucked behind a cloud"
+      ],
+      "recommended_direction": "Sleeping golden crescent moon with a closed eye, rosy cheek, and gentle smile resting over a soft white-and-periwinkle cloud, while white Zzz letters and little stars drift nearby. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The title is a lullaby invitation: a warm crescent moon with a closed sleepy eye and rosy cheek rests over a soft cloud while drifting Zzz letters and stars slowly pulse, keeping the motion calm.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt file path / album metadata"
+      ]
+    },
+    {
+      "title": "The Lord Bless and Keep You",
+      "artist": "Andrew Peterson",
+      "verified_associations": [
+        {
+          "note": "Song by Andrew Peterson from the 2006 album Slugs & Bugs & Lullabies.",
+          "source": "draft_full_49.txt file path / album metadata"
+        }
+      ],
+      "interpretations": [
+        "A white dove carrying an olive sprig beats its wing while golden stars shine above it."
+      ],
+      "candidate_concepts": [
+        "white dove with an olive sprig and golden stars",
+        "dove flying under a golden star",
+        "white dove with outstretched wings and a blessing star"
+      ],
+      "recommended_direction": "White dove in flight with a raised wing, orange beak, and a small olive sprig, with two golden stars shining above it. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The benediction is pictured as a gentle white dove carrying an olive sprig: its wing alternates between two raised poses while two golden stars shine above it like a blessing.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt file path / album metadata"
+      ]
+    },
+    {
+      "title": "Baby Beluga",
+      "artist": "Raffi",
+      "verified_associations": [
+        {
+          "note": "Children's song by Raffi from his 1980 album Baby Beluga.",
+          "source": "Wikipedia - Baby Beluga (song)"
+        }
+      ],
+      "interpretations": [
+        "A round white baby beluga whale spouts water above shifting blue waves."
+      ],
+      "candidate_concepts": [
+        "round white baby beluga whale spouting water above blue waves",
+        "beluga whale swimming through blue waves",
+        "little white whale with a spout and rosy cheek"
+      ],
+      "recommended_direction": "Round white baby beluga whale with a bulbous head, rosy cheek, tiny smile, and a spout of white-aqua droplets in blue waves. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Baby Beluga is a gentle whale song: a round white beluga with a bulbous forehead and tiny rosy cheek bobs above three blue wave rows while its blowhole spouts shifting droplets of white and aqua.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Baby Beluga (song)"
+      ]
+    },
+    {
+      "title": "Follow The Light",
+      "artist": "Brandon Engman; Phil Wickham; Angel",
+      "verified_associations": [
+        {
+          "note": "Song listed as 'Follow The Light' by Brandon Engman, Phil Wickham, and Angel from the 2025 release DAVID (Soundtrack from the Angel).",
+          "source": "draft_full_49.txt file path"
+        }
+      ],
+      "interpretations": [
+        "A red-and-cream lighthouse sweeps a golden beam up, level, and down while its lantern shines like a star."
+      ],
+      "candidate_concepts": [
+        "red-and-cream lighthouse sweeping a golden beam across the night",
+        "lighthouse on rocks with a sweeping beam",
+        "lantern beam guiding ships at night"
+      ],
+      "recommended_direction": "Red-and-cream striped lighthouse on dark rocks, its yellow lantern sweeping a golden beam up, level, and down across the night sky while stars twinkle. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "Follow The Light becomes a lighthouse: a red-and-cream striped tower on dark rocks sends a golden beam sweeping from high to low across the frame; the tower stays steady while the beam clearly leads the eye.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt file path"
+      ]
+    },
+    {
+      "title": "GIRL DAD",
+      "artist": "Zoe Levert",
+      "verified_associations": [
+        {
+          "note": "Single by Zoe Levert listed in the playlist as 'GIRL DAD'; the audio path identifies the single release.",
+          "source": "draft_full_49.txt file path"
+        }
+      ],
+      "interpretations": [
+        "A navy necktie with a pink heart sways against a white collar while gold stars twinkle."
+      ],
+      "candidate_concepts": [
+        "navy necktie with a pink heart on a white shirt collar",
+        "dad's tie with a heart-patterned blade",
+        "father's necktie with a small pink heart pin"
+      ],
+      "recommended_direction": "Crisp white shirt collar with a navy necktie bearing a pink heart emblem; the tie blade sways while the heart pulses and gold stars twinkle. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "GIRL DAD is a proud dad anthem, so the icon is a classic navy necktie on a white shirt with a pink heart on the blade; the tie sways, the heart glows, and little gold stars pop around the shoulders.",
+      "confidence": "high",
+      "sources": [
+        "draft_full_49.txt file path"
+      ]
+    },
+    {
+      "title": "Spooky Scary Skeletons (Radio Edit) BREAK",
+      "artist": "Andrew Gold",
+      "verified_associations": [
+        {
+          "note": "Halloween song written and performed by Andrew Gold, originally released in 1996; the playlist lists a 'Radio Edit' version.",
+          "source": "Wikipedia - Spooky, Scary Skeletons"
+        }
+      ],
+      "interpretations": [
+        "A cute white skull with glowing eye sockets chatters its jaw over crossed bones while purple sparks pop around it."
+      ],
+      "candidate_concepts": [
+        "cute white skull with glowing eye sockets chattering over crossed bones",
+        "skull and crossed bones with glowing gold eyes",
+        "friendly skeleton skull with rattling jaw and purple sparks"
+      ],
+      "recommended_direction": "Cute white skull with dark eye sockets glowing gold or orange, a chattering jaw, and pale crossed bones behind it, with purple spooky sparks. Animate using the four authored poses and per-frame timings stored with the approved sprite.",
+      "rationale": "The title demands a skeleton, so the icon is a friendly spooky skull with glowing eye sockets over crossed bones: its jaw clacks open and shut while the eye glow flickers gold, orange, and white-hot and purple sparks pop around it.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Spooky, Scary Skeletons"
+      ]
     }
   ]
 }

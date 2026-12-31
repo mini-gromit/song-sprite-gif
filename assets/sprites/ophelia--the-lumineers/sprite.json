@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Ophelia",
+    "artist": "The Lumineers"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Pink water lily with a golden heart resting on a round lily pad, surrounded by little aqua ripples on a teal pond",
+  "source_rationale": "Ophelia evokes a flower drifting on water; a pink water lily on a lily pad gives the icon a calm, literary image, with petals opening and closing while small ripples drift around the pad.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      32,
+      40,
+      82,
+      255
+    ],
+    "D": [
+      42,
+      112,
+      160,
+      255
+    ],
+    "T": [
+      76,
+      172,
+      202,
+      255
+    ],
+    "L": [
+      156,
+      226,
+      238,
+      255
+    ],
+    "G": [
+      94,
+      186,
+      118,
+      255
+    ],
+    "g": [
+      56,
+      128,
+      92,
+      255
+    ],
+    "P": [
+      255,
+      138,
+      172,
+      255
+    ],
+    "Q": [
+      255,
+      198,
+      216,
+      255
+    ],
+    "Y": [
+      255,
+      206,
+      84,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".......QQ.......",
+    ".....PPQQPP.....",
+    ".....PPPPPP.....",
+    "....P.PYYP.P....",
+    "......PYYP......",
+    "....ggPPPPg.....",
+    "..ggGGGGGGGgg...",
+    "..GGgGGGGGgGg...",
+    ".DggGGggGGGggD..",
+    "..LTgggggggDTL..",
+    "....DDDDDDD.....",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 120,
+    "params": {},
+    "frame_durations_ms": [
+      240,
+      120,
+      140,
+      120
+    ]
+  },
+  "frames": [
+    {
+      "name": "bloom",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".......QQ.......",
+        ".....PPQQPP.....",
+        ".....PPPPPP.....",
+        "....P.PYYP.P....",
+        "......PYYP......",
+        "....ggPPPPg.....",
+        "..ggGGGGGGGgg...",
+        "..GGgGGGGGgGg...",
+        ".DggGGggGGGggD..",
+        "..LTgggggggDTL..",
+        "....DDDDDDD.....",
+        "................"
+      ]
+    },
+    {
+      "name": "open",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....W.QQ.W.....",
+        "....QPPQQP.PQ...",
+        "...PPPPPPP.PP...",
+        "....P.PYYP.P....",
+        "......PYYP......",
+        "....ggPPPPg.....",
+        "..ggGGGGGGGgg...",
+        "..GGgGGGGGgGg...",
+        ".DLgGGggGGGggL..",
+        ".TDDgggggggDD.T.",
+        "....DDDDLDD.....",
+        "................"
+      ]
+    },
+    {
+      "name": "shimmer",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....W.QQ.W.....",
+        ".....PPQQPP.....",
+        ".....PPPPPP.....",
+        "....P.PYYP.P....",
+        "......PYYP......",
+        "....ggPPPPg.....",
+        "..ggGGGGGGGgg...",
+        "..GGgGGGGGgGg...",
+        ".DLgGGggGGGggL..",
+        "..DTgggggggDT...",
+        "....DDDDDDD.....",
+        "................"
+      ]
+    },
+    {
+      "name": "drift",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".......QQ.......",
+        "....QPPQQP.PQ...",
+        "...PPPPPPP.PP...",
+        "....P.PYYP.P....",
+        "......PYYP......",
+        "....ggPPPPg.....",
+        "..ggGGGGGGGgg...",
+        "..GGgGGGGGgGg...",
+        ".DggGGggGGGggD..",
+        "..LTgggggggDTL..",
+        "....DDDDDDD.....",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "Song by American folk-rock band the Lumineers from their 2016 album Cleopatra.",
+      "source": "Wikipedia - Ophelia (The Lumineers song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A pink water lily with a golden centre opens and closes its petals on a lily pad while aqua ripples drift around it."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: bloom (240 ms), open (120 ms), shimmer (140 ms), drift (120 ms). The pad and pond stay anchored while side petals open, close, and ripple marks shift."
+}

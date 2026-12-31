@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Let's Go Back",
+    "artist": "Jungle"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Purple retro cassette tape with a cream label, coral and teal stripes, and two white reels whose spokes spin",
+  "source_rationale": "The title's invitation to go back is the universal rewind gesture: a chunky purple cassette whose two reels step through four spoke positions, so the tape visibly spins and rewinds.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      38,
+      32,
+      64,
+      255
+    ],
+    "P": [
+      118,
+      92,
+      190,
+      255
+    ],
+    "S": [
+      176,
+      164,
+      226,
+      255
+    ],
+    "W": [
+      255,
+      248,
+      232,
+      255
+    ],
+    "R": [
+      236,
+      84,
+      94,
+      255
+    ],
+    "T": [
+      96,
+      206,
+      208,
+      255
+    ],
+    "Y": [
+      255,
+      204,
+      78,
+      255
+    ],
+    "D": [
+      74,
+      54,
+      136,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "................",
+    "..KKKKKKKKKKKK..",
+    ".KPRRWWWYWWWTPK.",
+    ".KPRRWWWYWWTTPK.",
+    ".KPPKKKPPKKKPPK.",
+    ".KPKWKWKKWKWKPK.",
+    ".KPKWKWKKWKWKPK.",
+    ".KPKWKWKKWKWKPK.",
+    ".KPPKKDDDDKKPPK.",
+    "..KKKKKKKKKKKK..",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 90,
+    "params": {},
+    "frame_durations_ms": [
+      170,
+      90,
+      170,
+      90
+    ]
+  },
+  "frames": [
+    {
+      "name": "spin-0",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "..KKKKKKKKKKKK..",
+        ".KPRRWWWYWWWTPK.",
+        ".KPRRWWWYWWTTPK.",
+        ".KPPKKKPPKKKPPK.",
+        ".KPKWKWKKWKWKPK.",
+        ".KPKWKWKKWKWKPK.",
+        ".KPKWKWKKWKWKPK.",
+        ".KPPKKDDDDKKPPK.",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "spin-1",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "..KKKKKKKKKKKK..",
+        ".KPRRWSWYWWSTPK.",
+        ".KPRRWWWYWWTTPK.",
+        ".KPPKKKPPKKKPPK.",
+        ".KPKWWWKKWWWKPK.",
+        ".KPKKKKKKKKKKPK.",
+        ".KPKWWWKKWWWKPK.",
+        ".KPPKKDDDDKKPPK.",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "spin-2",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "..KKKKKKKKKKKK..",
+        ".KPRRWWWYWWWTPK.",
+        ".KPRRWWWYWWTTPK.",
+        ".KPPKKKPPKKKPPK.",
+        ".KPKKWWKKKWWKPK.",
+        ".KPKWKWKKWKWKPK.",
+        ".KPKWWKKKWWKKPK.",
+        ".KPPKKDDDDKKPPK.",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "spin-3",
+      "grid": [
+        "................",
+        "................",
+        "................",
+        "..KKKKKKKKKKKK..",
+        ".KPRRWSWYWWSTPK.",
+        ".KPRRWWWYWWTTPK.",
+        ".KPPKKKPPKKKPPK.",
+        ".KPKWWKKKWWKKPK.",
+        ".KPKWKWKKWKWKPK.",
+        ".KPKKWWKKKWWKPK.",
+        ".KPPKKDDDDKKPPK.",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "2000s UK electronic soul project Jungle; 'Let's Go Back' is a track from their catalog.",
+      "source": "Song title and artist as listed in draft_full_49.txt"
+    },
+    {
+      "type": "interpretation",
+      "note": "A purple cassette tape whose two white reels spin through a rewind cycle."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames rotate both reel spokes through vertical, horizontal, and two diagonals (170/90/170/90 ms); the cassette shell and label stay fixed."
+}

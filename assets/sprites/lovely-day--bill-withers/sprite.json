@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Lovely Day",
+    "artist": "Bill Withers"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Cheerful yellow daisy with a round golden face, rosy cheeks, a green stem and leaves, and petals that open outward while gold sparkles pop",
+  "source_rationale": "Lovely Day is pure sunshine, so the icon is a smiling daisy that brightens: its seven golden petals open outward, its face winks and beams, and tiny sparkles pop around it.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      52,
+      38,
+      62,
+      255
+    ],
+    "Y": [
+      255,
+      212,
+      74,
+      255
+    ],
+    "O": [
+      246,
+      158,
+      52,
+      255
+    ],
+    "L": [
+      255,
+      240,
+      164,
+      255
+    ],
+    "C": [
+      255,
+      140,
+      112,
+      255
+    ],
+    "G": [
+      84,
+      178,
+      104,
+      255
+    ],
+    "g": [
+      48,
+      124,
+      84,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ],
+    "R": [
+      238,
+      96,
+      104,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "......LYY.......",
+    "...LYYYYYLYY....",
+    "...YYYYYOYYY....",
+    "...YYOOOOYYO....",
+    "..LYYOKOKOLYY...",
+    "..YYYYYOOOYYY...",
+    "..YYOCOKOCYYO...",
+    "...LYYKOKLYY....",
+    "...YYY.GgYYY....",
+    "...YYO.GgYYO....",
+    "....GG.GgGG.....",
+    "...GgG.GgGGg....",
+    ".......Gg.......",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 120,
+    "params": {},
+    "frame_durations_ms": [
+      230,
+      120,
+      150,
+      130
+    ]
+  },
+  "frames": [
+    {
+      "name": "sunrise",
+      "grid": [
+        "................",
+        "................",
+        "......LYY.......",
+        "...LYYYYYLYY....",
+        "...YYYYYOYYY....",
+        "...YYOOOOYYO....",
+        "..LYYOKOKOLYY...",
+        "..YYYYYOOOYYY...",
+        "..YYOCOKOCYYO...",
+        "...LYYKOKLYY....",
+        "...YYY.GgYYY....",
+        "...YYO.GgYYO....",
+        "....GG.GgGG.....",
+        "...GgG.GgGGg....",
+        ".......Gg.......",
+        "................"
+      ]
+    },
+    {
+      "name": "open",
+      "grid": [
+        "................",
+        "..Y...LYY.......",
+        ".YWYY.YYY.LYY...",
+        "..YYY.YYO.YYY...",
+        "..YYO.....YYO...",
+        "......OOO.......",
+        ".LYY.OKOKO.LYY..",
+        ".YYY.YYYOO.YYY..",
+        ".YYO.COKOC.YYO..",
+        "......KOK.......",
+        "..LYY..Gg.LYY...",
+        "..YYY..Gg.YYY...",
+        "..YYGG.GgGGYO...",
+        "...GgG.GgGGg....",
+        ".......Gg.......",
+        "................"
+      ]
+    },
+    {
+      "name": "wink",
+      "grid": [
+        "................",
+        ".............Y..",
+        "......LYY...YWY.",
+        "...LYYYYYLYY.Y..",
+        "...YYYYYOYYY....",
+        "...YYOOOOYYO....",
+        "..LYYOKKOKLYY...",
+        "..YYYYYOOOYYY...",
+        "..YYOCOKOCYYO...",
+        "...LYYKOKLYY....",
+        "...YYY.GgYYY....",
+        "...YYO.GgYYO....",
+        "....GG.GgGG.....",
+        "...GgG.GgGGg....",
+        ".......Gg.......",
+        "................"
+      ]
+    },
+    {
+      "name": "beaming",
+      "grid": [
+        "................",
+        "..Y...LYY....Y..",
+        ".YWYY.YYY.LYYWY.",
+        "..YYY.YYO.YYYY..",
+        "..YYO.....YYO...",
+        "......OOO....Y..",
+        ".LYY.OKOKO.LYWY.",
+        ".YYY.YWYOO.YYY..",
+        ".YYO.COKOC.YYO..",
+        "......KOK.......",
+        "..LYY..Gg.LYY...",
+        "..YYY..Gg.YYY...",
+        "..YYGG.GgGGYO...",
+        "...GgG.GgGGg....",
+        ".......Gg.......",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "1977 single by American singer-songwriter Bill Withers from his album Menagerie.",
+      "source": "Wikipedia - Lovely Day"
+    },
+    {
+      "type": "interpretation",
+      "note": "A smiling golden daisy opens its petals outward, winks, and beams with tiny gold sparkles."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: sunrise (230 ms), open (120 ms), wink (150 ms), beaming (130 ms). Stem, leaves, and face centre stay anchored while petals step outward and the face changes expression."
+}

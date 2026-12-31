@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Riptide",
+    "artist": "Vance Joy"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Big curling ocean wave in deep blue, ocean blue, and teal with a white foam crest, spray droplets, and little sparkles",
+  "source_rationale": "Riptide is taken literally as a breaking ocean wave: a blue swell curls over in white foam while bubbles at the lip and spray droplets shift from frame to frame, giving the title a dramatic natural action.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      26,
+      40,
+      84,
+      255
+    ],
+    "D": [
+      36,
+      100,
+      170,
+      255
+    ],
+    "B": [
+      64,
+      160,
+      224,
+      255
+    ],
+    "L": [
+      150,
+      224,
+      244,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ],
+    "T": [
+      88,
+      204,
+      204,
+      255
+    ],
+    "S": [
+      212,
+      240,
+      250,
+      255
+    ],
+    "Y": [
+      255,
+      206,
+      86,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "................",
+    "............L...",
+    "..........SWWL..",
+    ".........WWSB...",
+    ".......WWWBBLB..",
+    "..L...SWBBBBBB..",
+    "....BWWBBBBBBB..",
+    ".L.BSWBBDBBBBB..",
+    "..BWWBBBBDBBBBB.",
+    ".TBTTBTTBTTBTTB.",
+    ".BTTBTTBTTBTTBT.",
+    ".DDDDDDDDDDLTDD.",
+    ".DDDDDLTDDDDDDD.",
+    ".DDDDDDDDDDDDDD.",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 120,
+    "params": {},
+    "frame_durations_ms": [
+      220,
+      120,
+      150,
+      120
+    ]
+  },
+  "frames": [
+    {
+      "name": "swell",
+      "grid": [
+        "................",
+        "................",
+        "............L...",
+        "..........SWWL..",
+        ".........WWSB...",
+        ".......WWWBBLB..",
+        "..L...SWBBBBBB..",
+        "....BWWBBBBBBB..",
+        ".L.BSWBBDBBBBB..",
+        "..BWWBBBBDBBBBB.",
+        ".TBTTBTTBTTBTTB.",
+        ".BTTBTTBTTBTTBT.",
+        ".DDDDDDDDDDLTDD.",
+        ".DDDDDLTDDDDDDD.",
+        ".DDDDDDDDDDDDDD.",
+        "................"
+      ]
+    },
+    {
+      "name": "curl",
+      "grid": [
+        "................",
+        "................",
+        ".WY..........W..",
+        "..........WS..W.",
+        ".........WWWBW..",
+        ".......SWWBBLB..",
+        ".L....WSBBBBBB..",
+        "....BWWBBBBBBB..",
+        "..LBWSBBDBBBBB..",
+        "..BWWBBBBDBBBBB.",
+        ".LBTTBTTBTTBTTB.",
+        ".BTTBTTBTTBTLBT.",
+        ".DDDDDDDDDDDDDD.",
+        ".DDDDTDDLDLDDDD.",
+        ".DDDDDDDDDDDDDD.",
+        "................"
+      ]
+    },
+    {
+      "name": "crash",
+      "grid": [
+        "................",
+        "...........L.L..",
+        "............L...",
+        "..........WW....",
+        ".........SWWB...",
+        ".......WSWBBLB..",
+        "......WWBBBBBB..",
+        "..L.BSWBBBBBBB..",
+        "...BWWBBDBBBBB..",
+        ".LBSWBBBBDBBBBB.",
+        ".TBTTBTTBTTBTTB.",
+        ".BTTBTTBTTBTTBT.",
+        ".DDDDDTDDLDDDDD.",
+        ".DDDDDDTDDDTDDD.",
+        ".DDDDDDDDDDDDDD.",
+        "................"
+      ]
+    },
+    {
+      "name": "draw-back",
+      "grid": [
+        "................",
+        "................",
+        ".WY...........L.",
+        "..........WWW...",
+        ".........WSWL...",
+        ".......WWSBBLB..",
+        "......WWBBBBBB..",
+        ".L..BWSBBBBBBB..",
+        "...BWWBBDBBBBB..",
+        "..LWSBBBBDBBBBB.",
+        ".TBTTBTTBTTBTTB.",
+        ".BTTBTTBTTBTTBT.",
+        ".DDDDDDDTDDDDDD.",
+        ".DDDLDDDDDLDLDD.",
+        ".DDDDDDDDDDDDDD.",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "2013 single by Australian singer-songwriter Vance Joy from his debut studio album Dream Your Life Away.",
+      "source": "Wikipedia - Riptide (Vance Joy song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A blue ocean wave curls over in white foam with shifting spray droplets."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: swell (220 ms), curl (120 ms), crash (150 ms), draw-back (120 ms). The wave mass stays anchored; the foam crest and spray move through four curl positions."
+}

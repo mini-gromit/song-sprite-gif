@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Better Together",
+    "artist": "Jack Johnson"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Coral-red left heart half and teal right heart half that float apart and click together into one glowing heart",
+  "source_rationale": "Better Together is two halves of a heart: a coral half and a teal half move from apart to touching to a joined heart with a bright seam, then drift apart again, so the loop literally spells out better together.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      48,
+      34,
+      74,
+      255
+    ],
+    "R": [
+      238,
+      84,
+      96,
+      255
+    ],
+    "D": [
+      172,
+      46,
+      68,
+      255
+    ],
+    "L": [
+      255,
+      150,
+      160,
+      255
+    ],
+    "T": [
+      84,
+      198,
+      204,
+      255
+    ],
+    "U": [
+      46,
+      132,
+      156,
+      255
+    ],
+    "Q": [
+      170,
+      236,
+      240,
+      255
+    ],
+    "Y": [
+      255,
+      206,
+      86,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "..RRRR....TTTT..",
+    ".RRRLLR..TTQQTT.",
+    ".RLLLRR..TQQTQT.",
+    ".RLLRRR..TTQTQT.",
+    ".RRRRRR..TTTTTT.",
+    "..RRRDD..UTTTT..",
+    "..RRRDD..UUTUU..",
+    "...RRDD..UTUU...",
+    "....RDD..UUT....",
+    ".....RD..UT.....",
+    "......R..T......",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 100,
+    "params": {},
+    "frame_durations_ms": [
+      230,
+      100,
+      300,
+      100
+    ]
+  },
+  "frames": [
+    {
+      "name": "apart",
+      "grid": [
+        "................",
+        "..RRRR....TTTT..",
+        ".RRRLLR..TTQQTT.",
+        ".RLLLRR..TQQTQT.",
+        ".RLLRRR..TTQTQT.",
+        ".RRRRRR..TTTTTT.",
+        "..RRRDD..UTTTT..",
+        "..RRRDD..UUTUU..",
+        "...RRDD..UTUU...",
+        "....RDD..UUT....",
+        ".....RD..UT.....",
+        "......R..T......",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "closer",
+      "grid": [
+        "................",
+        "................",
+        "..RRRR..Y.TTTT..",
+        ".RRRLLRYWYTQQTT.",
+        ".RLLLRR.YTQQTQT.",
+        ".RLLRRR..TTQTQT.",
+        ".RRRRRR..TTTTTT.",
+        "..RRRDD..UTTTT..",
+        "..RRRDD..UUTUU..",
+        "...RRDD..UTUU...",
+        "....RDD..UUT....",
+        ".....RD..UT.....",
+        "......R..T......",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "together",
+      "grid": [
+        "................",
+        "................",
+        "...RRRR..TTTT...",
+        "..YRRLLWWTQQTY..",
+        ".YWYLLRRTQQTYWY.",
+        "..YLLRRWWTQTQY..",
+        "..RRRRRWWTTTTT..",
+        "...RRRDWWTTTT...",
+        "...RRRDDUUTUU...",
+        "....RRDDUTUU....",
+        ".....RDDUUT.....",
+        "......RDUT......",
+        ".......RT.......",
+        "................",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "parting",
+      "grid": [
+        "................",
+        "................",
+        ".............Y..",
+        "..RRRR....TTYWY.",
+        ".RRRLLR..TTQQYT.",
+        ".RLLLRR..TQQTQT.",
+        ".RLLRRR..TTQTQT.",
+        ".RRRRRR..TTTTTT.",
+        "..RRRDD..UTTTT..",
+        "..RRRDD..UUTUU..",
+        "...RRDD..UTUU...",
+        "....RDD..UUT....",
+        ".....RD..UT.....",
+        "......R..T......",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Title and artist as listed in the source playlist draft_full_49.txt.",
+      "source": "draft_full_49.txt"
+    },
+    {
+      "type": "verified",
+      "note": "2005 single by American singer-songwriter Jack Johnson from the album In Between Dreams.",
+      "source": "Wikipedia - Better Together (Jack Johnson song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A coral heart half and a teal heart half slide together into one glowing heart and drift apart again."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: apart (230 ms), closer (100 ms), together (300 ms), parting (100 ms). Left and right halves shift symmetrically; highlights and gold sparkles accent the joined frame."
+}
