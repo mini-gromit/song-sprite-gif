@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 
@@ -299,6 +300,32 @@ def test_playlist_all_49_batch_reuses_and_renders_all_forty_nine(stored_assets, 
         assert gif["transparent_index"] == 0
         assert gif["disposal"] == 2
         assert gif["verified"] is True
+
+    # The export helper copies the rendered GIFs into one flat, ordered folder.
+    script = REPO_ROOT / "scripts" / "export_final_gifs.py"
+    spec = importlib.util.spec_from_file_location("export_final_gifs", script)
+    assert spec is not None and spec.loader is not None
+    export_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(export_module)
+    export_dir = tmp_path / "final_gifs"
+    written = export_module.export_gifs(
+        REPO_ROOT / "fixtures" / "playlist_all_49.json", out_root, export_dir
+    )
+    assert len(written) == 49
+    names = sorted(path.name for path in export_dir.glob("*.gif"))
+    assert names == [path.name for path in written]
+    assert names[0] == "01 - The Bluey Music Team - Chattermax.gif"
+    assert names[33] == "34 - The Beatles - Here Comes the Sun.gif"
+    assert names[40] == "41 - Vulfpeck - Back Pocket.gif"
+    assert names[48] == "49 - Andrew Gold - Spooky Scary Skeletons (Radio Edit) BREAK.gif"
+    for entry, destination in zip(result.entries, written):
+        assert destination.read_bytes() == (out_root / entry.gif).read_bytes()
+
+    # Existing GIFs in the export folder are replaced, not accumulated.
+    (export_dir / "stale.gif").write_bytes(b"stale")
+    export_module.export_gifs(REPO_ROOT / "fixtures" / "playlist_all_49.json", out_root, export_dir)
+    assert not (export_dir / "stale.gif").exists()
+    assert len(list(export_dir.glob("*.gif"))) == 49
 
 
 def test_benchmark_icons_are_native_16x16_with_expressive_authored_animation(stored_assets):

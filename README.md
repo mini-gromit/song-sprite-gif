@@ -2,86 +2,139 @@
 
 Turn songs into tiny, expressive, animated pixel-art sprites.
 
-Song Sprite GIF is a Python CLI that turns song titles and optional artists into distinctive 16x16 pixel-art icons and seamless transparent GIF animations. AI makes the creative artwork decisions; Python handles validation, animation, rendering, and reproducibility.
+Song Sprite GIF is a Python CLI and reusable sprite library that turns song titles (and optional artists) into distinctive **16x16 pixel-art icons** and **seamless, transparent, infinitely looping GIFs**. AI makes the creative artwork decisions; Python handles validation, animation, rendering, and reproducibility.
 
-## Features
+The repository ships **58 approved assets**, including the complete **49-song playlist** (`fixtures/playlist_all_49.json`, tracks 1-49 in order), the four-icon visual benchmark, and six valid legacy examples.
 
-- Native **16x16** pixel-art icons designed for the small canvas, not downscaled from larger drawings.
-- Polished, subject-specific motion: blinking snowy owl, flickering candle flame, flapping butterfly wings, a sun that shimmers and winks.
-- AI-assisted authoring through the coding-agent workflow, plus a fully deterministic authoring alternative.
-- One shared, versioned sprite asset contract for both strategies (schema 1.1; legacy 1.0 assets stay valid).
-- Per-frame animation timing (`frame_durations_ms`) for natural holds and quick action beats.
-- Reusable library of approved artwork that is never overwritten silently.
-- Transparent, infinitely looping GIF output verified by reopening the saved file.
-- Crisp nearest-neighbor previews and all-frame contact sheets at the same scale.
-- Offline operation: no runtime AI APIs, paid services, or network access.
-- Batch processing for song collections.
+## Contents
 
-## Installation
+- [Highlights](#highlights)
+- [Requirements and installation](#requirements-and-installation)
+- [Quick start](#quick-start)
+- [Render the 49-song playlist and collect the GIFs](#render-the-49-song-playlist-and-collect-the-gifs)
+- [Output layout](#output-layout)
+- [Full playlist (49 songs)](#full-playlist-49-songs)
+- [Visual benchmark](#visual-benchmark)
+- [Authoring a new song](#authoring-a-new-song)
+- [Deterministic authoring](#deterministic-authoring)
+- [Command reference](#command-reference)
+- [Sprite asset format](#sprite-asset-format)
+- [Song context and metadata](#song-context-and-metadata)
+- [Verification and tests](#verification-and-tests)
+- [Project structure](#project-structure)
+- [Known limitations](#known-limitations)
+- [Documentation](#documentation)
 
-Requires Python 3.10+ and Pillow.
+## Highlights
+
+- Native **16x16** pixel-art icons designed for the small canvas, never downscaled from larger drawings.
+- Subject-specific motion: blinking owl, flickering candle flame, flapping butterfly wings, a sun that shimmers and winks, a gold coin flipping out of a denim pocket, a skull whose jaw chatters over crossed bones.
+- Two interchangeable authoring strategies behind one interface: **AI-assisted** (primary) and **deterministic**.
+- One shared, versioned sprite asset contract (schema 1.1; legacy 1.0 assets stay valid and renderable).
+- Authored multi-frame poses with natural per-frame timing (`frame_durations_ms`) for resting holds and quick action beats.
+- Approved artwork is stored permanently and never overwritten silently (`--replace` is required, and only with explicit permission).
+- Transparent GIFs are reopened and verified frame by frame after saving.
+- Crisp nearest-neighbor previews and all-frame contact sheets for visual review.
+- Fully offline: no runtime AI APIs, paid services, or network access.
+- Deterministic batch rendering for whole playlists.
+
+## Requirements and installation
+
+- Python **3.10+**
+- [Pillow](https://python-pillow.org/) (installed automatically)
+- `pytest` for the test suite (installed through the `dev` extra)
+
+From the repository root:
 
 ```bash
 python -m pip install -e ".[dev]"
 ```
 
-Run the tests:
+Check the install and run the tests:
 
 ```bash
-pytest
+song-sprite --version
+python -m pytest -q
 ```
 
-## Quick Start
+> If `pytest` is not on your `PATH` or cannot import the package, use `python -m pytest -q`.
 
-The repository ships approved examples in `assets/sprites/`, including the four-icon visual benchmark. Render them immediately:
+## Quick start
+
+The approved artwork is already in `assets/sprites/`, so every command below renders immediately without any AI call:
 
 ```bash
+# 1. See what is in the library (58 approved sprites)
 song-sprite list
-song-sprite batch fixtures/benchmark_songs.json --out output/benchmark
-song-sprite batch fixtures/playlist_slice_01.json --out output/playlist_slice_01
-song-sprite batch fixtures/playlist_all_49.json --out output/playlist_all
+
+# 2. Render one song
 song-sprite generate "Here Comes the Sun" --artist "The Beatles"
+
+# 3. Render the whole 49-song playlist
+song-sprite batch fixtures/playlist_all_49.json --out output/playlist_all
+
+# 4. Copy the 49 playlist GIFs into one flat, ordered folder
+python scripts/export_final_gifs.py
 ```
 
-Each song writes to `<out>/<asset-id>/`:
+After step 4 the folder `output/final_gifs/` contains 49 GIFs named like `01 - The Bluey Music Team - Chattermax.gif`.
 
-- `<asset-id>.gif` - native 16x16 (or legacy canvas size), transparent, infinitely looping GIF.
-- `<asset-id>_preview.png` - first frame enlarged 8x with nearest-neighbor scaling on a checkerboard.
-- `<asset-id>_frames.png` - every frame enlarged 8x on a contact sheet, in loop order.
-- `manifest.json` - asset metadata, per-frame timing, quality metrics, GIF hash, and verification results.
+## Render the 49-song playlist and collect the GIFs
 
-## Visual Benchmark
+```bash
+song-sprite batch fixtures/playlist_all_49.json --out output/playlist_all
+python scripts/export_final_gifs.py
+```
 
-The benchmark demonstrates the project's visual standard at native 16x16. Each icon was designed in one focused pass, refined at most once, validated, inspected at native and enlarged sizes, and approved.
+Expected summary:
 
-| Song | Strategy | Subject and action | Frames | Per-frame durations (ms) |
-| --- | --- | --- | --- | --- |
-| Here Comes the Sun - The Beatles | Deterministic | Golden sun flares its coral rays and winks with a laughing mouth | 4 | 620, 110, 280, 110 |
-| Hedwig's Theme - John Williams | AI-assisted | Snowy owl glances sideways, then blinks and reopens | 5 | 700, 420, 70, 150, 70 |
-| Candle in the Wind - Elton John | AI-assisted | Ivory candle on a brass dish; only its flame sways, flares, dips, and leaps | 5 | 380, 110, 130, 110, 120 |
-| Butterfly - Crazy Town | AI-assisted | Violet butterfly with gold and coral spots opens, half-folds, and closes its wings | 4 | 220, 90, 140, 90 |
+```text
+Batch complete: 49 succeeded, 0 failed. Manifest: output\playlist_all\batch_manifest.json
+Copied 49 GIFs to C:\song-sprite-gif\output\final_gifs
+```
 
-The approved artwork is stored in `assets/sprites/`; the song list is `fixtures/benchmark_songs.json`. See `docs/VISUAL_GUIDE.md` for the reference study and the repeatable quality criteria.
+How it works:
 
-## Playlist Slice Test: First 5 Songs
+- `song-sprite batch` reads `fixtures/playlist_all_49.json` in order, reuses the approved sprite for each song, and renders each GIF twice-verified (see [Verification and tests](#verification-and-tests)). It writes one folder per song plus `batch_manifest.json`.
+- `scripts/export_final_gifs.py` cross-checks the fixture against the batch manifest (same order, same titles/artists, every track rendered) and copies each GIF to `output/final_gifs/` as `NN - Artist - Title.gif`. Existing `*.gif` files in that folder are replaced on each run.
+- Options for the export script: `--fixture`, `--batch-dir`, `--out` (defaults: `fixtures/playlist_all_49.json`, `output/playlist_all`, `output/final_gifs`).
 
-The first five entries of `C:\yoto-songbuilder\output\playlists\draft_full_49.txt` were run through the full AI-assisted workflow (context, library check, authoring, validation, preview, approval, batch render). They are mirrored in `fixtures/playlist_slice_01.json`:
+Generated GIFs, previews, contact sheets, manifests, and staging files all live under `output/` and are **gitignored**. Only source, tests, fixtures, docs, and approved `sprite.json` assets are committed.
 
-| # | Song | Strategy | Subject and action | Frames | Per-frame durations (ms) |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Chattermax - The Bluey Music Team | AI-assisted | Lavender-and-green robotic toy bird flaps its purple wings and snaps its yellow beak in quick chatter beats | 4 | 300, 90, 100, 90 |
-| 2 | Walking on Sunshine - Katrina and the Waves | AI-assisted | Cool golden sun in dark shades steps left and right in red high-top sneakers | 4 | 180, 110, 180, 110 |
-| 3 | Don't Stop Me Now - Queen | AI-assisted | White rocket with coral nose, fins, and teal porthole blasts upward on a flickering flame while stars twinkle | 4 | 240, 90, 140, 90 |
-| 4 | September - Earth, Wind & Fire | AI-assisted | Red-headed tear-off calendar shows 21 while a golden autumn leaf flips and drifts beside it | 4 | 190, 130, 190, 130 |
-| 5 | Beat It - Michael Jackson | AI-assisted | Red electric guitar with white pickguard crackles with golden lightning that jumps left, both, right, left | 4 | 230, 90, 150, 90 |
+## Output layout
 
-Rendered GIFs, previews, frame sheets, and manifests are in `output/playlist_slice_01/` (gitignored); approved artwork is in `assets/sprites/`.
+```text
+output/
+  playlist_all/
+    batch_manifest.json                  # ordered results for all 49 tracks
+    <asset-id>/
+      <asset-id>.gif                     # native 16x16, transparent, infinite loop
+      <asset-id>_preview.png             # first frame enlarged 8x (nearest neighbor)
+      <asset-id>_frames.png              # every frame enlarged 8x on one contact sheet
+      manifest.json                      # asset, timing, quality, GIF hash, verification
+  final_gifs/
+    01 - The Bluey Music Team - Chattermax.gif
+    02 - Katrina and the Waves - Walking on Sunshine.gif
+    ...
+    49 - Andrew Gold - Spooky Scary Skeletons (Radio Edit) BREAK.gif
+```
 
-The library holds **58 approved assets**: the four benchmark icons (one of which, *Here Comes the Sun*, is also track 34 of the playlist), the other 48 playlist icons, and six earlier approved assets (`fixtures/example_songs.json`). The six earlier assets remain valid schema 1.0 legacy examples: they still render and are reused, but new artwork follows the native-16x16 standard.
+Each song folder contains:
 
-## Full Playlist: All 49 Songs
+| File | Purpose |
+| --- | --- |
+| `<asset-id>.gif` | Native 16x16 (or legacy canvas) transparent GIF with infinite looping and per-frame delays. |
+| `<asset-id>_preview.png` | First frame enlarged 8x with nearest-neighbor scaling on a checkerboard. |
+| `<asset-id>_frames.png` | Every frame enlarged 8x on a contact sheet, in loop order. |
+| `manifest.json` | Asset metadata, per-frame timing, quality metrics, GIF SHA-256, and verification results. |
 
-All 49 tracks from `C:\yoto-songbuilder\output\playlists\draft_full_49.txt` are now playable as approved 16x16 animated sprites, in playlist order, mirrored in `fixtures/playlist_all_49.json`. Tracks 1-5 reuse the slice assets, track 34 (`Here Comes the Sun`) reuses the existing deterministic benchmark asset, and the other 43 were authored in one AI-assisted pass, validated, previewed, approved without replacing anything, and batch-rendered.
+Asset IDs are deterministic slugs: `title-slug--artist-slug` (for example `here-comes-the-sun--the-beatles` or `don-t-stop-me-now--queen`).
+
+## Full playlist (49 songs)
+
+All 49 tracks from the source playlist draft (`draft_full_49.txt`, kept outside this repository) are available as approved native-16x16 animated sprites, in playlist order, mirrored in `fixtures/playlist_all_49.json`. Tracks 1-5 reuse the approved slice assets (`fixtures/playlist_slice_01.json`), track 34 (`Here Comes the Sun`) reuses the existing deterministic benchmark asset, and the other 43 were authored in one focused AI-assisted pass, validated, previewed, approved without replacing any existing sprite, and batch-rendered.
+
+Every track below is a 16x16 schema-1.1 asset with four authored poses and non-uniform per-frame durations; every adjacent pair of poses, including the last-to-first loop seam, is visibly different.
 
 | # | Song | Strategy | Subject and action | Frames | Per-frame durations (ms) |
 | --- | --- | --- | --- | --- | --- |
@@ -135,71 +188,85 @@ All 49 tracks from `C:\yoto-songbuilder\output\playlists\draft_full_49.txt` are 
 | 48 | GIRL DAD - Zoe Levert | AI-assisted | Crisp white shirt collar with a navy necktie bearing a pink heart emblem; the tie blade sways while the heart pulses and gold stars twinkle | 4 | 230, 110, 130, 110 |
 | 49 | Spooky Scary Skeletons (Radio Edit) BREAK - Andrew Gold | AI-assisted | Cute white skull with dark eye sockets glowing gold or orange, a chattering jaw, and pale crossed bones behind it, with purple spooky sparks | 4 | 210, 100, 130, 100 |
 
-Rendered GIFs, previews, frame sheets, and manifests are in `output/playlist_all/` (gitignored). All 49 final GIFs are also copied into one folder, `output/final_gifs/`, with ordered filenames like `01 - The Bluey Music Team - Chattermax.gif`.
-
 Playlist metadata notes:
 
-- **Track 41 (`Back Pocket` - Vulfpeck):** the playlist header was `Unknown Artist - (missing title)`; the audio path `Thrill of the Arts/02 Back Pocket.flac` identifies the track, and the recovered title and artist are recorded in the sprite provenance and catalog entry.
-- **Track 24 (`Sophie's House`):** the source header's artist contained a control character and was sanitized to `half alive`.
-- **Track 20 (`I Knew It, I Knew You` - Taylor Swift):** the title omits the `- From "Toy Story 5"` suffix from the raw header.
+- **Track 41 (`Back Pocket` - Vulfpeck):** the source header was `Unknown Artist - (missing title)`; the audio path `Thrill of the Arts/02 Back Pocket.flac` identifies the track. The recovered title and artist are recorded in the sprite provenance and catalog entry.
+- **Track 24 (`Sophie's House` - half alive):** the source header's artist contained a control character and was sanitized to `half alive`.
+- **Track 20 (`I Knew It, I Knew You` - Taylor Swift):** title cleaned to omit the raw header's `- From "Toy Story 5"` suffix.
 - **Track 49 (`Spooky Scary Skeletons (Radio Edit) BREAK` - Andrew Gold):** title kept as listed in the playlist.
+- **Track 34 (`Here Comes the Sun` - The Beatles):** reuses the approved deterministic benchmark sprite; no duplicate asset was created.
 
-## How It Works
+## Visual benchmark
 
-1. Resolve useful song context from the offline catalog or cached metadata.
-2. Select one strong subject and a clear action it can perform at 16x16.
-3. Author or load pixel artwork in the shared sprite contract - authored poses when the subject changes shape, procedural motion only for natural secondary movement such as twinkling.
-4. Validate geometry, palette, transparency, color limits, per-frame timing, and animation-safe boundaries.
-5. Generate deterministic animation frames with their durations.
-6. Render a transparent GIF, previews, and a manifest, then reopen the GIF to verify every frame and duration.
+The benchmark demonstrates the project's visual standard at native 16x16. Each icon was designed in one focused pass, refined at most once, validated, inspected at native and enlarged sizes, and approved.
 
-## AI-Assisted Authoring Workflow
+| Song | Strategy | Subject and action | Frames | Per-frame durations (ms) |
+| --- | --- | --- | --- | --- |
+| Here Comes the Sun - The Beatles | Deterministic | Golden sun flares its coral rays and winks with a laughing mouth | 4 | 620, 110, 280, 110 |
+| Hedwig's Theme - John Williams | AI-assisted | Snowy owl glances sideways, then blinks and reopens | 5 | 700, 420, 70, 150, 70 |
+| Candle in the Wind - Elton John | AI-assisted | Ivory candle on a brass dish; only its flame sways, flares, dips, and leaps | 5 | 380, 110, 130, 110, 120 |
+| Butterfly - Crazy Town | AI-assisted | Violet butterfly with gold and coral spots opens, half-folds, and closes its wings | 4 | 220, 90, 140, 90 |
 
-AI-assisted authoring is the primary strategy. The Python application does not call an AI model at runtime: the coding agent authors one structured sprite, and Python validates, previews, stores, and renders it.
+The approved artwork is stored in `assets/sprites/`; the song list is `fixtures/benchmark_songs.json`. See [docs/VISUAL_GUIDE.md](docs/VISUAL_GUIDE.md) for the reference study and repeatable quality criteria.
 
-For a new song:
+## Authoring a new song
 
-1. **Get context** (offline catalog plus optional cached research JSON):
+AI-assisted authoring is the primary strategy. Python never calls an AI model at runtime: the coding agent authors one complete sprite, and Python validates, previews, stores, and renders it. Read `skills/song-context-resolver/SKILL.md`, `skills/pixel-art-authoring/SKILL.md`, and `skills/pixel-motion-renderer/SKILL.md` before starting.
+
+1. **Resolve context** (offline catalog plus optional cached research JSON):
 
    ```bash
    song-sprite context "Song Title" --artist "Artist"
    song-sprite context "Song Title" --artist "Artist" --json
    ```
 
-2. **Author one design.** Follow `skills/song-context-resolver/SKILL.md`, `skills/pixel-art-authoring/SKILL.md`, and `skills/pixel-motion-renderer/SKILL.md`. Decide the action, then write one complete native-16x16 sprite JSON (palette, pixel grid, animation, and authored frames with per-frame durations when needed) to:
+2. **Check the library first.** Approved artwork is always reused. If `song-sprite generate "Song Title" --artist "Artist"` finds no approved sprite, it exits with instructions instead of fabricating artwork.
+
+3. **Author one design.** Pick one strong visual subject and one clear action it can perform at 16x16, then write a complete schema-1.1 sprite JSON to:
 
    ```text
    output/staging/<asset-id>/sprite.json
    ```
 
-3. **Validate and preview:**
+   Design rules that matter most at 16x16:
+
+   - Transparent background; 5-12 opaque colors, each with a clear role; flat/shaded blocks, no anti-aliasing or noise.
+   - Keep a **1px transparent border** on every side of every pose (pixels only at coordinates 1-14 on a 16x16 canvas).
+   - Prefer authored multi-frame poses when the action changes shape or pose; use procedural motion (`bob`, `sway`, `pulse`, `sparkle`) only for natural secondary movement such as twinkling.
+   - Keep the subject anchored while the moving part acts; give every frame a job; make adjacent frames, including the loop seam, visibly different.
+   - Use `frame_durations_ms` for natural timing: resting holds of a few hundred milliseconds plus quick action beats of roughly 70-150 ms.
+   - Details must survive at actual 16x16 size; delete anything that turns to noise at 1x.
+
+   One focused authoring pass and at most one targeted refinement is the intended workflow.
+
+4. **Validate and preview:**
 
    ```bash
    song-sprite validate output/staging/<asset-id>/sprite.json
    song-sprite preview output/staging/<asset-id>/sprite.json
    ```
 
-   Inspect the native 16x16 result first, then the enlarged `preview.png` and `frames.png` in `output/previews/<asset-id>/`. Technical validity is not visual quality. Make at most one targeted refinement if needed.
+   Inspect the actual 16x16 result first, then `preview.png` and `frames.png` in `output/previews/<asset-id>/`. Passing validation and quality metrics is necessary but not sufficient: visual quality must be confirmed by inspecting the previews.
 
-4. **Approve and store permanently:**
+5. **Approve and store permanently:**
 
    ```bash
    song-sprite approve output/staging/<asset-id>/sprite.json
    ```
 
-   Approval stores the sprite at `assets/sprites/<asset-id>/sprite.json`. It never overwrites an existing approved sprite unless you explicitly pass `--replace`.
+   Approval validates first and writes `assets/sprites/<asset-id>/sprite.json`. It never overwrites an existing approved sprite unless you explicitly pass `--replace`, and replacement requires explicit permission.
 
-5. **Generate the GIF:**
+6. **Render the GIF** (reuses the approved asset; no AI involved):
 
    ```bash
    song-sprite generate "Song Title" --artist "Artist"
    ```
 
-   Every later `generate` or `batch` reuses the approved asset without AI involvement. If `generate` is called with the default AI strategy and no approved sprite exists, it exits with an error explaining this workflow instead of fabricating artwork.
+   Or add the song to a JSON list (a fixture) and run `song-sprite batch` for the whole list.
 
-Cached research can be supplied with `--metadata file.json` to `context`, `author`, or `generate`. Metadata can add verified associations, concepts, direction, rationale, and confidence. Facts and creative interpretations stay clearly separated. See `docs/SPRITE_CONTRACT.md` for the field reference.
+Cached research can be supplied with `--metadata file.json` to `context`, `author`, or `generate`. Facts and creative interpretations stay clearly separated. See [docs/SPRITE_CONTRACT.md](docs/SPRITE_CONTRACT.md) for every field and rule.
 
-## Deterministic Authoring
+## Deterministic authoring
 
 The deterministic strategy implements the same authoring interface using curated native-16x16 templates and authored frames:
 
@@ -212,7 +279,7 @@ song-sprite generate "Here Comes the Sun" --artist "The Beatles" --strategy dete
 - `generate --strategy deterministic` authors, validates, approves, and renders in one step when no approved sprite exists for the song.
 - If an approved sprite already exists for the song, it is reused no matter which strategy authored it. Use `author` followed by `approve --replace` only with explicit permission to replace approved artwork.
 
-Templates are chosen from literal title keywords: tiger, star, sun, and sea/ocean/fish match the `tiger`, `star`, `sun`, and `fish` icons; any other title falls back to a sparkling eighth note.
+Templates are selected from literal title keywords: tiger, star, sun, and sea/ocean/fish match the `tiger`, `star`, `sun`, and `fish` icons; any other title falls back to a sparkling eighth note.
 
 | Template | Canvas | Animation | Timing (ms) |
 | --- | --- | --- | --- |
@@ -222,24 +289,25 @@ Templates are chosen from literal title keywords: tiger, star, sun, and sea/ocea
 | fish | 16x16 | Authored tail-center, up, center, down | 240, 110, 100, 110 |
 | note | 16x16 | Procedural sparkle around a violet eighth note, 8 frames | 360, 110, 110, 110 per half |
 
-## Commands
+## Command reference
 
 | Command | Purpose |
 | --- | --- |
 | `song-sprite context TITLE [--artist A] [--metadata F] [--json]` | Resolve offline song context. |
 | `song-sprite author TITLE [--artist A] [--strategy deterministic] [--out F]` | Stage a deterministic sprite JSON file. |
 | `song-sprite validate ASSET [--max-colors N] [--json]` | Technical validation plus advisory quality metrics. |
-| `song-sprite preview ASSET [--out DIR] [--scale N]` | Validate and render enlarged preview and frame sheet. |
+| `song-sprite preview ASSET [--out DIR] [--scale N]` | Validate and render an enlarged preview and all-frame contact sheet. |
 | `song-sprite approve ASSET [--replace]` | Validate and permanently store approved artwork. |
-| `song-sprite generate TITLE [--artist A] [--strategy ai_assisted\|deterministic] [--out DIR] [--scale N] [--json]` | Reuse or author an asset, then render GIF, previews, and manifest. |
+| `song-sprite generate TITLE [--artist A] [--strategy ai_assisted\|deterministic] [--out DIR] [--scale N] [--json]` | Reuse an approved asset (or deterministically author one), then render GIF, previews, and manifest. |
 | `song-sprite batch SONGS.json [--strategy ...] [--out DIR] [--scale N]` | Render a JSON list of songs and write `batch_manifest.json`. |
-| `song-sprite list [--json]` | List approved sprites. |
+| `song-sprite list [--json]` | List approved sprites in the library. |
+| `python scripts/export_final_gifs.py [--fixture F] [--batch-dir D] [--out DIR]` | Copy rendered playlist GIFs into one ordered, readable folder. |
 
-Global option `--assets-dir DIR` (before the command) points at a different approved asset library; the default is `assets/sprites`.
+Global option `--assets-dir DIR` (placed **before** the command) points at a different approved asset library; the default is `assets/sprites`.
 
-## Sprite Asset Format
+## Sprite asset format
 
-The canonical asset is JSON built around a character grid and explicit RGBA palette. Here is an authored-timing example:
+The canonical asset is JSON built around a character grid and an explicit RGBA palette. Here is an abbreviated authored-timing example:
 
 ```json
 {
@@ -269,32 +337,68 @@ The canonical asset is JSON built around a character grid and explicit RGBA pale
 ```
 
 - `.` is always transparent; every other grid character must be a palette key.
-- Palette colors are opaque RGBA values (alpha 255).
+- Palette keys are single visible non-`.` characters; colors are opaque RGBA values (alpha 255).
 - Artwork must keep a 1px transparent border on every side, including every authored frame and generated frame.
 - Native 16x16 is the default; target 5-12 opaque colors. The default hard limit is 12 (`--max-colors` changes it, up to 255).
 - `animation.frame_durations_ms` is optional; when omitted, every frame uses `frame_duration_ms`. Each duration is a multiple of 10 ms.
+- Authored assets live alone at `assets/sprites/<asset-id>/sprite.json`; GIFs and previews never live there.
 
-See `docs/SPRITE_CONTRACT.md` for full validation rules, animation parameters, quality metrics, storage layout, and GIF verification details.
+See [docs/SPRITE_CONTRACT.md](docs/SPRITE_CONTRACT.md) for full validation rules, animation parameters, quality metrics, storage layout, and GIF verification details.
 
-## Project Structure
+## Song context and metadata
 
-- `src/song_sprite_gif/` - Application code: contract, context resolver, planner, authoring strategies, 16x16 templates, validation, animation, renderer, storage, service, CLI.
-- `assets/sprites/` - Approved, reusable sprite assets (JSON only): 58 icons (four benchmark, the full 49-song playlist including the reused benchmark sun, and six legacy 1.0 examples).
-- `skills/` - Specialized agent instructions, loaded in OpenCode via `opencode.json`.
-- `docs/` - Architecture, sprite contract reference, and visual guide.
-- `tests/` - Automated tests.
-- `fixtures/` - Offline song lists (`playlist_all_49.json`, `playlist_slice_01.json`, `benchmark_songs.json`, `example_songs.json`).
-- `output/` - Generated GIFs, previews, staging files, and manifests (not committed). `output/final_gifs/` holds the ordered copies of all 49 final GIFs.
+- The offline catalog lives in `src/song_sprite_gif/data/song_catalog.json` and covers all **58** approved songs. Each entry separates verified associations (with source strings) from creative interpretations, and provides candidate concepts, a recommended direction with an action, rationale, confidence, and sources.
+- A catalog entry only matches when the normalized title matches and either no artist is given or the artist matches. An artist mismatch produces an honest low-confidence fallback with no borrowed associations.
+- Unknown songs fall back to title-literal concepts plus a genre-neutral musical emblem, confidence `low`, and no verified facts. Associations are never invented.
+- `--metadata FILE` merges cached research into the context. Allowed keys: `title`, `artist`, `verified_associations` (`[{"note", "source"?}]`), `interpretations`, `candidate_concepts`, `recommended_direction`, `rationale`, `confidence`, and `sources`. Malformed fields raise clear errors; no network access is performed anywhere.
 
-## Project Status
+```bash
+song-sprite context "Riptide" --artist "Vance Joy"
+song-sprite context "Back Pocket" --artist "Vulfpeck" --json
+song-sprite context "Some New Song" --artist "Some Artist" --metadata research.json
+```
 
-**Full 49-song playlist complete.** The pipeline defaults to native 16x16 artwork, supports authored multi-frame animation with per-frame timing, renders and verifies every saved GIF frame, and ships four inspected benchmark icons, the full 49-song playlist from `fixtures/playlist_all_49.json`, and the valid legacy examples.
+## Verification and tests
 
-Known limitations:
+Every render reopens the saved GIF and checks, raising an error on any mismatch:
 
-- The offline catalog covers 58 songs (the full playlist plus the earlier examples); other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.
+- GIF format and pixel dimensions.
+- Frame count and each frame's exact duration against the configured per-frame timings.
+- Infinite looping (`loop == 0`), reserved transparent palette index `0`, and disposal method `2` (restore to background) on every frame.
+- Exact RGBA pixel equality of every saved frame against the expected rendered frames, including transparency.
+
+The automated suite (`python -m pytest -q`) covers the contract and validation rules, all animation types, deterministic and AI-assisted authoring paths, song context and metadata merging, quality metrics, storage rules, service and CLI behavior, offline operation, renderer/GIF verification, the benchmark, the playlist slice, and the full 49-song playlist. Last verified run: **354 passed, 1 warning** (an unrelated third-party `anyio` deprecation notice). The all-49 checks assert the approved asset set, playlist order, per-frame timing, transparent borders, distinct adjacent poses, catalog coverage, batch reuse/render results, and the export script.
+
+## Project structure
+
+```text
+assets/sprites/       58 approved, reusable sprite assets (JSON only, one folder per song)
+docs/                 ARCHITECTURE.md, SPRITE_CONTRACT.md, VISUAL_GUIDE.md
+fixtures/             Offline song lists: playlist_all_49.json, playlist_slice_01.json,
+                      benchmark_songs.json, example_songs.json
+scripts/              export_final_gifs.py - copy rendered playlist GIFs into one folder
+skills/               Specialized agent instructions (context resolver, pixel art, motion renderer)
+src/song_sprite_gif/  Application code: contract, context resolver, planner, authoring strategies,
+                      16x16 templates, validation, animation, renderer, storage, service, CLI
+tests/                Automated tests (pytest)
+output/               Generated GIFs, previews, staging, manifests (gitignored; not committed)
+```
+
+The 58 approved assets break down as: four benchmark icons (one of which, *Here Comes the Sun*, is also playlist track 34), the other 48 playlist icons, and six earlier approved assets (`fixtures/example_songs.json`). The six earlier assets remain valid schema 1.0 legacy examples (some 32x32); they still render and are reused, while all new artwork follows the native-16x16 standard.
+
+## Known limitations
+
 - AI-assisted authoring requires a coding agent working in the repository; Python intentionally cannot generate AI artwork on its own.
 - The deterministic planner matches whole title words only and has five curated templates.
+- The offline catalog covers 58 songs; other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.
 - GIF frame delays must be multiples of 10 ms (GIF timing resolution), and artwork is limited to 255 opaque colors (254 when consecutive identical frames need a duplicate palette slot).
-- Visual quality beyond the advisory metrics still requires inspecting native-size and enlarged previews.
-- Legacy 1.0 examples remain at their original 32x32 (or earlier 16x16) designs; the new 16x16 standard applies to new and refined artwork.
+- Quality metrics (occupancy, color count, margins) are advisory; visual quality still requires inspecting native-size and enlarged previews.
+- Legacy 1.0 examples remain at their original designs; the 16x16 standard applies to new and refined artwork.
+
+## Documentation
+
+- [docs/VISUAL_GUIDE.md](docs/VISUAL_GUIDE.md) - practical visual standard and repeatable quality criteria.
+- [docs/SPRITE_CONTRACT.md](docs/SPRITE_CONTRACT.md) - full asset, animation, storage, and verification contract.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - high-level architecture.
+- [AGENTS.md](AGENTS.md) - project principles and agent workflow.
+- `skills/` - specialized instructions for song context resolution, pixel-art authoring, and pixel motion rendering.
