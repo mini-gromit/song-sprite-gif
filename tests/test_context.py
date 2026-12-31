@@ -32,6 +32,11 @@ CATALOG_SONGS = [
     ("Hedwig's Theme", "John Williams"),
     ("Candle in the Wind", "Elton John"),
     ("Butterfly", "Crazy Town"),
+    ("Chattermax", "The Bluey Music Team"),
+    ("Walking on Sunshine", "Katrina and the Waves"),
+    ("Don't Stop Me Now", "Queen"),
+    ("September", "Earth, Wind & Fire"),
+    ("Beat It", "Michael Jackson"),
 ]
 
 
@@ -79,6 +84,24 @@ def test_catalog_facts_are_song_specific_and_sourced(resolver):
     butterfly = resolver.resolve("Butterfly", "Crazy Town")
     assert any("Pretty Little Ditty" in item.note for item in butterfly.verified_associations)
     assert any("Billboard Hot 100" in item.note for item in butterfly.verified_associations)
+
+    chattermax = resolver.resolve("Chattermax", "The Bluey Music Team")
+    assert any("Dance Mode!" in item.note for item in chattermax.verified_associations)
+    assert any("robotic toy bird" in item.note for item in chattermax.verified_associations)
+
+    sunshine = resolver.resolve("Walking on Sunshine", "Katrina and the Waves")
+    assert any("Kimberley Rew" in item.note for item in sunshine.verified_associations)
+    assert "Wikipedia - Walking on Sunshine (Katrina and the Waves song)" in sunshine.sources
+
+    queen = resolver.resolve("Don't Stop Me Now", "Queen")
+    assert any("1978 album Jazz" in item.note for item in queen.verified_associations)
+
+    september = resolver.resolve("September", "Earth, Wind & Fire")
+    assert any("Allee Willis" in item.note for item in september.verified_associations)
+    assert any("21st night of September" in item.note for item in september.verified_associations)
+
+    beat_it = resolver.resolve("Beat It", "Michael Jackson")
+    assert any("Eddie Van Halen" in item.note for item in beat_it.verified_associations)
 
 
 def test_artist_is_optional_and_filled_from_catalog(resolver):

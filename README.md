@@ -38,6 +38,7 @@ The repository ships approved examples in `assets/sprites/`, including the four-
 ```bash
 song-sprite list
 song-sprite batch fixtures/benchmark_songs.json --out output/benchmark
+song-sprite batch fixtures/playlist_slice_01.json --out output/playlist_slice_01
 song-sprite generate "Here Comes the Sun" --artist "The Beatles"
 ```
 
@@ -61,7 +62,21 @@ The benchmark demonstrates the project's visual standard at native 16x16. Each i
 
 The approved artwork is stored in `assets/sprites/`; the song list is `fixtures/benchmark_songs.json`. See `docs/VISUAL_GUIDE.md` for the reference study and the repeatable quality criteria.
 
-Six earlier approved assets (`fixtures/example_songs.json`) remain in the library as valid schema 1.0 legacy examples. They still render and are reused, but new artwork follows the native-16x16 standard.
+## Playlist Slice Test: First 5 Songs
+
+The first five entries of `C:\yoto-songbuilder\output\playlists\draft_full_49.txt` were run through the full AI-assisted workflow (context, library check, authoring, validation, preview, approval, batch render). They are mirrored in `fixtures/playlist_slice_01.json`:
+
+| # | Song | Strategy | Subject and action | Frames | Per-frame durations (ms) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Chattermax - The Bluey Music Team | AI-assisted | Lavender-and-green robotic toy bird flaps its purple wings and snaps its yellow beak in quick chatter beats | 4 | 300, 90, 100, 90 |
+| 2 | Walking on Sunshine - Katrina and the Waves | AI-assisted | Cool golden sun in dark shades steps left and right in red high-top sneakers | 4 | 180, 110, 180, 110 |
+| 3 | Don't Stop Me Now - Queen | AI-assisted | White rocket with coral nose, fins, and teal porthole blasts upward on a flickering flame while stars twinkle | 4 | 240, 90, 140, 90 |
+| 4 | September - Earth, Wind & Fire | AI-assisted | Red-headed tear-off calendar shows 21 while a golden autumn leaf flips and drifts beside it | 4 | 190, 130, 190, 130 |
+| 5 | Beat It - Michael Jackson | AI-assisted | Red electric guitar with white pickguard crackles with golden lightning that jumps left, both, right, left | 4 | 230, 90, 150, 90 |
+
+Rendered GIFs, previews, frame sheets, and manifests are in `output/playlist_slice_01/` (gitignored); approved artwork is in `assets/sprites/`.
+
+Four benchmark icons, five playlist-slice icons, and six earlier approved assets (`fixtures/example_songs.json`) are now in the library. The six earlier assets remain valid schema 1.0 legacy examples: they still render and are reused, but new artwork follows the native-16x16 standard.
 
 ## How It Works
 
@@ -198,11 +213,11 @@ See `docs/SPRITE_CONTRACT.md` for full validation rules, animation parameters, q
 ## Project Structure
 
 - `src/song_sprite_gif/` - Application code: contract, context resolver, planner, authoring strategies, 16x16 templates, validation, animation, renderer, storage, service, CLI.
-- `assets/sprites/` - Approved, reusable sprite assets (JSON only): four 16x16 benchmark icons plus six legacy 1.0 examples.
+- `assets/sprites/` - Approved, reusable sprite assets (JSON only): fifteen icons (four benchmark, five playlist-slice, six legacy 1.0 examples).
 - `skills/` - Specialized agent instructions, loaded in OpenCode via `opencode.json`.
 - `docs/` - Architecture, sprite contract reference, and visual guide.
 - `tests/` - Automated tests.
-- `fixtures/` - Offline song lists (`benchmark_songs.json`, `example_songs.json`).
+- `fixtures/` - Offline song lists (`playlist_slice_01.json`, `benchmark_songs.json`, `example_songs.json`).
 - `output/` - Generated GIFs, previews, staging files, and manifests (not committed).
 
 ## Project Status
@@ -211,7 +226,7 @@ See `docs/SPRITE_CONTRACT.md` for full validation rules, animation parameters, q
 
 Known limitations:
 
-- The offline catalog covers ten songs; other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.
+- The offline catalog covers fifteen songs; other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.
 - AI-assisted authoring requires a coding agent working in the repository; Python intentionally cannot generate AI artwork on its own.
 - The deterministic planner matches whole title words only and has five curated templates.
 - GIF frame delays must be multiples of 10 ms (GIF timing resolution), and artwork is limited to 255 opaque colors (254 when consecutive identical frames need a duplicate palette slot).

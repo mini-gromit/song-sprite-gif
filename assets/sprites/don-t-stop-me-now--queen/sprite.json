@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Don't Stop Me Now",
+    "artist": "Queen"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "White rocket with a coral nose cone, coral fins, and a big teal porthole blasting upward on a flickering golden flame",
+  "source_rationale": "Queen's relentless anthem is built around speed-of-light, burning-through-the-sky imagery; a compact upright rocket with a pulsing flame and twinkling corner stars turns that momentum into an energetic 16x16 action.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      36,
+      30,
+      72,
+      255
+    ],
+    "W": [
+      250,
+      246,
+      236,
+      255
+    ],
+    "S": [
+      190,
+      200,
+      228,
+      255
+    ],
+    "R": [
+      238,
+      84,
+      78,
+      255
+    ],
+    "D": [
+      176,
+      52,
+      70,
+      255
+    ],
+    "T": [
+      96,
+      208,
+      220,
+      255
+    ],
+    "Y": [
+      255,
+      206,
+      86,
+      255
+    ],
+    "O": [
+      247,
+      142,
+      52,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "..Y....RR.......",
+    ".YWY..KRRK......",
+    "..Y..KRRRRK.....",
+    "....KRRRRRRK....",
+    "....KWWWWSSK....",
+    "....KWKTTKSK....",
+    "....KWTWTTSK....",
+    "....KWTTTTSK....",
+    "...RKWKTTKSKR...",
+    "..RRKWSSSSSKRR..",
+    "..DRKKKKKKKKRD..",
+    "......OYYO......",
+    "......OYYO......",
+    ".......OO.......",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 90,
+    "params": {},
+    "frame_durations_ms": [
+      240,
+      90,
+      140,
+      90
+    ]
+  },
+  "frames": [
+    {
+      "name": "burn",
+      "grid": [
+        "................",
+        "..Y....RR.......",
+        ".YWY..KRRK......",
+        "..Y..KRRRRK.....",
+        "....KRRRRRRK....",
+        "....KWWWWSSK....",
+        "....KWKTTKSK....",
+        "....KWTWTTSK....",
+        "....KWTTTTSK....",
+        "...RKWKTTKSKR...",
+        "..RRKWSSSSSKRR..",
+        "..DRKKKKKKKKRD..",
+        "......OYYO......",
+        "......OYYO......",
+        ".......OO.......",
+        "................"
+      ]
+    },
+    {
+      "name": "pulse",
+      "grid": [
+        "................",
+        ".......RR.......",
+        "......KRRK......",
+        ".....KRRRRK.....",
+        "....KRRRRRRK....",
+        "....KWWWWSSK....",
+        "....KWKTTKSK....",
+        "....KWTWTTSK....",
+        "....KWTTTTSK....",
+        "...RKWKTTKSKR...",
+        "..RRKWSSSSSKRR..",
+        "..DRKKKKKKKKRD..",
+        "......OYYO......",
+        ".......OO.......",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "flicker",
+      "grid": [
+        "................",
+        ".......RR.......",
+        "......KRRK......",
+        ".....KRRRRK.....",
+        "....KRRRRRRK....",
+        "....KWWWWSSK....",
+        "....KWKTTKSK....",
+        "....KWTWTTSK....",
+        "....KWTTTTSK....",
+        "...RKWKTTKSKR...",
+        "..RRKWSSSSSKRR..",
+        "..DRKKKKKKKKRD..",
+        "......OYYO...Y..",
+        "......OYOO..YWY.",
+        ".......YO....Y..",
+        "................"
+      ]
+    },
+    {
+      "name": "burn-again",
+      "grid": [
+        "................",
+        "..Y....RR.......",
+        ".YWY..KRRK......",
+        "..Y..KRRRRK.....",
+        "....KRRRRRRK....",
+        "....KWWWWSSK....",
+        "....KWKTTKSK....",
+        "....KWTWTTSK....",
+        "....KWTTTTSK....",
+        "...RKWKTTKSKR...",
+        "..RRKWSSSSSKRR..",
+        "..DRKKKKKKKKRD..",
+        "......OYYO...Y..",
+        ".......OO...YWY.",
+        ".............Y..",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Song by the British rock band Queen, featured on their 1978 album Jazz and released as a single in January 1979; written by Freddie Mercury.",
+      "source": "Wikipedia - Don't Stop Me Now"
+    },
+    {
+      "type": "interpretation",
+      "note": "A white rocket with a coral nose and fins blasting upward on a golden flame; a creative interpretation of the song's high-speed imagery, not a literal band reference."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: burn (240 ms), pulse (90 ms), flicker (140 ms), burn-again (90 ms). The rocket body, porthole, and fins stay anchored while the exhaust flame pulses and two corner stars twinkle for an energetic loop."
+}

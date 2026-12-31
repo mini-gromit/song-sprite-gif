@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "Chattermax",
+    "artist": "The Bluey Music Team"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Chatty lavender-and-green robotic toy bird with dark purple flapping wings, yellow beak, big eyes, and a coral-tipped crest",
+  "source_rationale": "Chattermax is Bluey's purple and light-green robotic toy bird, known for chattering, flapping, and crazy dancing. A compact front-facing toy bird that flaps its dark purple wings and snaps its yellow beak open and shut captures that chaotic, chatty energy.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      48,
+      36,
+      78,
+      255
+    ],
+    "V": [
+      178,
+      144,
+      236,
+      255
+    ],
+    "D": [
+      122,
+      86,
+      196,
+      255
+    ],
+    "P": [
+      88,
+      58,
+      152,
+      255
+    ],
+    "G": [
+      164,
+      228,
+      124,
+      255
+    ],
+    "Y": [
+      255,
+      204,
+      74,
+      255
+    ],
+    "O": [
+      242,
+      150,
+      54,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      240,
+      255
+    ],
+    "C": [
+      244,
+      108,
+      108,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "....C..YY..C....",
+    "....PP.PP.PP....",
+    ".....VVVVVV.....",
+    "....VVVVVVVV....",
+    "...VWWWGGWWWD...",
+    "...VWWWYYWWWD...",
+    "..PVWKWYOWKWDP..",
+    ".PPVCGGGGGGCDPP.",
+    ".CPVGGGGGGGGDPC.",
+    "..PVDGGGGGGDDP..",
+    "....VVVVVVVD....",
+    ".....VDDDDD.....",
+    ".....OY..YO.....",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 90,
+    "params": {},
+    "frame_durations_ms": [
+      300,
+      90,
+      100,
+      90
+    ]
+  },
+  "frames": [
+    {
+      "name": "perch",
+      "grid": [
+        "................",
+        "....C..YY..C....",
+        "....PP.PP.PP....",
+        ".....VVVVVV.....",
+        "....VVVVVVVV....",
+        "...VWWWGGWWWD...",
+        "...VWWWYYWWWD...",
+        "..PVWKWYOWKWDP..",
+        ".PPVCGGGGGGCDPP.",
+        ".CPVGGGGGGGGDPC.",
+        "..PVDGGGGGGDDP..",
+        "....VVVVVVVD....",
+        ".....VDDDDD.....",
+        ".....OY..YO.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "chatter-up",
+      "grid": [
+        "................",
+        "....C..YY..C....",
+        "....PP.PP.PP....",
+        ".....VVVVVV.....",
+        "..P.VVVVVVVV.P..",
+        ".CPVWWWGGWWWDPC.",
+        ".PPVWWWYYWWWDPP.",
+        "..PVWKWKKWKWDP..",
+        "...VCGGOOGGCD...",
+        "...VGGGGGGGGD...",
+        "...VDGGGGGGDD...",
+        "....VVVVVVVD....",
+        ".....VDDDDD.....",
+        ".....OY..YO.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "chatter-down",
+      "grid": [
+        "................",
+        "....C..YY..C....",
+        "....PP.PP.PP....",
+        ".....VVVVVV.....",
+        "....VVVVVVVV....",
+        "...VWWWGGWWWD...",
+        "...VWWWYYWWWD...",
+        "..PVWKWKKWKWDP..",
+        ".PPVCGGOOGGCDPP.",
+        ".CPVGGGGGGGGDPC.",
+        "..PVDGGGGGGDDP..",
+        "....VVVVVVVD....",
+        ".....VDDDDD.....",
+        ".....OY..YO.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "flap-up",
+      "grid": [
+        "................",
+        "....C..YY..C....",
+        "....PP.PP.PP....",
+        ".....VVVVVV.....",
+        "..P.VVVVVVVV.P..",
+        ".CPVWWWGGWWWDPC.",
+        ".PPVWWWYYWWWDPP.",
+        "..PVWKWYOWKWDP..",
+        "...VCGGGGGGCD...",
+        "...VGGGGGGGGD...",
+        "...VDGGGGGGDD...",
+        "....VVVVVVVD....",
+        ".....VDDDDD.....",
+        ".....OY..YO.....",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "Track on the Bluey soundtrack album Dance Mode! (2023), associated with the episode 'Hide & Seek'.",
+      "source": "Wikipedia - Dance Mode!"
+    },
+    {
+      "type": "verified",
+      "note": "Chattermax is Bluey's purple and light-green robotic toy bird, known for chattering, flapping, and crazy dancing.",
+      "source": "Bluey official website - Chattermax"
+    },
+    {
+      "type": "interpretation",
+      "note": "A plump lavender-and-green toy bird flapping its dark purple wings while its yellow beak opens and closes."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Four authored frames combine wing position (up/down) and beak state (closed/open) with a longer 300 ms perch hold and quick 90-100 ms chatter beats; the body, eyes, and feet stay anchored."
+}

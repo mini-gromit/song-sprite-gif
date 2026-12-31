@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.1",
+  "song": {
+    "title": "September",
+    "artist": "Earth, Wind & Fire"
+  },
+  "authoring_strategy": "ai_assisted",
+  "visual_subject": "Tear-off desk calendar with a red header and bold 21 date, while a golden autumn leaf flutters beside it",
+  "source_rationale": "The song's instantly recognizable '21st night of September' date is the most song-specific image available at 16x16, so the icon is a small red-headed calendar showing 21; a golden autumn leaf flutters up and down beside the page while the calendar stays still.",
+  "confidence": "high",
+  "canvas": {
+    "width": 16,
+    "height": 16
+  },
+  "palette": {
+    "K": [
+      44,
+      38,
+      76,
+      255
+    ],
+    "W": [
+      255,
+      250,
+      236,
+      255
+    ],
+    "S": [
+      186,
+      196,
+      220,
+      255
+    ],
+    "R": [
+      232,
+      84,
+      86,
+      255
+    ],
+    "D": [
+      176,
+      52,
+      70,
+      255
+    ],
+    "Y": [
+      255,
+      204,
+      86,
+      255
+    ],
+    "O": [
+      244,
+      138,
+      62,
+      255
+    ]
+  },
+  "grid": [
+    "................",
+    "....K...K.......",
+    "..RRKRWRKRD..Y..",
+    "..DDDDDDDDD.YOY.",
+    "..WWWWWWWWS.YO..",
+    "..WWWWWWWWS..K..",
+    "..WKKKWWKWS.....",
+    "..WWWKWKKWS.....",
+    "..WKKKWWKWS.....",
+    "..WKWWWWKWS.....",
+    "..WKKKWKKKS.....",
+    "..WWWWWWWWS.....",
+    "..WWWWWWWWS.....",
+    "..SSSSSSSSS.....",
+    "................",
+    "................"
+  ],
+  "animation": {
+    "type": "authored",
+    "frame_count": 4,
+    "frame_duration_ms": 140,
+    "params": {},
+    "frame_durations_ms": [
+      190,
+      130,
+      190,
+      130
+    ]
+  },
+  "frames": [
+    {
+      "name": "leaf-A",
+      "grid": [
+        "................",
+        "....K...K.......",
+        "..RRKRWRKRD..Y..",
+        "..DDDDDDDDD.YOY.",
+        "..WWWWWWWWS.YO..",
+        "..WWWWWWWWS..K..",
+        "..WKKKWWKWS.....",
+        "..WWWKWKKWS.....",
+        "..WKKKWWKWS.....",
+        "..WKWWWWKWS.....",
+        "..WKKKWKKKS.....",
+        "..WWWWWWWWS.....",
+        "..WWWWWWWWS.....",
+        "..SSSSSSSSS.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "leaf-B",
+      "grid": [
+        "................",
+        "....K...K.......",
+        "..RRKRWRKRD.....",
+        "..DDDDDDDDD.....",
+        "..WWWWWWWWS.....",
+        "..WWWWWWWWS..Y..",
+        "..WKKKWWKWS.YOY.",
+        "..WWWKWKKWS..OY.",
+        "..WKKKWWKWS..K..",
+        "..WKWWWWKWS.....",
+        "..WKKKWKKKS.....",
+        "..WWWWWWWWS.....",
+        "..WWWWWWWWS.....",
+        "..SSSSSSSSS.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "leaf-C",
+      "grid": [
+        "................",
+        "....K...K.......",
+        "..RRKRWRKRD.....",
+        "..DDDDDDDDD.....",
+        "..WWWWWWWWS.....",
+        "..WWWWWWWWS.....",
+        "..WKKKWWKWS.....",
+        "..WWWKWKKWS.....",
+        "..WKKKWWKWS..K..",
+        "..WKWWWWKWS.YOY.",
+        "..WKKKWKKKS..OY.",
+        "..WWWWWWWWS..Y..",
+        "..WWWWWWWWS.....",
+        "..SSSSSSSSS.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "name": "leaf-D",
+      "grid": [
+        "................",
+        "....K...K.......",
+        "..RRKRWRKRD.....",
+        "..DDDDDDDDD.....",
+        "..WWWWWWWWS.....",
+        "..WWWWWWWWS..K..",
+        "..WKKKWWKWS.YOY.",
+        "..WWWKWKKWS.YO..",
+        "..WKKKWWKWS..Y..",
+        "..WKWWWWKWS.....",
+        "..WKKKWKKKS.....",
+        "..WWWWWWWWS.....",
+        "..WWWWWWWWS.....",
+        "..SSSSSSSSS.....",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "type": "verified",
+      "note": "1978 song by Earth, Wind & Fire, written by Allee Willis and Maurice White based on a music sequence by guitarist Al McKay; its '21st night of September' date is one of its signature hooks.",
+      "source": "Wikipedia - September (song)"
+    },
+    {
+      "type": "interpretation",
+      "note": "A tear-off calendar showing 21 under a red header with a golden autumn leaf fluttering beside it."
+    }
+  ],
+  "notes": "AI-assisted 16x16 icon. Authored frames: leaf-A (190 ms), leaf-B (130 ms), leaf-C (190 ms), leaf-D (130 ms). The calendar page, rings, and 21 digits are identical in every frame; only the leaf flips and drifts up/down in a seamless ping-pong loop."
+}

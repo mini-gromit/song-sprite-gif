@@ -34,6 +34,13 @@ LEGACY_IDS = {
     "twinkle-twinkle-little-star--traditional",
     "under-the-sea--samuel-e-wright",
 }
+SLICE_IDS = (
+    "chattermax--the-bluey-music-team",
+    "walking-on-sunshine--katrina-and-the-waves",
+    "don-t-stop-me-now--queen",
+    "september--earth-wind-fire",
+    "beat-it--michael-jackson",
+)
 
 
 @pytest.fixture(scope="module")
@@ -51,13 +58,13 @@ def bbox_width(grid: tuple[str, ...]) -> int:
 
 
 def test_repository_contains_varied_approved_examples(stored_assets):
-    assert len(stored_assets) == 10
+    assert len(stored_assets) == 15
     assets = by_id(stored_assets)
-    assert set(assets) == BENCHMARK_IDS | LEGACY_IDS
+    assert set(assets) == BENCHMARK_IDS | LEGACY_IDS | set(SLICE_IDS)
 
     strategies = {item.asset.authoring_strategy for item in stored_assets}
     assert strategies == {"ai_assisted", "deterministic"}
-    assert sum(1 for item in stored_assets if item.asset.authoring_strategy == "ai_assisted") == 6
+    assert sum(1 for item in stored_assets if item.asset.authoring_strategy == "ai_assisted") == 11
     assert sum(1 for item in stored_assets if item.asset.authoring_strategy == "deterministic") == 4
     assert {item.asset.schema_version for item in stored_assets} == {"1.0", "1.1"}
 
@@ -85,12 +92,80 @@ def test_repository_contains_varied_approved_examples(stored_assets):
         assert item.path.parent.name == item.asset_id
         assert sorted(path.name for path in item.path.parent.iterdir()) == ["sprite.json"]
 
-    # Benchmark icons follow the 16x16 standard; older examples remain valid legacy assets.
-    for asset_id in BENCHMARK_IDS:
+    # Benchmark icons and playlist-slice icons follow the 16x16 standard; older examples remain valid legacy assets.
+    for asset_id in BENCHMARK_IDS | set(SLICE_IDS):
         assert assets[asset_id].schema_version == "1.1"
         assert (assets[asset_id].width, assets[asset_id].height) == (16, 16)
     for asset_id in LEGACY_IDS:
         assert assets[asset_id].schema_version == "1.0"
+
+
+def test_playlist_slice_01_first_five_songs_are_native_16x16_ai_icons(stored_assets):
+    assets = by_id(stored_assets)
+    slugs = {SongInfo(t, a).slug for t, a in (
+        ("Chattermax", "The Bluey Music Team"),
+        ("Walking on Sunshine", "Katrina and the Waves"),
+        ("Don't Stop Me Now", "Queen"),
+        ("September", "Earth, Wind & Fire"),
+        ("Beat It", "Michael Jackson"),
+    )}
+    assert set(SLICE_IDS) == slugs
+    assert set(SLICE_IDS) <= set(assets)
+    for asset_id in SLICE_IDS:
+        asset = assets[asset_id]
+        assert asset.schema_version == "1.1"
+        assert asset.authoring_strategy == "ai_assisted"
+        assert (asset.width, asset.height) == (16, 16)
+        assert asset.animation.type == "authored"
+        assert asset.animation.frame_count == len(asset.frames) == 4
+        assert asset.grid == asset.frames[0].grid
+        durations = asset.animation.effective_durations()
+        assert len(durations) == 4 and len(set(durations)) > 1
+        assert all(value >= 70 and value % 10 == 0 for value in durations)
+        grids = [frame.grid for frame in asset.frames]
+        for index in range(4):
+            assert grids[index] != grids[(index + 1) % 4], (asset_id, index)
+        assert validate_asset(asset).is_valid
+        quality = assess_quality(asset)
+        assert quality.ok, quality.findings
+        assert 6 <= quality.opaque_colors <= 9
+        assert 0.35 <= quality.occupancy <= 0.50
+        assert "16x16" in (asset.notes or "")
+        assert {entry.type for entry in asset.provenance} == {"verified", "interpretation"}
+
+    # Each icon keeps its subject anchored while the action moves.
+    chatter = assets["chattermax--the-bluey-music-team"]
+    assert [frame.name for frame in chatter.frames] == ["perch", "chatter-up", "chatter-down", "flap-up"]
+    assert chatter.animation.effective_durations() == (300, 90, 100, 90)
+    assert len({frame.grid[11:15] for frame in chatter.frames}) == 1  # lower body and feet stay fixed
+
+    sunshine = assets["walking-on-sunshine--katrina-and-the-waves"]
+    assert [frame.name for frame in sunshine.frames] == ["stand", "step-left", "stand-again", "step-right"]
+    assert sunshine.animation.effective_durations() == (180, 110, 180, 110)
+    assert sunshine.frames[0].grid == sunshine.frames[2].grid
+    assert sunshine.frames[0].grid[:10] == sunshine.frames[1].grid[:10]  # sun face stays anchored
+
+    rocket = assets["don-t-stop-me-now--queen"]
+    assert [frame.name for frame in rocket.frames] == ["burn", "pulse", "flicker", "burn-again"]
+    assert rocket.animation.effective_durations() == (240, 90, 140, 90)
+    # The rocket body (columns 4..11, rows 0..11) stays anchored while flame and stars animate.
+    anchors = {tuple(row[4:12] for row in frame.grid[:12]) for frame in rocket.frames}
+    assert len(anchors) == 1
+
+    calendar = assets["september--earth-wind-fire"]
+    assert [frame.name for frame in calendar.frames] == ["leaf-A", "leaf-B", "leaf-C", "leaf-D"]
+    assert calendar.animation.effective_durations() == (190, 130, 190, 130)
+    calendar_anchor = [row[:11] for row in calendar.frames[0].grid]
+    for frame in calendar.frames:
+        # The calendar page, ring, and "21" columns never move; only the leaf at x>=12 changes.
+        assert [row[:11] for row in frame.grid] == calendar_anchor
+
+    guitar = assets["beat-it--michael-jackson"]
+    assert [frame.name for frame in guitar.frames] == ["riff", "crackle", "answer", "snap"]
+    assert guitar.animation.effective_durations() == (230, 90, 150, 90)
+    assert guitar.grid == guitar.frames[0].grid
+    assert len({frame.grid for frame in guitar.frames}) == 4  # every lightning pattern is distinct
+    assert len({frame.grid[7:] for frame in guitar.frames}) == 1  # guitar body rows stay fixed
 
 
 def test_benchmark_icons_are_native_16x16_with_expressive_authored_animation(stored_assets):
@@ -196,6 +271,38 @@ def test_legacy_examples_stay_valid_and_sun_matches_the_current_template(stored_
     assert regenerated.notes == sun.notes
 
 
+def test_playlist_slice_batch_reuses_and_renders_all_five(stored_assets, tmp_path):
+    service = SongSpriteService(store=AssetStore(SPRITES_DIR))
+    out_root = tmp_path / "playlist_slice_01"
+    result = service.batch(REPO_ROOT / "fixtures" / "playlist_slice_01.json", out_root=out_root)
+
+    assert result.succeeded == 5 and result.failed == 0
+    assert [entry.asset_id for entry in result.entries] == list(SLICE_IDS)
+    assert all(entry.status == "ok" and entry.reused is True for entry in result.entries)
+    batch_manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
+    assert batch_manifest["total"] == 5
+    assert batch_manifest["succeeded"] == 5 and batch_manifest["failed"] == 0
+    assert all(entry["reused"] is True for entry in batch_manifest["songs"])
+
+    assets = by_id(stored_assets)
+    for entry in result.entries:
+        asset = assets[entry.asset_id]
+        assert (out_root / entry.gif).is_file()
+        assert (out_root / entry.preview).is_file()
+        assert (out_root / entry.frames_preview).is_file()
+        song_manifest = json.loads((out_root / entry.manifest).read_text(encoding="utf-8"))
+        gif = song_manifest["gif"]
+        assert song_manifest["asset_reused"] is True
+        assert gif["width"] == 16 and gif["height"] == 16
+        assert gif["frame_count"] == 4
+        assert gif["frame_durations_ms"] == list(asset.animation.effective_durations())
+        assert gif["cycle_duration_ms"] == sum(asset.animation.effective_durations())
+        assert gif["loop"] == 0
+        assert gif["transparent_index"] == 0
+        assert gif["disposal"] == 2
+        assert gif["verified"] is True
+
+
 def test_example_and_benchmark_song_fixtures_list_approved_songs(stored_assets):
     approved_keys = {item.asset.song.key for item in stored_assets}
 
@@ -215,6 +322,21 @@ def test_example_and_benchmark_song_fixtures_list_approved_songs(stored_assets):
     assert benchmark_keys <= approved_keys
     benchmark_slugs = {SongInfo(entry["title"], entry.get("artist")).slug for entry in benchmark}
     assert benchmark_slugs == BENCHMARK_IDS
+
+    slice_songs = json.loads(
+        (REPO_ROOT / "fixtures" / "playlist_slice_01.json").read_text(encoding="utf-8")
+    )
+    assert [(entry["title"], entry.get("artist")) for entry in slice_songs] == [
+        ("Chattermax", "The Bluey Music Team"),
+        ("Walking on Sunshine", "Katrina and the Waves"),
+        ("Don't Stop Me Now", "Queen"),
+        ("September", "Earth, Wind & Fire"),
+        ("Beat It", "Michael Jackson"),
+    ]
+    slice_slugs = tuple(SongInfo(entry["title"], entry.get("artist")).slug for entry in slice_songs)
+    assert slice_slugs == SLICE_IDS
+    approved_slugs = {item.asset_id for item in stored_assets}
+    assert set(slice_slugs) <= approved_slugs
 
 
 def test_all_approved_examples_reuse_and_render_deterministically(stored_assets, tmp_path):

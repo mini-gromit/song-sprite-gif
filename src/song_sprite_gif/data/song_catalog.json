@@ -239,6 +239,131 @@
       "sources": [
         "Wikipedia - Butterfly (Crazy Town song)"
       ]
+    },
+    {
+      "title": "Chattermax",
+      "artist": "The Bluey Music Team",
+      "verified_associations": [
+        {
+          "note": "Track on the Bluey soundtrack album Dance Mode! (2023), associated with the episode 'Hide & Seek'.",
+          "source": "Wikipedia - Dance Mode!"
+        },
+        {
+          "note": "Chattermax is Bluey's purple and light-green robotic toy bird, known for chattering, flapping, and crazy dancing.",
+          "source": "Bluey official website - Chattermax"
+        }
+      ],
+      "interpretations": [
+        "A plump lavender-and-green toy bird flapping its dark purple wings while its yellow beak opens and closes."
+      ],
+      "candidate_concepts": [
+        "lavender-and-green toy bird flapping its wings and chattering",
+        "colorful toy bird peeking out from a hiding spot",
+        "dancing robotic bird with a coral-tipped crest"
+      ],
+      "recommended_direction": "A front-facing lavender and light-green robotic toy bird with a coral-tipped crest, dark purple wings that flip up and down, and a yellow beak that snaps open and shut in quick chatter beats.",
+      "rationale": "Chattermax is the title character and a vivid Bluey toy with a built-in action: chattering and flapping. The purple, green, and yellow palette plus a wing-and-beak loop is recognizable at 16x16.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Dance Mode!",
+        "Bluey official website - Chattermax"
+      ]
+    },
+    {
+      "title": "Walking on Sunshine",
+      "artist": "Katrina and the Waves",
+      "verified_associations": [
+        {
+          "note": "Song written by Kimberley Rew for Katrina and the Waves; a re-recorded version was released as a single in 1985 and reached the top 10 in the UK, US, and Australia.",
+          "source": "Wikipedia - Walking on Sunshine (Katrina and the Waves song)"
+        }
+      ],
+      "interpretations": [
+        "A cool golden sun in dark sunglasses and red sneakers stepping left and right with teal socks and white-soled shoes."
+      ],
+      "candidate_concepts": [
+        "sun in sunglasses and sneakers stepping jauntily",
+        "yellow rain boots splashing through sunbeams",
+        "sun wearing sandals walking across a bright sky"
+      ],
+      "recommended_direction": "A cool golden sun in dark sunglasses and red high-top sneakers, lifting each foot in turn with a tiny step spark while coral rays and teal socks keep the palette bright.",
+      "rationale": "The title is taken literally as a sun that walks; dark shades, coral rays, teal socks, and red sneakers give the sun a playful personality that stands apart from other sun icons.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Walking on Sunshine (Katrina and the Waves song)"
+      ]
+    },
+    {
+      "title": "Don't Stop Me Now",
+      "artist": "Queen",
+      "verified_associations": [
+        {
+          "note": "Song by the British rock band Queen, featured on their 1978 album Jazz and released as a single in January 1979; written by Freddie Mercury.",
+          "source": "Wikipedia - Don't Stop Me Now"
+        }
+      ],
+      "interpretations": [
+        "A white rocket with a coral nose cone and fins blasting upward on a flickering golden flame."
+      ],
+      "candidate_concepts": [
+        "upright white-and-coral rocket with a pulsing flame",
+        "shooting star racing across a night sky",
+        "racing comet with a trail of sparks"
+      ],
+      "recommended_direction": "An upright white rocket with coral nose and fins and a big teal porthole, blasting upward while its exhaust flame pulses and corner stars twinkle.",
+      "rationale": "The song's speed-of-light and burning-through-the-sky imagery suggests unstoppable motion; a compact rocket with a flickering flame turns that momentum into a clear 16x16 action.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Don't Stop Me Now"
+      ]
+    },
+    {
+      "title": "September",
+      "artist": "Earth, Wind & Fire",
+      "verified_associations": [
+        {
+          "note": "1978 song by Earth, Wind & Fire, written by Allee Willis and Maurice White based on a music sequence by guitarist Al McKay; its '21st night of September' date is one of its signature hooks.",
+          "source": "Wikipedia - September (song)"
+        }
+      ],
+      "interpretations": [
+        "A tear-off calendar showing 21 under a red header with a golden autumn leaf fluttering beside it."
+      ],
+      "candidate_concepts": [
+        "desk calendar showing 21 with an autumn leaf",
+        "golden September calendar page with a leaf",
+        "dancing feet beneath falling autumn leaves"
+      ],
+      "recommended_direction": "A red-headed tear-off calendar boldly showing 21, with a golden autumn leaf drifting up and down beside the page.",
+      "rationale": "The song's '21st night of September' date hook gives an unmistakable calendar-and-number motif; a fluttering autumn leaf supplies motion while the calendar stays still.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - September (song)"
+      ]
+    },
+    {
+      "title": "Beat It",
+      "artist": "Michael Jackson",
+      "verified_associations": [
+        {
+          "note": "1982 song by Michael Jackson from his album Thriller; written and co-produced by Jackson with producer Quincy Jones, it features a guitar solo by Eddie Van Halen.",
+          "source": "Wikipedia - Beat It"
+        }
+      ],
+      "interpretations": [
+        "A red electric guitar with a white pickguard and gold hardware while golden lightning bolts crackle on either side."
+      ],
+      "candidate_concepts": [
+        "red electric guitar with crackling lightning bolts",
+        "dancing feet in white socks and loafers",
+        "two rival dancers facing off"
+      ],
+      "recommended_direction": "An upright red electric guitar with a maple neck, white pickguard, and gold hardware, crackling with golden lightning bolts that alternate left and right.",
+      "rationale": "The song is famous for its rock guitar riff and Eddie Van Halen's guest solo; a guitar framed by crackling lightning turns the riff into a readable 16x16 action.",
+      "confidence": "high",
+      "sources": [
+        "Wikipedia - Beat It"
+      ]
     }
   ]
 }

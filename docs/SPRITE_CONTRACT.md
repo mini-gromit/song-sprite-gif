@@ -105,7 +105,7 @@ Calling `generate` with the default AI strategy and no approved asset exits with
 
 ## Song context
 
-- The offline catalog lives in `src/song_sprite_gif/data/song_catalog.json` and covers ten example songs. Each entry separates verified associations (with source strings) from creative interpretations, and provides candidate concepts, a recommended direction including an action, rationale, confidence, and sources.
+- The offline catalog lives in `src/song_sprite_gif/data/song_catalog.json` and covers fifteen example songs (the visual benchmark, the first five songs of the playlist slice test, and the earlier examples). Each entry separates verified associations (with source strings) from creative interpretations, and provides candidate concepts, a recommended direction including an action, rationale, confidence, and sources.
 - A catalog entry only matches when the normalized title matches and either the artist is unspecified or matches. An artist mismatch produces an honest low-confidence fallback with no borrowed associations.
 - Unknown songs fall back to title-literal concepts plus a genre-neutral musical emblem, confidence `low`, and no verified facts.
 - `--metadata FILE` merges cached research: allowed keys are `title`, `artist`, `verified_associations` (`[{"note", "source"?}]`), `interpretations`, `candidate_concepts`, `recommended_direction`, `rationale`, `confidence`, and `sources`. Title/artist mismatches and malformed fields raise `ContextError`. Missing or invalid files fail gracefully with clear errors. No network access is performed anywhere.
