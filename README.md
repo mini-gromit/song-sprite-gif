@@ -314,6 +314,16 @@ Templates are selected from literal title keywords: tiger, star, sun, and sea/oc
 | fish | 16x16 | Authored tail-center, up, center, down | 240, 110, 100, 110 |
 | note | 16x16 | Procedural sparkle around a violet eighth note, 8 frames | 360, 110, 110, 110 per half |
 
+## Optional AI providers and image ingestion
+
+The engine ships optional, provider-independent adapters for hosts such as Yoto Studio. They use plain HTTP through the standard library (no vendor SDK) and are never imported by validation, animation, rendering, or storage:
+
+- `song_sprite_gif.providers` - `OpenAICompatibleTextProvider`, `OllamaTextProvider` (local), `OpenAICompatibleImageProvider`, factories, structured `ProviderError` codes, and rough cost estimates. `interpret_song` and `generate_candidate_sprite` live in `song_sprite_gif.ai`.
+- `song_sprite_gif.prompts` - versioned prompt templates (`song_interpretation.v1`, `sprite_image_prompt.v1`) and the compact `sprite_concept.v1` output schema with validation.
+- `song_sprite_gif.ingest` - deterministic conversion of a raster image (AI-generated or user-supplied) into a native 16x16 sprite candidate: background removal, 16x16 area sampling, palette reduction to at most 12 colors, and a 1px transparent border. The result still goes through validation, preview, and explicit approval.
+
+AI remains optional: all CLI commands work offline without any provider configured, and approved artwork is never regenerated automatically. Offline tests cover the adapters with a stubbed transport (`tests/test_ai_providers.py`).
+
 ## Command reference
 
 | Command | Purpose |

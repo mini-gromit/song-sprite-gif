@@ -34,6 +34,8 @@ Secondary authoring strategy: fully deterministic.
 
 Both strategies must produce compatible assets and use the same validation, animation, and rendering infrastructure.
 
+Optional runtime AI lives in `providers.py` / `prompts.py` / `ai.py` / `ingest.py` (M5). Validation, animation, rendering, and storage must never import those modules; AI output is always a candidate that goes through validation, preview, and explicit approval. Keep prompts and schemas versioned.
+
 ## Architecture principles
 
 1. Keep artwork authoring independent from animation and rendering.
