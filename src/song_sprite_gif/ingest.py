@@ -21,6 +21,13 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .animation import _scale_grid_nearest
 from .concepts import concept_to_design, normalize_motion_token
+from .pixelart import (
+    DEFAULT_CONTENT_BOX,
+    STATIC_CONTENT_BOX,
+    ArtworkCompositionError,
+    PixelArtResult,
+    prepare_pixel_art,
+)
 from .models import (
     DEFAULT_CANVAS_SIZE,
     DEFAULT_MAX_OPAQUE_COLORS,
@@ -600,6 +607,117 @@ def _design_from_optional_concept(concept: Mapping[str, Any] | None) -> DesignMe
 
 
 # ---------------------------------------------------------------------------
+# M12: single-subject artwork -> deterministic song-aware animation
+
+
+_SINGLE_SUBJECT_PATTERNS = ("swim", "strum", "drift", "bloom", "flutter")
+
+
+def _single_subject_pattern(
+    design: DesignMetadata | None, concept: Mapping[str, Any] | None = None
+) -> str:
+    """Choose a short, meaningful deterministic motion profile from the concept.
+
+    Motion is selected from the concept's subject/action/motion tokens so the
+    same motion is not applied to every song, while staying fully offline and
+    deterministic. All profiles translate/scale inside the 2px safe margin.
+    """
+    tokens: list[str] = []
+    if design is not None:
+        tokens.extend(
+            [
+                design.primary_motion,
+                design.secondary_motion,
+                design.environment_motion,
+                design.subject_category,
+                design.animation_family,
+            ]
+        )
+    if concept is not None:
+        tokens.extend(
+            [
+                str(concept.get("visual_subject") or ""),
+                str(concept.get("action") or ""),
+            ]
+        )
+    text = " ".join(token.lower().replace("_", " ") for token in tokens if token)
+
+    def _has(*words: str) -> bool:
+        return any(word in text for word in words)
+
+    if _has("swim", "glide", "whale", "fish", "ocean", "water", "wave", "spout", "splash"):
+        return "swim"
+    if _has("strum", "guitar", "rock", "beat", "groove", "dance", "stomp", "pluck", "music", "note"):
+        return "strum"
+    if _has("bloom", "grow", "flower", "open", "breathe", "pulse", "heart"):
+        return "bloom"
+    if _has("flap", "wing", "flutter", "spin", "fly", "bird", "butterfly"):
+        return "flutter"
+    if _has("drift", "float", "cloud", "sky", "sun", "shine", "peek", "glow", "breeze", "wind", "ambient"):
+        return "drift"
+    return "drift"
+
+
+def _synthesize_single_subject_frames(
+    grid: tuple[str, ...], pattern: str
+) -> tuple[tuple[tuple[str, ...], ...], tuple[int, ...]]:
+    """Build 4 authored poses from one clean pixel-art grid."""
+    if pattern == "swim":
+        # Gentle horizontal glide with a one-pixel rise: reads as swimming.
+        frames = [
+            grid,
+            _shift_safe(grid, 1, 0),
+            _shift_safe(grid, 1, -1),
+            _shift_safe(grid, 0, -1),
+        ]
+        durations = (220, 170, 200, 180)
+    elif pattern == "strum":
+        # Rhythmic quick diagonal bounce: reads as a strummed instrument.
+        frames = [
+            grid,
+            _shift_safe(grid, 0, -1),
+            _shift_safe(grid, 1, -1),
+            _shift_safe(grid, 1, 0),
+        ]
+        durations = (140, 110, 140, 110)
+    elif pattern == "bloom":
+        frames = [
+            _scale_safe(grid, 0.88),
+            _scale_safe(grid, 0.96),
+            _scale_safe(grid, 1.06),
+            _scale_safe(grid, 0.96),
+        ]
+        durations = (300, 150, 300, 150)
+    elif pattern == "flutter":
+        frames = [
+            _shift_safe(grid, 0, -1),
+            grid,
+            _shift_safe(grid, 0, 1),
+            _shift_safe(grid, 1, 0),
+        ]
+        durations = (150, 140, 150, 140)
+    else:  # drift (cloud/sky/sun/ambient)
+        frames = [
+            grid,
+            _shift_safe(grid, -1, 0),
+            _shift_safe(grid, -1, -1),
+            _shift_safe(grid, 0, -1),
+        ]
+        durations = (280, 200, 200, 240)
+    if not _distinct_cycle(frames):
+        frames = [
+            grid,
+            _shift_safe(grid, 0, -1),
+            _shift_safe(grid, 1, -1),
+            _shift_safe(grid, 1, 0),
+        ]
+        durations = (220, 170, 200, 170)
+    if not _distinct_cycle(frames):
+        raise IngestError("The image is too small to animate into distinct frames.")
+    return tuple(frames), durations
+
+
+# ---------------------------------------------------------------------------
 # public ingestion API
 
 
@@ -908,6 +1026,208 @@ def ingest_pose_sheet(
         messages = "; ".join(f"{issue.code}: {issue.message}" for issue in result.issues)
         raise IngestError(f"The pose sheet could not be converted into a valid sprite: {messages}")
     return asset
+
+
+def ingest_single_subject_image(
+    image: Image.Image,
+    title: str,
+    artist: str | None = None,
+    *,
+    strategy: str = STRATEGY_AI,
+    notes: str | None = None,
+    concept: Mapping[str, Any] | None = None,
+    animate: bool = True,
+    max_colors: int = DEFAULT_MAX_OPAQUE_COLORS,
+    content_box: int | None = None,
+    anchor: str = "center",
+    require_single_subject: bool = True,
+    conversion: PixelArtResult | None = None,
+    metadata_out: dict[str, Any] | None = None,
+) -> SpriteAsset:
+    """Convert single-subject source artwork into a native 16x16 sprite.
+
+    Unlike :func:`ingest_image`, this uses the M12 deterministic pixel-art
+    pipeline (subject isolation, palette-mode downsampling, specks cleanup) and
+    emits a short song-aware authored animation derived from the concept's
+    subject/action/motion tokens. Multi-panel/collage source artwork is
+    rejected by the composition gate unless ``require_single_subject=False``.
+    """
+    clean_title = (title or "").strip()
+    if not clean_title:
+        raise IngestError("A song title is required to create a sprite from an image.")
+    clean_artist = (artist or "").strip() or None
+    if strategy not in (STRATEGY_DETERMINISTIC, STRATEGY_AI):
+        raise IngestError("strategy must be 'deterministic' or 'ai_assisted'")
+    if not isinstance(max_colors, int) or isinstance(max_colors, bool) or not 1 <= max_colors <= 255:
+        raise IngestError("max_colors must be an integer between 1 and 255.")
+    rgba = _prepare_rgba(image)
+    box = content_box if content_box is not None else (CONTENT_BOX if animate else STATIC_CONTENT_BOX)
+    design = _design_from_optional_concept(concept)
+    try:
+        if conversion is None:
+            conversion = prepare_pixel_art(
+                rgba,
+                max_colors=max_colors,
+                content_box=box,
+                anchor=anchor,
+                require_single_subject=require_single_subject,
+            )
+    except ArtworkCompositionError as exc:
+        raise IngestError(str(exc)) from exc
+    grid = conversion.grid
+    palette = dict(conversion.palette)
+    frames: tuple[AuthoredFrame, ...] = ()
+    pattern = "static"
+    if animate:
+        pattern = _single_subject_pattern(design, concept)
+        frame_grids, durations = _synthesize_single_subject_frames(grid, pattern)
+        frames = tuple(
+            AuthoredFrame(name=f"pose-{index + 1}", grid=frame_grid)
+            for index, frame_grid in enumerate(frame_grids)
+        )
+        animation = AnimationConfig(
+            type="authored",
+            frame_count=len(frames),
+            frame_duration_ms=min(durations),
+            params={},
+            frame_durations_ms=durations,
+        )
+        grid = frames[0].grid
+        if design is not None:
+            sequence = f"4-pose {pattern} loop derived from one source artwork"
+            design = DesignMetadata(
+                subject_category=design.subject_category,
+                animation_family=design.animation_family,
+                primary_motion=design.primary_motion,
+                secondary_motion=design.secondary_motion,
+                environment_motion=design.environment_motion,
+                movement_direction=design.movement_direction,
+                loop_behavior=design.loop_behavior,
+                frame_sequence=sequence,
+            )
+    else:
+        animation = AnimationConfig(
+            type="none",
+            frame_count=1,
+            frame_duration_ms=STATIC_FRAME_DURATION_MS,
+            params={},
+            frame_durations_ms=(),
+        )
+    provenance = [
+        ProvenanceEntry(
+            type="interpretation",
+            note="Derived from single-subject source artwork; subject is illustrative.",
+        )
+    ]
+    if concept and isinstance(concept.get("provenance"), list):
+        for item in concept["provenance"][:6]:
+            if isinstance(item, Mapping) and isinstance(item.get("note"), str):
+                provenance.append(
+                    ProvenanceEntry(
+                        type=str(item.get("type") or "interpretation")
+                        if item.get("type") in ("verified", "interpretation")
+                        else "interpretation",
+                        note=str(item["note"])[:220],
+                        source=str(item["source"])[:220] if item.get("source") else None,
+                    )
+                )
+    asset = SpriteAsset(
+        schema_version=SCHEMA_VERSION,
+        song=SongInfo(title=clean_title, artist=clean_artist),
+        authoring_strategy=strategy,
+        visual_subject=f"Single-subject artwork sprite for {clean_title}",
+        source_rationale=(
+            "Converted from single-subject source artwork into a native 16x16 sprite by "
+            "deterministic subject isolation, palette-mode downsampling without smoothing, "
+            "palette reduction, specks cleanup, transparent background and border enforcement."
+            + (
+                f" Animated with a deterministic song-aware '{pattern}' 4-pose loop."
+                if frames
+                else ""
+            )
+        ),
+        confidence="medium",
+        width=DEFAULT_CANVAS_SIZE,
+        height=DEFAULT_CANVAS_SIZE,
+        palette=palette,
+        grid=grid,
+        animation=animation,
+        frames=frames,
+        provenance=tuple(provenance),
+        notes=notes,
+        design=design,
+    )
+    try:
+        result = validate_asset(asset, max_opaque_colors=max_colors)
+    except Exception as exc:
+        raise IngestError(f"The source artwork could not be converted into a valid sprite: {exc}") from exc
+    if not result.is_valid:
+        messages = "; ".join(f"{issue.code}: {issue.message}" for issue in result.issues)
+        raise IngestError(f"The source artwork could not be converted into a valid sprite: {messages}")
+    if metadata_out is not None:
+        metadata_out.update(
+            {
+                "pipeline": "single_subject_pixel_art.v1",
+                "source_composition": conversion.analysis,
+                "processing": conversion.metadata,
+                "animation_pattern": pattern,
+                "frames": len(frames) if frames else 1,
+                "frame_durations_ms": list(animation.effective_durations()),
+            }
+        )
+    return asset
+
+
+def ingest_single_subject_bytes(
+    data: bytes,
+    title: str,
+    artist: str | None = None,
+    *,
+    strategy: str = STRATEGY_AI,
+    notes: str | None = None,
+    concept: Mapping[str, Any] | None = None,
+    animate: bool = True,
+    max_colors: int = DEFAULT_MAX_OPAQUE_COLORS,
+    content_box: int | None = None,
+    anchor: str = "center",
+    require_single_subject: bool = True,
+    metadata_out: dict[str, Any] | None = None,
+) -> SpriteAsset:
+    """Decode image bytes and convert them with the single-subject pipeline."""
+    if not data:
+        raise IngestError("The image file is empty.")
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            width, height = image.size
+            if width <= 0 or height <= 0 or width > MAX_IMAGE_DIMENSION or height > MAX_IMAGE_DIMENSION:
+                raise IngestError(
+                    f"The image is too large: maximum dimension is {MAX_IMAGE_DIMENSION} pixels."
+                )
+            if width * height > MAX_IMAGE_PIXELS:
+                raise IngestError(
+                    f"The image is too large: maximum size is {MAX_IMAGE_PIXELS:,} pixels."
+                )
+            image.load()
+            return ingest_single_subject_image(
+                image.copy(),
+                title,
+                artist,
+                strategy=strategy,
+                notes=notes,
+                concept=concept,
+                animate=animate,
+                max_colors=max_colors,
+                content_box=content_box,
+                anchor=anchor,
+                require_single_subject=require_single_subject,
+                metadata_out=metadata_out,
+            )
+    except IngestError:
+        raise
+    except UnidentifiedImageError as exc:
+        raise IngestError("The file is not a supported image (PNG, JPEG, WebP, GIF, or BMP).") from exc
+    except Exception as exc:
+        raise IngestError(f"The image could not be decoded: {exc}") from exc
 
 
 def _durations_for_frames(frames: int) -> tuple[int, ...]:

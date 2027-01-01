@@ -18,6 +18,7 @@ from .ingest import (
     IngestError,
     ingest_image_bytes,
     ingest_pose_sheet_bytes,
+    ingest_single_subject_bytes,
 )
 from .models import SpriteAsset
 from .prompts import (
@@ -28,16 +29,19 @@ from .prompts import (
     POSE_SHEET_PROMPT_VERSION,
     PROMPT_ID,
     PROMPT_VERSION,
+    SINGLE_SUBJECT_PROMPT_ID,
+    SINGLE_SUBJECT_PROMPT_VERSION,
     SYSTEM_PROMPT,
     build_image_prompt,
     build_interpretation_prompt,
     build_pose_sheet_prompt,
+    build_single_subject_prompt,
     extract_json_object,
     validate_concept,
 )
 from .providers import ImageResult, ProviderError, TextResult
 
-ANIMATION_MODES = ("concept", "pose_sheet", "static")
+ANIMATION_MODES = ("concept", "pose_sheet", "static", "single_subject")
 
 
 def interpret_song(
@@ -97,6 +101,8 @@ def generate_candidate_sprite(
       - ``"pose_sheet"``: one image prompt for a 2x2 (or strip) pose sheet; each cell
         becomes an authored frame with a shared palette.
       - ``"static"``: one image converted to a single static frame (legacy behaviour).
+      - ``"single_subject"`` (M12): single-subject artwork prompt, deterministic
+        subject-isolated pixel-art conversion and song-aware authored animation.
 
     Returns ``(sprite_asset, image_result, metadata)``. The sprite is a
     candidate only; callers must validate, preview, and get explicit approval.
@@ -116,6 +122,10 @@ def generate_candidate_sprite(
         prompt = build_pose_sheet_prompt(validated, frames=frames, max_colors=max_colors)
         prompt_id = POSE_SHEET_PROMPT_ID
         prompt_version = POSE_SHEET_PROMPT_VERSION
+    elif animation_mode == "single_subject":
+        prompt = build_single_subject_prompt(validated, max_colors=max_colors)
+        prompt_id = SINGLE_SUBJECT_PROMPT_ID
+        prompt_version = SINGLE_SUBJECT_PROMPT_VERSION
     else:
         prompt = build_image_prompt(validated, max_colors=max_colors)
         prompt_id = IMAGE_PROMPT_ID
@@ -139,6 +149,7 @@ def generate_candidate_sprite(
         f"AI-assisted candidate ({animation_mode}): generated image converted to a 16x16 "
         "pixel grid; review before approving."
     )
+    processing_meta: dict[str, Any] = {}
     try:
         if animation_mode == "pose_sheet":
             asset = ingest_pose_sheet_bytes(
@@ -151,6 +162,18 @@ def generate_candidate_sprite(
                 notes=notes,
                 concept=validated,
                 max_colors=max_colors,
+            )
+        elif animation_mode == "single_subject":
+            asset = ingest_single_subject_bytes(
+                image_result.image_bytes,
+                title,
+                artist,
+                strategy="ai_assisted",
+                notes=notes,
+                concept=validated,
+                animate=True,
+                max_colors=max_colors,
+                metadata_out=processing_meta,
             )
         else:
             asset = ingest_image_bytes(
@@ -184,4 +207,9 @@ def generate_candidate_sprite(
         "design": asset.design.to_dict() if asset.design is not None else None,
         "concept": validated,
     }
+    if processing_meta:
+        metadata["source_composition"] = processing_meta.get("source_composition")
+        metadata["processing"] = processing_meta.get("processing")
+        metadata["processing_pipeline"] = processing_meta.get("pipeline")
+        metadata["animation_pattern"] = processing_meta.get("animation_pattern")
     return asset, image_result, metadata

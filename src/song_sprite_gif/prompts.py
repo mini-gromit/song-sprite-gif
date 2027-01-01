@@ -42,6 +42,8 @@ IMAGE_PROMPT_ID = "sprite_image_prompt"
 IMAGE_PROMPT_VERSION = "sprite_image_prompt.v2"
 POSE_SHEET_PROMPT_ID = "sprite_pose_sheet_prompt"
 POSE_SHEET_PROMPT_VERSION = "sprite_pose_sheet_prompt.v1"
+SINGLE_SUBJECT_PROMPT_ID = "sprite_single_subject_prompt"
+SINGLE_SUBJECT_PROMPT_VERSION = "sprite_single_subject_prompt.v1"
 CONCEPT_SCHEMA_ID = "sprite_concept"
 
 __all__ = [
@@ -51,6 +53,8 @@ __all__ = [
     "IMAGE_PROMPT_VERSION",
     "POSE_SHEET_PROMPT_ID",
     "POSE_SHEET_PROMPT_VERSION",
+    "SINGLE_SUBJECT_PROMPT_ID",
+    "SINGLE_SUBJECT_PROMPT_VERSION",
     "CONCEPT_SCHEMA_ID",
     "CONCEPT_SCHEMA_VERSION",
     "CONCEPT_SCHEMA_VERSION_V1",
@@ -59,6 +63,7 @@ __all__ = [
     "build_interpretation_prompt",
     "build_image_prompt",
     "build_pose_sheet_prompt",
+    "build_single_subject_prompt",
     "validate_concept",
     "extract_json_object",
 ]
@@ -219,6 +224,39 @@ def build_pose_sheet_prompt(
         parts.append(f"Frame beats: {sequence[:180]}.")
     if palette:
         parts.append(f"Palette: {palette[:140]}.")
+    return " ".join(parts)
+
+
+def build_single_subject_prompt(
+    concept: Mapping[str, Any], *, max_colors: int = 12
+) -> str:
+    """Build a compact single-subject artwork prompt for diffusion models.
+
+    M11 showed that words such as "sprite sheet", "panels" and "frames" push
+    SDXL (especially SDXL-Lightning with CFG 1.0, where the negative prompt is
+    ignored) into producing contact sheets of many small illustrations. This
+    prompt instead asks for one large, clearly composed subject on a plain
+    background and keeps under roughly 77 CLIP tokens so nothing important is
+    truncated. The deterministic pixel-art pipeline performs the 16x16
+    conversion afterwards; the model is never asked for a finished sprite.
+    """
+    subject = str(concept.get("visual_subject") or "").strip()
+    action = str(concept.get("action") or "").strip()
+    # Keep the prompt short and avoid layout trigger words such as
+    # "sheet", "panel", "grid", "collection" or "frames" in the positive text.
+    parts = [
+        f"One single large centered {subject}, {action}.",
+        "Bold subject fills about 80% of the square image, strong readable silhouette, vibrant "
+        "harmonious colors, smooth flat shapes, gentle shading, simple solid background.",
+        "Clean storybook vector illustration.",
+        "Standalone single-subject illustration only: no text, no borders, no frames, no collage, "
+        "no contact sheet, no comic panels, no multiple views, no extra objects.",
+    ]
+    if max_colors and max_colors <= 12:
+        parts.insert(
+            2,
+            f"Limited cohesive palette of about {max(4, min(int(max_colors), 10))} colors.",
+        )
     return " ".join(parts)
 
 

@@ -1,8 +1,13 @@
 """Advisory visual quality metrics, separate from technical validation.
 
 These heuristics catch obviously weak compositions (tiny occupancy, too few
-colors, edge crowding, static frames, noisy single-pixel specks). They never
-replace inspecting the generated preview.
+colors, edge crowding, static frames, noisy single-pixel specks, fragmented
+silhouettes, inconsistent animation frames). They never replace inspecting the
+generated preview and explicit human approval.
+
+M12 adds stronger composition/readability checks because M11 showed that
+occupancy, colour count and technical validity alone could not distinguish a
+recognizable icon from a noisy grid filling the same canvas area.
 """
 
 from __future__ import annotations
@@ -17,6 +22,18 @@ TARGET_MAX_COLORS = 12
 TARGET_MIN_OCCUPANCY = 0.20
 TARGET_MAX_OCCUPANCY = 0.80
 MAX_ISOLATED_PIXELS = 6
+
+# M12 composition/readability gate thresholds (advisory but meaningful).
+FRAGMENTED_COMPONENT_MIN = 3
+FRAGMENTED_LARGEST_FRACTION = 0.50
+FRAGMENTED_CLUSTER_MIN = 20
+FRAGMENTED_MEAN_CLUSTER_MAX = 4.0
+NOISY_CLUSTER_MIN = 36
+NOISY_MEAN_CLUSTER_MAX = 3.3
+NOISY_MIN_OPAQUE_PIXELS = 40
+LOW_CONTRAST_LUMINANCE_RANGE = 28.0
+MIN_FRAME_MASK_IOU = 0.15
+MIN_FRAME_PALETTE_OVERLAP = 0.25
 
 
 @dataclass
@@ -34,6 +51,16 @@ class QualityReport:
     static_adjacent_frames: int = 0
     loop_seam_change: float = 0.0
     loop_seam_static: bool = False
+    # M12 stronger readability/composition metrics.
+    opaque_component_count: int = 0
+    largest_component_fraction: float = 1.0
+    color_cluster_count: int = 0
+    mean_color_cluster_size: float = 0.0
+    color_transition_ratio: float = 0.0
+    luminance_range: float = 0.0
+    frame_mask_iou_min: float | None = None
+    frame_palette_overlap_min: float | None = None
+    silhouette_readable: bool = True
 
     @property
     def ok(self) -> bool:
@@ -54,6 +81,16 @@ class QualityReport:
             "static_adjacent_frames": self.static_adjacent_frames,
             "loop_seam_change": round(self.loop_seam_change, 4),
             "loop_seam_static": self.loop_seam_static,
+            "opaque_component_count": self.opaque_component_count,
+            "largest_component_fraction": round(self.largest_component_fraction, 4),
+            "color_cluster_count": self.color_cluster_count,
+            "mean_color_cluster_size": round(self.mean_color_cluster_size, 3),
+            "color_transition_ratio": round(self.color_transition_ratio, 4),
+            "luminance_range": round(self.luminance_range, 2),
+            "frame_mask_iou_min": None if self.frame_mask_iou_min is None else round(self.frame_mask_iou_min, 4),
+            "frame_palette_overlap_min": None if self.frame_palette_overlap_min is None else round(self.frame_palette_overlap_min, 4),
+            "silhouette_readable": self.silhouette_readable,
+            "human_visual_review_required": True,
         }
 
     def format_text(self) -> str:
@@ -66,17 +103,25 @@ class QualityReport:
                 "Margins (left, top, right, bottom): "
                 + ", ".join(f"{self.margins[side]}px" for side in ("left", "top", "right", "bottom"))
             )
+        lines.append(
+            f"Silhouette: {self.opaque_component_count} opaque component(s), largest "
+            f"{self.largest_component_fraction * 100:.0f}%; colour clusters {self.color_cluster_count} "
+            f"(mean {self.mean_color_cluster_size:.1f} px); noise ratio "
+            f"{self.color_transition_ratio * 100:.0f}%"
+        )
         if self.frame_change_ratios:
             lines.append(
                 f"Animation changes (frame to frame, then loop seam): "
                 + ", ".join(f"{value * 100:.0f}%" for value in self.frame_change_ratios)
                 + f" seam {self.loop_seam_change * 100:.0f}%"
             )
+        if self.frame_mask_iou_min is not None:
+            lines.append(f"Minimum adjacent frame silhouette overlap: {self.frame_mask_iou_min * 100:.0f}%")
         if self.findings:
             lines.append("Advisory findings:")
             lines.extend(f"  - {finding}" for finding in self.findings)
         else:
-            lines.append("Advisory findings: none (visual inspection is still required)")
+            lines.append("Advisory findings: none (visual inspection is still required and human approval is mandatory)")
         return "\n".join(lines)
 
 
@@ -106,6 +151,104 @@ def _isolated_pixel_count(grid: tuple[str, ...]) -> int:
             if neighbors == 0:
                 isolated += 1
     return isolated
+
+
+def _opaque_component_sizes(grid: tuple[str, ...]) -> list[int]:
+    height = len(grid)
+    width = len(grid[0]) if height else 0
+    seen = [[False] * width for _ in range(height)]
+    sizes: list[int] = []
+    for y in range(height):
+        for x in range(width):
+            if grid[y][x] == TRANSPARENT or seen[y][x]:
+                continue
+            stack = [(x, y)]
+            seen[y][x] = True
+            area = 0
+            while stack:
+                cx, cy = stack.pop()
+                area += 1
+                for ny in range(max(0, cy - 1), min(height, cy + 2)):
+                    for nx in range(max(0, cx - 1), min(width, cx + 2)):
+                        if grid[ny][nx] != TRANSPARENT and not seen[ny][nx]:
+                            seen[ny][nx] = True
+                            stack.append((nx, ny))
+            sizes.append(area)
+    sizes.sort(reverse=True)
+    return sizes
+
+
+def _color_cluster_sizes(grid: tuple[str, ...]) -> list[int]:
+    """Connected same-colour clusters (8-connected)."""
+    height = len(grid)
+    width = len(grid[0]) if height else 0
+    seen = [[False] * width for _ in range(height)]
+    sizes: list[int] = []
+    for y in range(height):
+        for x in range(width):
+            colour = grid[y][x]
+            if colour == TRANSPARENT or seen[y][x]:
+                continue
+            stack = [(x, y)]
+            seen[y][x] = True
+            area = 0
+            while stack:
+                cx, cy = stack.pop()
+                area += 1
+                for ny in range(max(0, cy - 1), min(height, cy + 2)):
+                    for nx in range(max(0, cx - 1), min(width, cx + 2)):
+                        if grid[ny][nx] == colour and not seen[ny][nx]:
+                            seen[ny][nx] = True
+                            stack.append((nx, ny))
+            sizes.append(area)
+    return sizes
+
+
+def _color_transition_ratio(grid: tuple[str, ...]) -> float:
+    height = len(grid)
+    width = len(grid[0]) if height else 0
+    same = different = 0
+    for y in range(height):
+        for x in range(width):
+            colour = grid[y][x]
+            if colour == TRANSPARENT:
+                continue
+            for nx, ny in ((x + 1, y), (x, y + 1)):
+                if nx < width and ny < height and grid[ny][nx] != TRANSPARENT:
+                    if grid[ny][nx] == colour:
+                        same += 1
+                    else:
+                        different += 1
+    total = same + different
+    return different / total if total else 0.0
+
+
+def _mask_iou(a: tuple[str, ...], b: tuple[str, ...]) -> float:
+    height = len(a)
+    width = len(a[0]) if height else 0
+    intersection = union = 0
+    for y in range(height):
+        for x in range(width):
+            opaque_a = a[y][x] != TRANSPARENT
+            opaque_b = y < len(b) and x < len(b[y]) and b[y][x] != TRANSPARENT
+            if opaque_a or opaque_b:
+                union += 1
+            if opaque_a and opaque_b:
+                intersection += 1
+    return intersection / union if union else 0.0
+
+
+def _frame_palette_overlap(a: tuple[str, ...], b: tuple[str, ...]) -> float:
+    keys_a = {ch for row in a for ch in row if ch != TRANSPARENT}
+    keys_b = {ch for row in b for ch in row if ch != TRANSPARENT}
+    if not keys_a and not keys_b:
+        return 1.0
+    union = keys_a | keys_b
+    return len(keys_a & keys_b) / len(union) if union else 1.0
+
+
+def _luminance(rgba: tuple[int, int, int, int]) -> float:
+    return 0.2126 * rgba[0] + 0.7152 * rgba[1] + 0.0722 * rgba[2]
 
 
 def assess_quality(asset: SpriteAsset) -> QualityReport:
@@ -147,6 +290,19 @@ def assess_quality(asset: SpriteAsset) -> QualityReport:
         }
 
     isolated = _isolated_pixel_count(asset.grid)
+    component_sizes = _opaque_component_sizes(asset.grid)
+    opaque_component_count = len(component_sizes)
+    largest_component_fraction = (
+        component_sizes[0] / opaque_pixels if component_sizes and opaque_pixels else 1.0
+    )
+    cluster_sizes = _color_cluster_sizes(asset.grid)
+    color_cluster_count = len(cluster_sizes)
+    mean_color_cluster_size = (
+        sum(cluster_sizes) / color_cluster_count if color_cluster_count else 0.0
+    )
+    transition_ratio = _color_transition_ratio(asset.grid)
+    lumas = sorted(_luminance(colour) for colour in used_colors)
+    luminance_range = lumas[-1] - lumas[0] if len(lumas) >= 2 else 0.0
 
     # Frame-to-frame motion and loop seam diagnostics.
     rendered_grids: list[tuple[str, ...]] = []
@@ -160,15 +316,27 @@ def assess_quality(asset: SpriteAsset) -> QualityReport:
     seam_change = 0.0
     static_adjacent = 0
     seam_static = False
+    frame_iou_min: float | None = None
+    frame_palette_overlap_min: float | None = None
     if len(rendered_grids) > 1:
-        for index in range(len(rendered_grids) - 1):
-            ratio = _grid_change_ratio(rendered_grids[index], rendered_grids[index + 1])
-            frame_changes.append(ratio)
-            if ratio == 0:
-                static_adjacent += 1
+        ious: list[float] = []
+        overlaps: list[float] = []
+        for index in range(len(rendered_grids)):
+            next_index = (index + 1) % len(rendered_grids)
+            ratio = _grid_change_ratio(rendered_grids[index], rendered_grids[next_index])
+            ious.append(_mask_iou(rendered_grids[index], rendered_grids[next_index]))
+            overlaps.append(
+                _frame_palette_overlap(rendered_grids[index], rendered_grids[next_index])
+            )
+            if index < len(rendered_grids) - 1:
+                frame_changes.append(ratio)
+                if ratio == 0:
+                    static_adjacent += 1
         seam_change = _grid_change_ratio(rendered_grids[-1], rendered_grids[0])
         seam_static = seam_change == 0
         frame_changes.append(seam_change)
+        frame_iou_min = min(ious)
+        frame_palette_overlap_min = min(overlaps)
 
     findings: list[str] = []
     if len(used_colors) < TARGET_MIN_COLORS:
@@ -199,6 +367,33 @@ def assess_quality(asset: SpriteAsset) -> QualityReport:
         findings.append(
             f"{isolated} isolated single-pixel specks; prefer connected pixel clusters."
         )
+    if (
+        opaque_pixels >= NOISY_MIN_OPAQUE_PIXELS
+        and opaque_component_count >= FRAGMENTED_COMPONENT_MIN
+        and largest_component_fraction < FRAGMENTED_LARGEST_FRACTION
+        and color_cluster_count >= FRAGMENTED_CLUSTER_MIN
+        and mean_color_cluster_size <= FRAGMENTED_MEAN_CLUSTER_MAX
+    ):
+        findings.append(
+            f"Fragmented silhouette: the largest connected shape covers only "
+            f"{largest_component_fraction * 100:.0f}% of {opaque_pixels} opaque pixels "
+            f"across {opaque_component_count} components; the subject will not read as one icon."
+        )
+    if (
+        opaque_pixels >= NOISY_MIN_OPAQUE_PIXELS
+        and color_cluster_count >= NOISY_CLUSTER_MIN
+        and mean_color_cluster_size <= NOISY_MEAN_CLUSTER_MAX
+    ):
+        findings.append(
+            f"Noisy pixel pattern: {color_cluster_count} same-colour clusters averaging "
+            f"{mean_color_cluster_size:.1f} px look like downsampled noise rather than "
+            "deliberate pixel-art shapes."
+        )
+    if len(used_colors) >= 2 and luminance_range < LOW_CONTRAST_LUMINANCE_RANGE:
+        findings.append(
+            f"Low contrast: palette luminance range is only {luminance_range:.0f}; "
+            "the subject needs a clearer light/dark separation."
+        )
     if asset.animation.type == "authored":
         if static_adjacent:
             findings.append(
@@ -210,6 +405,31 @@ def assess_quality(asset: SpriteAsset) -> QualityReport:
                 "The loop seam repeats the first frame; adjust the closing pose so the loop "
                 "wraps cleanly."
             )
+        if frame_iou_min is not None and frame_iou_min < MIN_FRAME_MASK_IOU:
+            findings.append(
+                f"Frames are not visually consistent: adjacent frame silhouettes overlap only "
+                f"{frame_iou_min * 100:.0f}% (minimum {MIN_FRAME_MASK_IOU * 100:.0f}%); animation "
+                "should preserve the subject identity."
+            )
+        if frame_palette_overlap_min is not None and frame_palette_overlap_min < MIN_FRAME_PALETTE_OVERLAP:
+            findings.append(
+                f"Palette is not consistent across frames: adjacent frames share only "
+                f"{frame_palette_overlap_min * 100:.0f}% of their colours."
+            )
+
+    noisy_pattern = (
+        opaque_pixels >= NOISY_MIN_OPAQUE_PIXELS
+        and color_cluster_count >= NOISY_CLUSTER_MIN
+        and mean_color_cluster_size <= NOISY_MEAN_CLUSTER_MAX
+    )
+    fragmented_silhouette = (
+        opaque_pixels >= NOISY_MIN_OPAQUE_PIXELS
+        and opaque_component_count >= FRAGMENTED_COMPONENT_MIN
+        and largest_component_fraction < FRAGMENTED_LARGEST_FRACTION
+        and color_cluster_count >= FRAGMENTED_CLUSTER_MIN
+        and mean_color_cluster_size <= FRAGMENTED_MEAN_CLUSTER_MAX
+    )
+    silhouette_readable = opaque_pixels >= 20 and not noisy_pattern and not fragmented_silhouette
 
     return QualityReport(
         opaque_colors=len(used_colors),
@@ -225,4 +445,13 @@ def assess_quality(asset: SpriteAsset) -> QualityReport:
         static_adjacent_frames=static_adjacent,
         loop_seam_change=seam_change,
         loop_seam_static=seam_static,
+        opaque_component_count=opaque_component_count,
+        largest_component_fraction=largest_component_fraction,
+        color_cluster_count=color_cluster_count,
+        mean_color_cluster_size=mean_color_cluster_size,
+        color_transition_ratio=transition_ratio,
+        luminance_range=luminance_range,
+        frame_mask_iou_min=frame_iou_min,
+        frame_palette_overlap_min=frame_palette_overlap_min,
+        silhouette_readable=silhouette_readable,
     )

@@ -552,7 +552,7 @@ class RunPodServerlessImageProvider:
                 f"Unknown RunPod worker kind '{worker_kind}'. Use one of: {', '.join(RUNPOD_WORKER_KINDS)}.",
                 code="AI_CONFIG_INVALID",
             )
-        if mode not in ("concept", "pose_sheet", "static"):
+        if mode not in ("concept", "pose_sheet", "static", "single_subject"):
             raise ProviderError(f"Unknown animation mode '{mode}'.", code="AI_CONFIG_INVALID")
         if not isinstance(frames, int) or isinstance(frames, bool) or not 2 <= frames <= 8:
             raise ProviderError("frames must be an integer between 2 and 8.", code="AI_CONFIG_INVALID")

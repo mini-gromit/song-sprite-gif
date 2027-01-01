@@ -41,6 +41,7 @@ This is a **source-only repository**: it tracks the CLI, authoring workflow, tes
 - Transparent GIFs are reopened and verified frame by frame after saving.
 - Crisp nearest-neighbor previews and all-frame contact sheets for visual review.
 - Fully offline: no runtime AI APIs, paid services, or network access.
+- M12 experimental single-subject AI artwork pipeline: compact versioned sprite_single_subject_prompt.v1, deterministic source-composition gate (rejects multi-panel/contact-sheet/collage source art), subject isolation (never a blind centre crop), palette-mode 16x16 conversion without smoothing/averaging, song-aware authored motion, and stronger silhouette/noise/contrast/frame-consistency quality gates. Source artwork quality and final 16x16 sprite quality are assessed separately; explicit human approval remains mandatory.
 - Deterministic batch rendering for whole playlists.
 - Clean source-only repository: approved artwork and generated outputs are local-only and gitignored.
 

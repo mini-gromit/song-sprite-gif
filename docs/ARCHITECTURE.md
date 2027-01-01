@@ -57,6 +57,8 @@ Both strategies return the same asset structure.
 
 Two paths: optional runtime providers (`song_interpretation.v2` → `sprite_concept.v2` → image prompt/pose sheet → deterministic ingestion/animation) and the coding-agent workflow. Neither is mandatory; offline operation works fully without providers. Generated images are candidates only and pass through the same deterministic ingestion, validation, preview, and approval pipeline.
 
+M12 adds the single_subject mode for diffusion models that cannot reliably produce pose sheets (experimental SDXL-Lightning path): sprite_single_subject_prompt.v1 asks for one large clearly composed subject on a simple background; pixelart.py analyses source composition (rejects multi-panel/contact-sheet/collage artwork), isolates the main subject (never a blind centre crop), converts it deterministically to a 16x16 palette-mode pixel grid without smoothing/averaging, and ingest_single_subject_image/bytes builds a song-aware 4-pose authored animation (swim, strum, drift, loom, lutter) inside the safe margin. Source artwork quality and final 16x16 sprite quality are assessed separately; the deterministic pipeline is responsible for the final icon.
+
 Approved designs are saved and reused.
 
 ### Deterministic authoring
@@ -65,7 +67,7 @@ Uses the curated native 16×16 motif library (`motifs/`: 31 motifs with authored
 
 ### Validator and quality metrics
 
-Validation checks schema versions 1.0–1.2, asset dimensions, palette references, transparency, grid integrity, animation compatibility, boundaries, and `design` vocabulary (schema 1.2 only). Advisory `quality.py` metrics cover colour count, occupancy, margins, isolated pixels, frame-to-frame change, static adjacent frames, and loop-seam change; visual inspection remains mandatory.
+Validation checks schema versions 1.0-1.2, asset dimensions, palette references, transparency, grid integrity, animation compatibility, boundaries, and `design` vocabulary (schema 1.2 only). Advisory `quality.py` metrics cover colour count, occupancy, margins, isolated pixels, frame-to-frame change, static adjacent frames, and loop-seam change; M12 adds silhouette cohesion (opaque components/largest component fraction), pixel-cluster noise metrics, luminance contrast, cross-frame palette overlap, adjacent-frame silhouette overlap, and `silhouette_readable`. Source-artwork `pixelart.analyze_artwork` separately flags multi-panel/collage/busy-border layouts before conversion. Visual inspection and explicit human approval remain mandatory; automated metrics never auto-approve artwork.
 
 ### Animation engine
 
