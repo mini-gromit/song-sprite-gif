@@ -43,7 +43,9 @@ IMAGE_PROMPT_VERSION = "sprite_image_prompt.v2"
 POSE_SHEET_PROMPT_ID = "sprite_pose_sheet_prompt"
 POSE_SHEET_PROMPT_VERSION = "sprite_pose_sheet_prompt.v1"
 SINGLE_SUBJECT_PROMPT_ID = "sprite_single_subject_prompt"
-SINGLE_SUBJECT_PROMPT_VERSION = "sprite_single_subject_prompt.v1"
+SINGLE_SUBJECT_PROMPT_VERSION = "sprite_single_subject_prompt.v3"
+SINGLE_SUBJECT_PROMPT_VERSION_V1 = "sprite_single_subject_prompt.v1"
+SINGLE_SUBJECT_PROMPT_VERSION_V2 = "sprite_single_subject_prompt.v2"
 CONCEPT_SCHEMA_ID = "sprite_concept"
 
 __all__ = [
@@ -227,6 +229,20 @@ def build_pose_sheet_prompt(
     return " ".join(parts)
 
 
+def _contrasting_background_phrase(subject: str) -> str:
+    text = subject.lower()
+    pale_subjects = ("white", "cream", "pale", "snow", "cloud", "whale", "ghost", "silver", "moon")
+    warm_subjects = ("yellow", "gold", "golden", "sun", "banana", "lemon", "orange", "red", "guitar")
+    cool_subjects = ("blue", "sky", "water", "ocean", "ice", "teal")
+    if any(word in text for word in pale_subjects):
+        return "deep navy blue"
+    if any(word in text for word in cool_subjects):
+        return "warm dark charcoal"
+    if any(word in text for word in warm_subjects):
+        return "dark charcoal"
+    return "deep navy blue"
+
+
 def build_single_subject_prompt(
     concept: Mapping[str, Any], *, max_colors: int = 12
 ) -> str:
@@ -234,29 +250,31 @@ def build_single_subject_prompt(
 
     M11 showed that words such as "sprite sheet", "panels" and "frames" push
     SDXL (especially SDXL-Lightning with CFG 1.0, where the negative prompt is
-    ignored) into producing contact sheets of many small illustrations. This
-    prompt instead asks for one large, clearly composed subject on a plain
-    background and keeps under roughly 77 CLIP tokens so nothing important is
-    truncated. The deterministic pixel-art pipeline performs the 16x16
-    conversion afterwards; the model is never asked for a finished sprite.
+    ignored) into producing contact sheets of many small illustrations.
+
+    M12 v1 asked for a single subject but live M13 output added scenic
+    backgrounds (sky rays, ocean waves, radial stripes), which the
+    deterministic background-removal/subject-isolation stage cannot cleanly
+    separate. v2 asked for an isolated die-cut sticker, but live M13 showed
+    "sticker" produces a bordered badge/circle and the action phrase still
+    implies scenery (waves/ocean). v3 uses only the visual subject (no action
+    scenery cues), avoids sticker/border wording, and asks for a flat solid
+    background filling the entire image edge to edge, while staying compact
+    enough for SDXL CLIP windows. The deterministic pixel-art pipeline performs
+    the 16x16 conversion afterwards; the model is never asked for a finished
+    sprite.
     """
     subject = str(concept.get("visual_subject") or "").strip()
-    action = str(concept.get("action") or "").strip()
-    # Keep the prompt short and avoid layout trigger words such as
-    # "sheet", "panel", "grid", "collection" or "frames" in the positive text.
+    background = _contrasting_background_phrase(subject)
     parts = [
-        f"One single large centered {subject}, {action}.",
-        "Bold subject fills about 80% of the square image, strong readable silhouette, vibrant "
-        "harmonious colors, smooth flat shapes, gentle shading, simple solid background.",
-        "Clean storybook vector illustration.",
-        "Standalone single-subject illustration only: no text, no borders, no frames, no collage, "
-        "no contact sheet, no comic panels, no multiple views, no extra objects.",
+        f"One single {subject}.",
+        f"Plain flat solid {background} background filling the entire image from edge to edge.",
+        "Subject centered, filling 80% of frame, clean bold silhouette, simple flat shapes, "
+        "bright cohesive colors, minimal shading.",
+        "Nothing else: no scenery, no landscape, no sky, no ocean, no waves, no rays, "
+        "no stripes, no lines, no patterns, no circle, no vignette, no frame, no border, no text, "
+        "no extra objects.",
     ]
-    if max_colors and max_colors <= 12:
-        parts.insert(
-            2,
-            f"Limited cohesive palette of about {max(4, min(int(max_colors), 10))} colors.",
-        )
     return " ".join(parts)
 
 

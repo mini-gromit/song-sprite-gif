@@ -761,7 +761,7 @@ def prepare_pixel_art(
 
     rgba = _prepare_rgba(image)
     analysis = analyze_artwork(rgba)
-    if require_single_subject and not analysis["ok"]:
+    if require_single_subject and (not analysis["ok"] or analysis["layout"] != "single_subject"):
         summary = "; ".join(analysis["findings"]) or "the composition is not a usable single subject"
         raise ArtworkCompositionError(
             f"The source artwork failed the single-subject composition gate: {summary}",

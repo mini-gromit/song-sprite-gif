@@ -110,17 +110,29 @@ def _contact_sheet_image(size: int = 512) -> Image.Image:
 
 def test_single_subject_prompt_is_versioned_compact_and_discourages_sheets():
     assert prompts.SINGLE_SUBJECT_PROMPT_ID == "sprite_single_subject_prompt"
-    assert prompts.SINGLE_SUBJECT_PROMPT_VERSION == "sprite_single_subject_prompt.v1"
+    assert prompts.SINGLE_SUBJECT_PROMPT_VERSION == "sprite_single_subject_prompt.v3"
+    assert prompts.SINGLE_SUBJECT_PROMPT_VERSION_V2 == "sprite_single_subject_prompt.v2"
+    assert prompts.SINGLE_SUBJECT_PROMPT_VERSION_V1 == "sprite_single_subject_prompt.v1"
     concept = _concept()
     prompt = prompts.build_single_subject_prompt(concept)
     assert "Round white baby beluga whale" in prompt
-    assert "swims and spouts water" in prompt
+    assert "swims and spouts water" not in prompt  # action scenery cues are omitted in v3
     assert "One single" in prompt and "80%" in prompt
-    for phrase in ("no text", "no borders", "no collage", "no contact sheet", "no comic panels", "no multiple views"):
+    assert "Plain flat solid" in prompt and "edge to edge" in prompt
+    assert "deep navy blue" in prompt
+    for phrase in (
+        "no scenery", "no landscape", "no sky", "no ocean", "no waves", "no rays",
+        "no stripes", "no lines", "no patterns", "no circle", "no vignette", "no frame",
+        "no border", "no extra objects",
+    ):
         assert phrase in prompt
     # Compact enough for SDXL CLIP 77-token windows (no critical tail truncation).
     assert len(prompt.split()) <= 80
     assert len(prompt) < 620
+    # Contrasting background phrase adapts to the subject's dominant colours.
+    assert "dark charcoal" in prompts.build_single_subject_prompt(
+        _concept("Red electric guitar with crackling lightning bolts", "strums")
+    )
     # Existing prompts keep their versions unchanged.
     assert prompts.build_pose_sheet_prompt(concept).startswith("Pixel art sprite sheet")
     assert prompts.IMAGE_PROMPT_VERSION == "sprite_image_prompt.v2"
@@ -205,6 +217,27 @@ def test_prepare_pixel_art_handles_offset_subject_without_centre_cropping():
     opaque = [(x, y) for y, row in enumerate(result.grid) for x, ch in enumerate(row) if ch != "."]
     assert len(opaque) >= 30
     assert result.metadata["subject_source_size"][0] > result.metadata["subject_source_size"][1]
+
+
+def test_prepare_pixel_art_rejects_low_separation_layout_even_when_not_blocking():
+    # M13 live prompt-v3 sky regressed into a cloud wallpaper: the heuristic
+    # flagged low subject separation (layout multi_panel) while `ok` stayed true
+    # because it was not one of the hard-blocking codes. Strict single-subject
+    # conversion must reject any layout other than single_subject.
+    image = Image.new("RGB", (512, 512), (24, 44, 86))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse((130, 130, 382, 382), fill=(245, 222, 120))
+    for box in ((0, 170, 34, 350), (478, 170, 511, 350), (170, 0, 350, 34), (170, 478, 350, 511)):
+        draw.rectangle(box, fill=(240, 240, 235))
+    report = analyze_artwork(image)
+    assert report["layout"] == "multi_panel"
+    assert report["ok"] is True
+    assert "low_subject_separation" in report["finding_codes"]
+    with pytest.raises(ArtworkCompositionError, match="single-subject composition gate"):
+        prepare_pixel_art(image)
+    # Explicit non-strict fallback still processes a usable crop for diagnostics.
+    fallback = prepare_pixel_art(image, require_single_subject=False)
+    assert len(fallback.grid) == 16
 
 
 def test_prepare_pixel_art_rejects_multipanel_and_handles_fallback_gracefully():
