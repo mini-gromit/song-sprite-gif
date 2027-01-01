@@ -585,6 +585,72 @@ def test_runpod_comfyui_sdxl_workflow_settings_lora_and_metadata(monkeypatch):
     assert result.cost_estimate_usd == round(0.58 * (19200 / 3_600_000), 6)
 
 
+def test_runpod_comfyui_sdxl_model_only_lora_uses_lora_loader_model_only(monkeypatch):
+    png = _png_bytes()
+    b64 = base64.b64encode(png).decode()
+    calls = _fake_runpod_transport(
+        monkeypatch,
+        [
+            {
+                "id": "job-lightning-1",
+                "status": "COMPLETED",
+                "delayTime": 500,
+                "executionTime": 2500,
+                "output": {"images": [{"type": "base64", "data": b64}]},
+            }
+        ],
+    )
+    provider = providers.make_image_provider(
+        "runpod_serverless",
+        {
+            "endpoint_id": "sdxl-lightning-endpoint",
+            "model": "stabilityai/stable-diffusion-xl-base-1.0 + SDXL-Lightning 4-step LoRA",
+            "base_url": "https://runpod.example.invalid/v2",
+            "worker_kind": "comfyui_sdxl",
+            "checkpoint": "sd_xl_base_1.0.safetensors",
+            "lora_name": "sdxl_lightning_4step_lora.safetensors",
+            "lora_strength": 1.0,
+            "lora_model_only": True,
+            "sampler_name": "euler",
+            "scheduler": "sgm_uniform",
+            "num_inference_steps": 4,
+            "guidance_scale": 1.0,
+            "image_width": 1024,
+            "image_height": 1024,
+            "seed": 77,
+            "poll_interval_seconds": 0.05,
+        },
+        api_key="key-lightning",
+    )
+    result = provider.generate(prompt="pixel art sprite sheet", size="1024x1024")
+    workflow = calls[0]["payload"]["input"]["workflow"]
+    assert workflow["10"]["class_type"] == "LoraLoaderModelOnly"
+    assert workflow["10"]["inputs"] == {
+        "lora_name": "sdxl_lightning_4step_lora.safetensors",
+        "strength_model": 1.0,
+        "model": ["4", 0],
+    }
+    # Model-only LoRA leaves CLIP on the checkpoint encoder.
+    assert workflow["6"]["inputs"]["clip"] == ["4", 1]
+    assert workflow["7"]["inputs"]["clip"] == ["4", 1]
+    assert workflow["3"]["inputs"]["model"] == ["10", 0]
+    assert workflow["3"]["inputs"]["steps"] == 4
+    assert workflow["3"]["inputs"]["cfg"] == 1.0
+    assert workflow["3"]["inputs"]["sampler_name"] == "euler"
+    assert workflow["3"]["inputs"]["scheduler"] == "sgm_uniform"
+    assert result.metadata["lora_model_only"] is True
+    assert result.metadata["lora_name"] == "sdxl_lightning_4step_lora.safetensors"
+
+    for override in ({"lora_model_only": "yes"}, {"lora_model_only": 1}):
+        with pytest.raises(providers.ProviderError) as info:
+            providers.make_image_provider(
+                "runpod_serverless",
+                {"endpoint_id": "ep", "model": "m", "worker_kind": "comfyui_sdxl", **override},
+                api_key="k",
+            )
+        assert info.value.code == "AI_CONFIG_INVALID"
+
+
 def test_runpod_comfyui_sdxl_base_workflow_has_no_lora_node(monkeypatch):
     png = _png_bytes()
     b64 = base64.b64encode(png).decode()
@@ -619,6 +685,7 @@ def test_runpod_comfyui_sdxl_config_validation():
         {"checkpoint": "dir/model.safetensors"},
         {"lora_name": "bad/lora.safetensors"},
         {"lora_strength": 3.0},
+        {"lora_model_only": "yes"},
         {"lora_strength": -0.1},
         {"sampler_name": "not-a-sampler"},
         {"scheduler": "not-a-scheduler"},

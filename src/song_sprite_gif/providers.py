@@ -527,6 +527,7 @@ class RunPodServerlessImageProvider:
         checkpoint: str = COMFYUI_SDXL_DEFAULT_CHECKPOINT,
         lora_name: str | None = None,
         lora_strength: float = 1.0,
+        lora_model_only: bool = False,
         sampler_name: str = "dpmpp_2m",
         scheduler: str = "karras",
         image_width: int | None = None,
@@ -588,6 +589,8 @@ class RunPodServerlessImageProvider:
             raise ProviderError("lora_strength must be a number between 0 and 2.", code="AI_CONFIG_INVALID") from exc
         if not 0.0 <= lora_strength <= 2.0:
             raise ProviderError("lora_strength must be between 0 and 2.", code="AI_CONFIG_INVALID")
+        if not isinstance(lora_model_only, bool):
+            raise ProviderError("lora_model_only must be true or false.", code="AI_CONFIG_INVALID")
         sampler_name = str(sampler_name or "dpmpp_2m").strip()
         if sampler_name not in COMFYUI_SDXL_SAMPLERS:
             raise ProviderError(
@@ -634,6 +637,7 @@ class RunPodServerlessImageProvider:
         self.checkpoint = checkpoint
         self.lora_name = lora_name
         self.lora_strength = lora_strength
+        self.lora_model_only = lora_model_only
         self.sampler_name = sampler_name
         self.scheduler = scheduler
         self.image_width = image_width
@@ -749,6 +753,7 @@ class RunPodServerlessImageProvider:
                     "checkpoint": self.checkpoint,
                     "lora_name": self.lora_name,
                     "lora_strength": self.lora_strength if self.lora_name else None,
+                    "lora_model_only": self.lora_model_only if self.lora_name else None,
                     "sampler_name": self.sampler_name,
                     "scheduler": self.scheduler,
                     "num_inference_steps": self.num_inference_steps,
@@ -859,7 +864,9 @@ class RunPodServerlessImageProvider:
         if self.worker_kind == "comfyui_sdxl":
             width = self.image_width if self.image_width is not None else width
             height = self.image_height if self.image_height is not None else height
-            clip_source: list[Any] = ["10", 1] if self.lora_name else ["4", 1]
+            clip_source: list[Any] = (
+                ["10", 1] if self.lora_name and not self.lora_model_only else ["4", 1]
+            )
             workflow: dict[str, Any] = {
                 "3": {
                     "inputs": {
@@ -909,17 +916,30 @@ class RunPodServerlessImageProvider:
                 },
             }
             if self.lora_name:
-                workflow["10"] = {
-                    "inputs": {
-                        "lora_name": self.lora_name,
-                        "strength_model": self.lora_strength,
-                        "strength_clip": self.lora_strength,
-                        "model": ["4", 0],
-                        "clip": ["4", 1],
-                    },
-                    "class_type": "LoraLoader",
-                    "_meta": {"title": "Load LoRA"},
-                }
+                if self.lora_model_only:
+                    # Model-only LoRAs (for example SDXL-Lightning) match the
+                    # official ComfyUI workflow with LoraLoaderModelOnly.
+                    workflow["10"] = {
+                        "inputs": {
+                            "lora_name": self.lora_name,
+                            "strength_model": self.lora_strength,
+                            "model": ["4", 0],
+                        },
+                        "class_type": "LoraLoaderModelOnly",
+                        "_meta": {"title": "Load LoRA (model only)"},
+                    }
+                else:
+                    workflow["10"] = {
+                        "inputs": {
+                            "lora_name": self.lora_name,
+                            "strength_model": self.lora_strength,
+                            "strength_clip": self.lora_strength,
+                            "model": ["4", 0],
+                            "clip": ["4", 1],
+                        },
+                        "class_type": "LoraLoader",
+                        "_meta": {"title": "Load LoRA"},
+                    }
             return {"workflow": workflow}
         return {
             "prompt": prompt,
@@ -1178,6 +1198,7 @@ def make_image_provider(
                 checkpoint=str(config.get("checkpoint") or COMFYUI_SDXL_DEFAULT_CHECKPOINT).strip(),
                 lora_name=str(config.get("lora_name")).strip() if config.get("lora_name") not in (None, "") else None,
                 lora_strength=float(config.get("lora_strength")) if config.get("lora_strength") not in (None, "") else 1.0,
+                lora_model_only=config.get("lora_model_only", False),
                 sampler_name=str(config.get("sampler_name") or "dpmpp_2m").strip(),
                 scheduler=str(config.get("scheduler") or "karras").strip(),
                 image_width=int(config["image_width"]) if config.get("image_width") not in (None, "") else None,
