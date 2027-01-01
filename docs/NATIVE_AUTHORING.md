@@ -1,6 +1,6 @@
-# Native-Grid Pixel Art Authoring (M14)
+# Native-Grid Pixel Art Authoring (M14, refined in M15)
 
-M14 restores **native 16×16 pixel-grid authoring** as the primary production architecture for `song-sprite-gif`.
+M14 restores **native 16×16 pixel-grid authoring** as the primary production architecture for `song-sprite-gif`. M15 adds an explicit **subject recognition standard** to the creative brief and review workflow (see below) so finished icons read as their intended subject at native 16×16, not just as attractive animations.
 
 The original 49 icons were produced by a coding agent drawing native 16×16 character grids with explicit RGBA palettes and four individually authored poses. M13 confirmed that diffusion image generation followed by downsampling damages pixel placement, character readability, and motion. The production path is therefore native-grid-first again; image generation providers remain available as optional research/reference tools only.
 
@@ -42,17 +42,39 @@ The distinction is implemented in code:
 - song title and artist
 - recognizable visual subject (one strong concept)
 - why the subject represents the song
-- main silhouette
+- main silhouette / defining composition
 - distinctive identifying features
 - expression or personality
 - action or movement
-- primary palette roles
+- primary palette roles and contrast requirements
 - secondary and accent colours
 - the authored poses (name, what changes, duration in ms)
 - important details that must remain recognizable at 16×16
+- **expected first-glance interpretation** (`first_glance_read`, M15): what a viewer should identify without being told the song title
+- **safe omissions at 16×16** (`omit_at_16x16`, M15): details deliberately left out so the defining features get the pixels
 - optional cultural context, alternatives considered, and notes
 
-A brief validates itself (non-empty required fields, at least two poses, unique pose names, durations as multiples of 10 ms between 20 and 60000 ms) and round-trips to/from JSON. When a `NativeSprite` is given a brief, its pose names, order, and timing must match the brief exactly.
+`first_glance_read` and `omit_at_16x16` are optional for backward compatibility (older briefs still load and round-trip unchanged), but M15-authored briefs are expected to include them. A brief validates itself (non-empty required fields, at least two poses, unique pose names, durations as multiples of 10 ms between 20 and 60000 ms) and round-trips to/from JSON. When a `NativeSprite` is given a brief, its pose names, order, and timing must match the brief exactly.
+
+### Subject recognition standard (M15)
+
+Before drawing pixels, the author must be able to explain in one or two sentences why the chosen subject will be recognizable at native 16×16. Every icon must pass these checks:
+
+- **A. First-glance recognition** — someone can reasonably identify what the artwork represents without being told the song title. The subject need not be literal, but its intended visual identity must be apparent.
+- **B. Silhouette recognition** — viewed as a single solid silhouette, the basic subject remains recognizable (a person reads as a person, an animal as the intended animal, an object as that object, not an unrelated abstract shape).
+- **C. Key-feature recognition** — the few most important identifying features are visually distinguishable; spend the scarce pixels on them.
+- **D. Composition** — one coherent subject; avoid disconnected elements, ambiguous shapes, overly compressed features, and decoration that competes with the subject.
+- **E. Animation consistency** — the subject stays recognizable in all four frames, including the loop seam; motion reinforces identity rather than breaking it apart.
+- **F. Native-resolution readability** — judge the actual 16×16 pixels first. Enlarged previews, smoothing, or effects must not be needed to make an unclear sprite look better.
+
+Design principles that support the standard:
+
+- **Subject first, decoration second.** The defining subject gets the strongest emphasis; accents (sparkles, lightning, bubbles) never compete with it.
+- **Strong silhouettes over colour-only cues.** Do not depend on a palette or logo to communicate identity; a person needs a readable head, torso and limbs, an animal a readable body and tail/wings/fins, and parts must connect.
+- **Intentional pixel placement.** Every pixel contributes to subject, structure, expression, or motion; no noise or accidental isolated pixels.
+- **Appropriate canvas occupancy.** Avoid tiny subjects in empty space and avoid cramming every pixel at the cost of readability.
+- **Controlled colour usage.** Contrast separates the important elements; a limited palette with explicit roles is preferred.
+- **Distinctive artwork.** Different songs deserve different subjects, poses, palettes, and motion concepts.
 
 ### Design guidance
 
@@ -63,6 +85,9 @@ A brief validates itself (non-empty required fields, at least two poses, unique 
 - Give characters readable eyes/mouths/cheeks and a personality beat.
 - Break symmetry where it adds life; avoid generic emoji-like forms and mandatory sparkles.
 - Keep a 1px transparent border in every pose; never rely on clipping.
+- When a design feels polished but ambiguous, change the silhouette, pose, angle, feature arrangement, composition, or metaphor — do not reflexively add pixels, colours, or detail.
+
+M15 pilot reference (isolated under `output/m15_subject_recognition/`): the M14 Beat It jacket-only bust was redesigned as a full-body dancing figure in the red zipper jacket with a raised white glove and golden lightning; Baby Beluga was rebuilt as one connected white whale silhouette with a domed head, upturned tail and clean outline over the wave; Mr. Blue Sky was reviewed as clear and kept unchanged.
 
 ## Authoring toolkit (`song_sprite_gif.pixel_toolkit`)
 
@@ -186,7 +211,7 @@ Workflow:
 1. `python -m pytest -q` in `song-sprite-gif`.
 2. `song-sprite validate output/staging/<asset-id>/sprite.json` — technical validity + advisory metrics.
 3. `song-sprite preview output/staging/<asset-id>/sprite.json` — enlarged preview, all-frame contact sheet, verified preview GIF.
-4. Inspect **actual native 16×16** pixels first, then the enlarged preview and frame sheet.
+4. Apply the M15 recognition checks at **actual native 16×16** pixels first (first-glance, silhouette, key features, one coherent composition, all four frames), then inspect the enlarged preview and frame sheet. Compare against the baseline before/after when refining existing artwork.
 5. Approve only with explicit permission; `song-sprite approve` stores `sprite.json` (never overwrites silently).
 6. `song-sprite generate "Title" --artist "Artist"` renders the verified final GIF.
 
@@ -203,3 +228,15 @@ The pilot assets are stored in the isolated, gitignored folder `output/m14_nativ
 - `report/` — `VALIDATION_REPORT.md`, `results.json`, `DESIGN_DECISIONS.md`
 
 Run `python output/m14_native_authoring/author/build_m14.py` to regenerate all pilot outputs. Nothing is approved into `assets/sprites/` and no production asset or historical benchmark is modified.
+
+## M15 subject recognition pass
+
+M15 reviewed the M14 pilot collection for subject clarity at native 16×16 and refined only the ambiguous designs, keeping the original M14 folder read-only and recoverable (SHA-256 baseline inventory):
+
+- `output/m15_subject_recognition/author/` — revised author scripts (`beat_it.py`, `baby_beluga.py`), `build_m15.py`, draft helpers.
+- `output/m15_subject_recognition/assets/<slug>/` — revised `sprite.json`, creative brief (with `first_glance_read` / `omit_at_16x16`), verified GIF, 8× preview/frame sheet, native 1× PNGs, manifest, validation.
+- `output/m15_subject_recognition/gallery/` — `m15_gallery.png`, `before_after.png`, `compare_<slug>.png`, `index.html`, native frame PNGs.
+- `output/m15_subject_recognition/report/` — `baseline_review.md` (review table), `VALIDATION_REPORT.md`, `DESIGN_DECISIONS.md`, `results.json`.
+- `output/m15_subject_recognition/baseline/` — `m14_sha256.json` and original M14 sprites/GIFs/frames for recovery.
+
+Run `python output/m15_subject_recognition/author/build_m15.py` to rebuild the M15 outputs and verify the M14 baseline is unchanged.

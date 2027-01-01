@@ -3,7 +3,7 @@ name: pixel-art-authoring
 description: Create polished, distinctive, native 16x16 pixel-art sprite assets directly with readable Python pixel code, a structured creative brief, explicit palettes, and four individually authored animation poses.
 ---
 
-# Pixel Art Authoring (Native-Grid-First, M14)
+# Pixel Art Authoring (Native-Grid-First, M14 + M15 Subject Recognition)
 
 ## Purpose
 
@@ -21,6 +21,19 @@ Aim for the clarity, personality, and economy of the best small animated icons (
 
 Avoid generic emoji-like shapes, mechanical mirror symmetry, random stray pixels, heavy outlines around every form, and details that dissolve into noise at 16×16. Make every pixel intentional.
 
+## Subject recognition standard (M15)
+
+A polished animation whose subject cannot be identified is not finished. Every icon must pass:
+
+- **A. First-glance recognition:** someone can identify what the artwork represents without being told the song title.
+- **B. Silhouette recognition:** as one solid silhouette the subject still reads as a person / intended animal / object — not an unrelated abstract shape. Parts connect cleanly (head to body, limbs, tail, wheels, handle).
+- **C. Key-feature recognition:** the few most important identifying features are visually distinguishable and receive the scarce pixels.
+- **D. Composition:** one coherent subject; decoration (sparkles, lightning, bubbles) never competes with the defining form.
+- **E. Animation consistency:** the subject stays recognizable in all four frames and the loop seam; motion reinforces identity.
+- **F. Native-resolution readability:** judge the actual 16×16 pixels first; enlarged previews or effects must not be needed to make an unclear sprite acceptable.
+
+Before implementing pixels, be able to explain in one or two sentences why the chosen subject, silhouette and key features will read at native 16×16. Design principles: subject first / decoration second; strong silhouettes over colour-only cues; intentional pixel placement; appropriate canvas occupancy; controlled contrast and palette; distinctive artwork per song. When artwork is polished but ambiguous, change the silhouette, pose, angle, feature arrangement, composition or metaphor — do not reflexively add pixels, colours or detail. Review the whole collection and leave strong icons unchanged.
+
 ## Native canvas and format
 
 - **Native 16×16 is the default and primary artwork format.** Design at 16×16 from the first pixel; never downscale a larger drawing.
@@ -36,15 +49,16 @@ For every song, write a structured `CreativeBrief` (`song_sprite_gif.creative_br
 - song title and artist
 - recognizable visual subject (one strong concept, not a word-association prop)
 - why that subject represents the song (cultural context / lyrics / style where appropriate)
-- main silhouette
-- distinctive identifying features
+- defining silhouette and primary pose/composition
+- most important identifying features
 - expression or personality
 - action or movement
-- primary palette roles
-- secondary and accent colours
+- palette and contrast requirements (primary roles + secondary accents)
 - the four authored animation poses (`PoseSpec`: name, what changes, duration in ms)
 - animation timing (resting hold + quick action beats)
 - important details that must remain recognizable at 16×16
+- `first_glance_read` (M15): the expected first-glance interpretation without the song title
+- `omit_at_16x16` (M15): details safely omitted so defining features get the pixels
 - optional cultural context, alternatives considered, and notes
 
 Use the song context resolver (`song-sprite context ...`) for verified facts and cached research. Distinguish verified facts from creative interpretation; never invent franchise/artist associations or quote lyrics.
@@ -88,6 +102,8 @@ BRIEF = CreativeBrief(
         PoseSpec("settle", "return beat", 110),
     ),
     must_keep_details=(...),
+    first_glance_read="A dancing person in a red jacket waving a white glove",
+    omit_at_16x16=("facial likeness beyond hair/eyes/mouth", "seam and stitching detail"),
 )
 
 sprite = NativeSprite(
@@ -134,8 +150,8 @@ Toolkit primitives: `px`, `hline`, `vline`, `rect`/`fill_rect`, `outline_rect`, 
 
 1. `song-sprite validate <sprite.json>` — contract + advisory metrics.
 2. `song-sprite preview <sprite.json>` — enlarged preview, all-frame contact sheet, verified preview GIF.
-3. Inspect **native 16×16 size first** (and a native 1× strip), then the enlarged nearest-neighbor preview and all-frame sheet. Confirm silhouette, readability, palette roles, clusters, margins, expression, pose differences, and loop.
-4. Perform at most one targeted refinement pass for the most important visual weakness.
+3. Inspect **native 16×16 size first** (and a native 1× strip), then the enlarged nearest-neighbor preview and all-frame sheet. Confirm the M15 recognition checks A–F (first-glance read without the title, silhouette, key features, one coherent subject, all four frames), then silhouette craft, palette roles, clusters, margins, expression, pose differences, and loop. Test the sprite on both light and dark backgrounds.
+4. Perform at most one targeted refinement pass for the most important visual weakness (recognition problems first). If refining existing artwork, preserve the original and compare before/after at 1×.
 5. Approve only with explicit permission: `song-sprite approve <sprite.json>` (no `--replace` unless the user explicitly asked to replace approved artwork). Store the creative brief with the work as provenance.
 6. `song-sprite generate "Title" --artist "Artist"` renders the final verified GIF.
 
@@ -148,7 +164,9 @@ Toolkit primitives: `px`, `hline`, `vline`, `rect`/`fill_rect`, `outline_rect`, 
 
 Inspect and confirm:
 
-- Native 16×16: subject recognizable at actual size, silhouette reads, expression clear, no muddy clusters.
+- Native 16×16: subject recognizable at actual size **without the song title** (M15 checks A–F), silhouette reads as one connected subject, key features clear, expression clear, no muddy clusters, no disconnected limbs/tail lobes.
+- Brief: `first_glance_read` and `omit_at_16x16` explain why the design reads at 16×16.
+- Collection: strong icons left unchanged, genuinely ambiguous icons refined, originals recoverable.
 - Enlarged preview: balanced composition, effective occupancy (roughly 25–65%), every pixel intentional.
 - Palette: 5–12 used opaque colours with distinct roles, contrast on light and dark backgrounds.
 - Transparency/margin: 1px transparent border in every frame, no clipping.

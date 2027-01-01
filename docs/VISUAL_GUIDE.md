@@ -18,7 +18,20 @@ Eight animated icons from the reference collection were inspected frame by frame
 
 Production artwork is authored directly on the 16×16 grid in readable Python with `song_sprite_gif.pixel_toolkit` (see [`NATIVE_AUTHORING.md`](NATIVE_AUTHORING.md)). Before drawing, write a structured `CreativeBrief` with one strong recognizable subject, why it fits the song, silhouette, distinctive features, expression, action, palette roles, four authored poses with timing, and details that must survive at 1×. Draw with explicit palette roles and strict coordinates (no silent clipping); build poses from a stable anchored base with deliberate expression/part changes. Native-grid artwork goes straight to validation and deterministic rendering — never through raster generation, downsampling, quantization, or M12 `prepare_pixel_art`. Diffusion/imported raster conversion is experimental/reference only.
 
-M14 pilot references (isolated under `output/m14_native_authoring/`): Mr. Blue Sky (dapper cloud gentleman tipping his top hat as a gold sun pops out), Baby Beluga (white beluga calf blowing bubbles and flicking her tail above a curling wave), Beat It (red zipper jacket with a snapping white glove and golden lightning crackle). Each uses 7 opaque colours, ~47–57% occupancy, 4 authored poses with hold-and-beat timing, and passes validation plus visual inspection at native 16×16 and 8×. The original 49 icons remain the visual quality baseline.
+M14 pilot references (isolated under `output/m14_native_authoring/`): Mr. Blue Sky (dapper cloud gentleman tipping his top hat as a gold sun pops out), Baby Beluga (white beluga calf blowing bubbles and flicking her tail above a curling wave), Beat It (red zipper jacket with a snapping white glove and golden lightning crackle). Each uses 7 opaque colours, ~47–57% occupancy, 4 authored poses with hold-and-beat timing, and passes validation plus visual inspection at native 16×16 and 8×. The original 49 icons remain the visual quality baseline. The M15 pass (isolated under `output/m15_subject_recognition/`) replaced the ambiguous M14 Beat It jacket bust with a full-body dancing figure in the red jacket and white glove, rebuilt Baby Beluga as one connected white whale silhouette, and kept the clear Mr. Blue Sky unchanged.
+
+## M15 subject recognition standard
+
+A polished animation whose subject cannot be identified is not finished. Before drawing pixels, state the intended subject, why it fits the song, the defining silhouette, the key identifying features, the primary pose, the four animation poses, palette/contrast roles, details safely omitted at 16×16, and the expected first-glance read (recorded in the creative brief as `first_glance_read` and `omit_at_16x16`). Then check every icon against:
+
+- **A — First-glance recognition:** someone can identify the subject without being told the song title. The subject need not be literal, but its intended identity must be apparent.
+- **B — Silhouette recognition:** as a single solid silhouette the subject still reads as a person, animal, vehicle, instrument or object — not an unrelated abstract shape. Parts connect; no floating limbs or detached tail lobes.
+- **C — Key-feature recognition:** the few defining features are visually distinguishable and get the scarce pixels.
+- **D — Composition:** one coherent subject. Decoration never competes with the defining form.
+- **E — Animation consistency:** the subject stays recognizable across all four frames and the loop seam; movement reinforces identity.
+- **F — Native-resolution readability:** judge the actual 16×16 pixels first. Enlargement, smoothing or effects must not be needed to make an unclear sprite acceptable.
+
+When an icon is polished but ambiguous, the fix is usually a different silhouette, pose, angle, feature arrangement, simpler composition or metaphor — not automatically more pixels, colours or detail. Leave strong artwork unchanged; compare original and revised sprites side by side at 1× and enlarged nearest-neighbour scale, and keep the original recoverable.
 
 ## Practical criteria for Song Sprite GIF
 
@@ -58,9 +71,9 @@ M14 pilot references (isolated under `output/m14_native_authoring/`): Mr. Blue S
 ### 6. Review workflow
 1. Validate the asset technically.
 2. Render the GIF and previews.
-3. Look at the GIF at native 16x16 (or a 1:1 frame strip) first: does the subject and action read instantly?
+3. Look at the GIF at native 16x16 (or a 1:1 frame strip) first: does the subject and action read instantly without the song title? Apply the M15 recognition checks A–F.
 4. Inspect the enlarged first-frame preview and the all-frame contact sheet: composition, pixel clusters, palette, margins, and pose differences.
-5. Name the single most important weakness. Make at most one targeted refinement.
+5. Name the single most important weakness (recognition first, then craft). Make at most one targeted refinement, comparing before and after at native 1×.
 6. Approve and store only after native and enlarged inspection.
 
 ## M8 curated motif library and benchmark

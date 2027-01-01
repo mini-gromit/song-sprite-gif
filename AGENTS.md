@@ -28,7 +28,7 @@ This repository is the independent **artwork and animation engine** behind Yoto 
 - Changing the sprite contract or other interfaces consumed by the studio follows the cross-repository change protocol: update the contract first, then the engine, then the studio adapter.
 - This repository's own `docs/SPRITE_CONTRACT.md` remains the canonical technical reference for schema details; do not duplicate it into `yoto-studio`.
 
-Primary authoring strategy: AI-assisted, native-grid-first (M14). A coding agent interprets the song, writes a structured creative brief, and draws the 16x16 character grid directly in readable Python using `pixel_toolkit.py` (explicit palette roles, strict pixel primitives, anchored base + four individually authored poses). No diffusion model or raster downsampling is part of the production path.
+Primary authoring strategy: AI-assisted, native-grid-first (M14, refined in M15). A coding agent interprets the song, writes a structured creative brief, states why the subject will read at native 16x16 (expected first-glance read, defining silhouette, key features, safe omissions), and draws the 16x16 character grid directly in readable Python using `pixel_toolkit.py` (explicit palette roles, strict pixel primitives, anchored base + four individually authored poses). No diffusion model or raster downsampling is part of the production path.
 
 Secondary authoring strategy: fully deterministic (curated native 16x16 motifs).
 
@@ -90,6 +90,7 @@ Quality reference: the animated Yoto icon collection (https://www.yotoeverything
 - Purposeful asymmetry and negative space; avoid mechanical mirror symmetry.
 - Animation-safe margins and no silent clipping: every pose keeps a 1px transparent border on all sides.
 - Details must remain readable at actual 16x16 size; remove anything that turns to noise at 1x.
+- **Subject recognition (M15):** every icon must pass first-glance recognition without the song title, silhouette recognition as one connected subject, key-feature readability, one coherent composition, consistency across all four frames, and native-16x16 readability. The creative brief records `first_glance_read` and `omit_at_16x16`; refine ambiguous icons by changing silhouette/pose/composition rather than adding noise, and leave strong icons unchanged.
 
 Use a structured pixel-grid representation with an explicit RGBA palette as the canonical artwork format (schema 1.2; legacy 1.0/1.1 assets stay valid). Do not replace the format without a concrete benefit; the M14 authoring layer builds the existing format directly.
 
@@ -157,7 +158,7 @@ Technical requirements:
 Technical validity alone is not sufficient.
 
 Prioritize:
-1. Song-specific recognizability.
+1. Song-specific recognizability and first-glance subject recognition without the song title (M15 standard in `docs/NATIVE_AUTHORING.md` / `docs/VISUAL_GUIDE.md`).
 2. Strong silhouette and visual clarity at native 16x16.
 3. Intentional composition and pixel placement.
 4. Effective canvas occupancy and negative space.
