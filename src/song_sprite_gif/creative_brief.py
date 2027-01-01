@@ -106,6 +106,8 @@ class CreativeBrief:
     cultural_context: tuple[str, ...] = ()
     alternatives_considered: tuple[str, ...] = ()
     notes: str | None = None
+    first_glance_read: str | None = None
+    omit_at_16x16: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         _require_text(self.title, "title")
@@ -142,6 +144,15 @@ class CreativeBrief:
         object.__setattr__(self, "poses", tuple(self.poses))
         if self.notes is not None and (not isinstance(self.notes, str) or not self.notes.strip()):
             raise CreativeBriefError("notes must be a non-empty string or null")
+        if self.first_glance_read is not None and (
+            not isinstance(self.first_glance_read, str) or not self.first_glance_read.strip()
+        ):
+            raise CreativeBriefError("first_glance_read must be a non-empty string or null")
+        object.__setattr__(
+            self,
+            "omit_at_16x16",
+            _require_string_tuple(self.omit_at_16x16, "omit_at_16x16", allow_empty=True),
+        )
 
     @property
     def timing_ms(self) -> tuple[int, ...]:
@@ -173,6 +184,10 @@ class CreativeBrief:
             payload["alternatives_considered"] = list(self.alternatives_considered)
         if self.notes:
             payload["notes"] = self.notes
+        if self.first_glance_read:
+            payload["first_glance_read"] = self.first_glance_read
+        if self.omit_at_16x16:
+            payload["omit_at_16x16"] = list(self.omit_at_16x16)
         return payload
 
     def to_json(self) -> str:
@@ -206,6 +221,10 @@ class CreativeBrief:
         for pose in self.poses:
             lines.append(f"  - {pose.name} ({pose.duration_ms} ms): {pose.description}")
         lines.append("Must keep at 16x16: " + "; ".join(self.must_keep_details))
+        if self.first_glance_read:
+            lines.append(f"Expected first-glance read: {self.first_glance_read}")
+        if self.omit_at_16x16:
+            lines.append("Safe to omit at 16x16: " + "; ".join(self.omit_at_16x16))
         if self.cultural_context:
             lines.append("Cultural context: " + " | ".join(self.cultural_context))
         if self.alternatives_considered:
@@ -235,6 +254,8 @@ class CreativeBrief:
             "cultural_context",
             "alternatives_considered",
             "notes",
+            "first_glance_read",
+            "omit_at_16x16",
         }
         unknown = sorted(set(data) - allowed)
         if unknown:
@@ -281,6 +302,10 @@ class CreativeBrief:
                 data.get("alternatives_considered", []), "alternatives_considered", allow_empty=True
             ),
             notes=data.get("notes"),
+            first_glance_read=data.get("first_glance_read"),
+            omit_at_16x16=_require_string_tuple(
+                data.get("omit_at_16x16", []), "omit_at_16x16", allow_empty=True
+            ),
         )
         timing = data.get("timing_ms")
         if timing is not None:

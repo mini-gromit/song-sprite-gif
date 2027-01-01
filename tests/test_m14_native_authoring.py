@@ -189,6 +189,35 @@ def test_creative_brief_round_trips_and_validates_timing_and_text():
         CreativeBrief.from_dict(bad)
 
 
+def test_creative_brief_optional_recognition_guidance_round_trips():
+    base = _brief()
+    # Older briefs without the M15 recognition fields still load unchanged.
+    assert base.first_glance_read is None and base.omit_at_16x16 == ()
+    assert "first_glance_read" not in base.to_dict()
+    assert "omit_at_16x16" not in base.to_dict()
+
+    guided = replace(
+        base,
+        first_glance_read="A dancing figure in a red jacket waving a white glove",
+        omit_at_16x16=("facial likeness", "jacket stitching"),
+    )
+    payload = guided.to_dict()
+    assert payload["first_glance_read"] == "A dancing figure in a red jacket waving a white glove"
+    assert payload["omit_at_16x16"] == ["facial likeness", "jacket stitching"]
+    restored = CreativeBrief.from_dict(json.loads(guided.to_json()))
+    assert restored == guided
+    text = guided.format_text()
+    assert "Expected first-glance read: A dancing figure" in text
+    assert "Safe to omit at 16x16: facial likeness; jacket stitching" in text
+
+    with pytest.raises(CreativeBriefError):
+        replace(guided, first_glance_read="  ")
+    with pytest.raises(CreativeBriefError):
+        CreativeBrief.from_dict({**payload, "omit_at_16x16": ["valid", "  "]})
+    with pytest.raises(CreativeBriefError):
+        CreativeBrief.from_dict({**payload, "first_glance_read": 3})
+
+
 # ---------------------------------------------------------------------------
 # Native authoring toolkit
 
