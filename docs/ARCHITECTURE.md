@@ -11,29 +11,33 @@ The application has two interchangeable authoring strategies:
 
 Both produce the same versioned sprite asset contract.
 
-## Processing pipeline
+## Processing pipeline (native-grid-first, M14)
 
 Song Input
     |
 Song Context Resolver
     |
-Visual Subject Selection
+Creative Brief (one strong subject, silhouette, palette, four poses, timing)
     |
-Artwork Authoring Interface
+    +-- Native-grid AI-assisted authoring (primary)
+    |     pixel_toolkit.py: explicit palette roles, NativeCanvas, anchored base
+    |     + four individually authored poses -> schema 1.2 SpriteAsset
     |
-    +-- AI-Assisted Authoring
+    +-- Deterministic authoring (curated native 16x16 motifs)
     |
-    +-- Deterministic Authoring
+    +-- External raster conversion (experimental/reference only)
+          native_grid.py lossless passthrough for clean 16x16 / integer upscales;
+          pixelart.py / ingest.py lossy conversion for arbitrary raster art
     |
 Shared Sprite Asset
     |
-Validation
+Validation + advisory quality
     |
-Animation Engine
+Animation Engine (authored frames returned unchanged)
     |
-GIF Renderer
+GIF Renderer (deterministic; saved GIF reopened and verified)
     |
-GIF + Preview + Manifest
+GIF + Native 16x16 / Enlarged Preview + Contact Sheet + Manifest
 
 ## Responsibility boundaries
 
@@ -55,9 +59,12 @@ Both strategies return the same asset structure.
 
 ### AI-assisted authoring
 
-Two paths: optional runtime providers (`song_interpretation.v2` → `sprite_concept.v2` → image prompt/pose sheet → deterministic ingestion/animation) and the coding-agent workflow. Neither is mandatory; offline operation works fully without providers. Generated images are candidates only and pass through the same deterministic ingestion, validation, preview, and approval pipeline.
+**Primary production path (M14): coding-agent native-grid authoring.** The agent resolves song context, writes a structured `CreativeBrief` (`creative_brief.py`), and draws the native 16x16 pixel grid directly in Python with `pixel_toolkit.py` (`Palette`, `NativeCanvas`, `NativeSprite`, expression helpers). It authors four individually authored poses on a stable anchored base with per-frame durations, then builds the canonical schema 1.2 asset. Validation, preview, explicit approval, storage, and deterministic rendering are unchanged. No image generation or downsampling is involved, and iterative refinement is individual pixel edits.
 
-M12 adds the single_subject mode for diffusion models that cannot reliably produce pose sheets (experimental SDXL-Lightning path): sprite_single_subject_prompt.v3 (with v1/v2 preserved; M13 live validation showed no single prompt reliably produced plain-background single-subject artwork for all songs) asks for one large clearly composed subject on a simple background; pixelart.py analyses source composition (rejects multi-panel/contact-sheet/collage artwork), isolates the main subject (never a blind centre crop), converts it deterministically to a 16x16 palette-mode pixel grid without smoothing/averaging, and ingest_single_subject_image/bytes builds a song-aware 4-pose authored animation (swim, strum, drift, loom, lutter) inside the safe margin. Source artwork quality and final 16x16 sprite quality are assessed separately; the deterministic pipeline is responsible for the final icon.
+**Optional runtime providers (experimental/reference only).** `song_interpretation.v2` -> `sprite_concept.v2` -> image prompt/pose sheet -> deterministic ingestion/animation; M12's `single_subject` mode (prompt v3, composition gate, palette-mode downsampling, song-aware 4-pose motion synthesis) remains available for experiments. Neither is mandatory; offline operation works fully without providers. Generated images are candidates only and pass through validation, preview, and explicit approval.
+
+**Explicit input kinds.** `native_grid.py` detects clean 16x16 (or exact integer nearest-neighbour upscale) pixel grids with a 1px transparent border and preserves exact pixels/colours/transparency. Native-grid artwork never runs through `prepare_pixel_art` (which raises `ArtworkCompositionError` on native-grid input) or automatic whole-sprite animation synthesis; `ingest_single_subject_image` / `ingest_image` return a lossless static native-grid passthrough asset. External raster artwork continues through the separate lossy conversion utilities and records `source_kind: "external_raster"`.
+lutter) inside the safe margin. Source artwork quality and final 16x16 sprite quality are assessed separately; the deterministic pipeline is responsible for the final icon.
 
 Approved designs are saved and reused.
 
@@ -67,11 +74,11 @@ Uses the curated native 16×16 motif library (`motifs/`: 31 motifs with authored
 
 ### Validator and quality metrics
 
-Validation checks schema versions 1.0-1.2, asset dimensions, palette references, transparency, grid integrity, animation compatibility, boundaries, and `design` vocabulary (schema 1.2 only). Advisory `quality.py` metrics cover colour count, occupancy, margins, isolated pixels, frame-to-frame change, static adjacent frames, and loop-seam change; M12 adds silhouette cohesion (opaque components/largest component fraction), pixel-cluster noise metrics, luminance contrast, cross-frame palette overlap, adjacent-frame silhouette overlap, and `silhouette_readable`. Source-artwork `pixelart.analyze_artwork` separately flags multi-panel/collage/busy-border layouts before conversion. Visual inspection and explicit human approval remain mandatory; automated metrics never auto-approve artwork.
+Validation checks schema versions 1.0-1.2, asset dimensions, palette references, transparency, grid integrity, animation compatibility, boundaries, and `design` vocabulary (schema 1.2 only). Advisory `quality.py` metrics cover colour count, occupancy, margins, isolated pixels, frame-to-frame change, static adjacent frames, and loop-seam change; M12 adds silhouette cohesion (opaque components/largest component fraction), pixel-cluster noise metrics, luminance contrast, cross-frame palette overlap, adjacent-frame silhouette overlap, and `silhouette_readable`; M14 adds `native_canvas`, `distinct_frame_count`, `cycle_duration_ms`, `frame_margin_min`, `frame_isolated_pixels_max`, and `frame_palette_consistent`. Source-artwork `pixelart.analyze_artwork` separately flags multi-panel/collage/busy-border layouts before conversion, and `prepare_pixel_art` rejects native-grid input. Visual inspection of the native 16x16 result and explicit human approval remain mandatory; automated metrics never auto-approve artwork.
 
 ### Animation engine
 
-Generates procedural motion or consumes authored animation frames.
+Consumes authored animation frames (the default: four individually authored poses on a stable anchored base) or generates procedural motion for natural secondary movement. Whole-sprite translate/scale synthesis is legacy/external-raster only, never the default for native-authored artwork.
 
 Animation must be deterministic.
 

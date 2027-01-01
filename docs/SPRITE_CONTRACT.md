@@ -110,7 +110,7 @@ The GIF stores each frame with its own verified delay.
   - `pose_sheet`: one image of 4 equal panels (2×2 grid; strip for other counts) → cells split, shared palette, normalised scale/centring → authored frames.
   - `static`: one image → static `animation.type="none"` sprite.
 - **Raster ingestion (`ingest.py`):** real alpha or border-connected background removal (preserves inner matching colours), subject bounding-box crop and 12×12 safe-box fit, 4× supersampled majority-vote flat colour cells, ≤`max_colors` deterministic median-cut palette, isolated-pixel cleanup, 1 px transparent border. Input: PNG/JPEG/WebP/GIF/BMP up to 10 MB-equivalent bounds (8192 px side, 20M pixels). Deterministic for identical input/options.
-- **Coding-agent workflow:** `AIAssistedAuthoring.author()` still raises `AuthoringUnavailableError` with step-by-step guidance (`context` → author `output/staging/<asset-id>/sprite.json` → `validate` → `preview` → `approve` → `generate`). `generate` with AI strategy and no approved asset fails rather than silently falling back to deterministic.
+- **Coding-agent workflow (native-grid-first):** `AIAssistedAuthoring.author()` raises `AuthoringUnavailableError` with step-by-step guidance (`context` → creative brief → author native 16×16 grid with `pixel_toolkit` → `output/staging/<asset-id>/sprite.json` → `validate` → `preview` → `approve` → `generate`). `generate` with AI strategy and no approved asset fails rather than silently falling back to deterministic. See `docs/NATIVE_AUTHORING.md`.
 - `preview_file` / `song-sprite preview` now also writes a verified `preview.gif` (candidate animation preview) beside `preview.png` and `frames.png`; it is never stored in the approved library.
 
 ## Song context
@@ -126,6 +126,13 @@ The GIF stores each frame with its own verified delay.
 - `evaluate_diversity(profiles)` reports total, distributions, unique counts, decorative share, normalised family/primary-motion entropy, repeated motions/families, warnings (low family variety, low distinct motions, >30% decorative, dominant motion >40%, dominant category >60%), and records.
 - CLI: `song-sprite diversity [PATH …] [--json]` accepts sprite files/directories (default: approved library). `song-sprite author`/`generate` accept repeatable `--history PATH` to seed diversity-aware planning. `batch` feeds newly authored deterministic profiles into later songs in the same batch.
 
+## Native-grid-first authoring and protection (M14)
+
+- **Native-grid artwork** is any canonical 16×16 character grid with an explicit flat RGBA palette (schema 1.0–1.2 assets, `pixel_toolkit` output) or a clean lossless image representation of one: an exact 16×16 PNG or exact integer nearest-neighbour upscale (32×32, 48×48, 64×64, ...) whose `k×k` blocks are uniform fully transparent or fully opaque pixels, with the 1px transparent border. `native_grid.detect_native_grid` / `require_native_grid` recover the exact grid and palette bit-for-bit.
+- Native-grid artwork **must go straight to validation and deterministic rendering**. It is never passed through resizing, palette quantization, subject isolation, speck cleanup, or automatic pixel replacement. `pixelart.prepare_pixel_art` refuses native-grid input with `ArtworkCompositionError`. `ingest_single_subject_image` / `ingest_image` detect native-grid input first and preserve it losslessly as a static asset (`pipeline: "native_grid_passthrough.v1"`, metadata `source_kind: "native_grid"`); exceeding `max_colors` raises `IngestError` rather than quantizing.
+- **External raster artwork** (diffusion images, arbitrary user imports) is a distinct input kind (`source_kind: "external_raster"`) handled by the separate experimental conversion utilities in `pixelart.py` / `ingest.py`. It must never silently enter the native-grid pipeline.
+- The M14 authoring toolkit (`pixel_toolkit.py`) and creative brief (`creative_brief.py`) build the same schema 1.2 asset format directly: no contract version change is required. Four individually authored poses on a stable anchored base are the default animation; generic whole-sprite translate/scale synthesis remains only on the external-raster path.
+
 ## Quality metrics (advisory, separate from validation)
 
 `assess_quality(asset)` reports metrics without deciding artistic merit:
@@ -136,6 +143,7 @@ The GIF stores each frame with its own verified delay.
 - `isolated_pixels`: opaque pixels with zero opaque 4-neighbours (base grid).
 - `frame_change_ratios`: changed-pixel ratio for each adjacent frame pair plus the loop seam (generated frames).
 - `static_adjacent_frames`, `loop_seam_change`, `loop_seam_static`.
+- M14 frame diagnostics: `native_canvas` (16×16), `distinct_frame_count`, `cycle_duration_ms`, `frame_margin_min` (minimum transparent margin across rendered frames), `frame_isolated_pixels_max` (max isolated pixels in any rendered frame), `frame_palette_consistent` (all frame pixels use the shared asset palette).
 - Findings: fewer than 5 or more than 12 used colors, occupancy below 20% or above 80%, artwork touching the canvas edge, duplicated palette RGBA values, >6 isolated pixels, and (for authored animations) identical adjacent frames or a static loop seam.
 
 The CLI prints these metrics on `validate`, `preview`, and `approve`, and records them in every manifest. Passing validation does not replace inspecting native-size output, the enlarged preview, and the frame sheet.

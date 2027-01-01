@@ -1,98 +1,158 @@
 ---
 name: pixel-art-authoring
-description: Create polished, distinctive, animation-friendly 16x16 pixel-art sprite assets with intentional pixel placement, expressive character, and a clear subject-specific action.
+description: Create polished, distinctive, native 16x16 pixel-art sprite assets directly with readable Python pixel code, a structured creative brief, explicit palettes, and four individually authored animation poses.
 ---
 
-# Pixel Art Authoring
+# Pixel Art Authoring (Native-Grid-First, M14)
 
 ## Purpose
 
-Create polished, song-specific animated pixel-art icons at native 16x16 that read on a small screen and feel alive.
+Create polished, song-specific animated pixel-art icons at **native 16×16** by drawing the pixels directly in Python. The artwork is constructed on an explicit 16×16 character grid with an explicit RGBA palette and four individually authored poses, then handed to the deterministic validator and renderer.
 
-AI-assisted authoring is the primary strategy. Deterministic authoring is an interchangeable supported alternative using the same asset contract.
+AI-assisted authoring (the coding agent drawing the sprite) is the primary strategy. Deterministic authoring is the interchangeable alternative using the same asset contract.
+
+**Do not generate a large raster image and downsample it for production artwork.** Image-generation providers are optional research/reference tools only; native-grid artwork goes straight to validation and deterministic rendering.
+
+Read `docs/NATIVE_AUTHORING.md` alongside this skill.
 
 ## Visual bar
 
 Aim for the clarity, personality, and economy of the best small animated icons (use the animated Yoto icon collection as a quality reference: bold shapes, deliberate colour blocks, expressive faces, and an action you can read at a glance). Never copy or reproduce reference artwork.
 
-Avoid generic emoji-like shapes, heavy symmetrical outlines around every form, random decorative pixels, and details that dissolve into noise at 16x16. The goal is not more complexity; it is making every pixel intentional.
+Avoid generic emoji-like shapes, mechanical mirror symmetry, random stray pixels, heavy outlines around every form, and details that dissolve into noise at 16×16. Make every pixel intentional.
 
-## Canvas and format
+## Native canvas and format
 
-- **Native 16x16 is the default and primary artwork format.** Design at 16x16 from the first pixel; never downscale a larger drawing.
-- Larger canvases (for example 32x32) are supported mainly for legacy assets or when a subject genuinely needs them.
-- Use a transparent background (`.`) and an explicit opaque RGBA palette; typically 5-12 used opaque colours.
-- Keep a 1px transparent border on every side in every pose. The validator rejects any opaque pixel on the outer edge.
-- Reserve room for moving parts (rays, wings, eyelids, tail, flame) so no pose is clipped.
+- **Native 16×16 is the default and primary artwork format.** Design at 16×16 from the first pixel; never downscale a larger drawing.
+- Transparent background (`.`) and an explicit, opaque RGBA palette; typically 5–12 used colours, each with a role. No duplicate palette values, no unused/partial-alpha colours.
+- Keep a **1px transparent border on every side in every pose** (safe interior is x/y 1..14). `NativeCanvas` rejects off-border drawing instead of clipping.
 - Crisp pixels only: no antialiasing, blur, or soft edges.
+- Canvas occupancy usually 35–60%; one strong connected silhouette with deliberate negative space.
 
-## Practical 16x16 standards
+## Step 1 — Creative brief before pixels
 
-### Silhouette and composition
-- Design a silhouette that stays recognizable as a single solid shape. The subject should usually fill 35-60% of the 16x16 canvas without crowding the border.
-- One subject, one clear action. Prefer a subject that can *do* something (owl glances and blinks, candle flame flickers, butterfly flaps, sun winks and shimmers).
-- Use bold, simple masses: a round owl body, a chunky sun disc, a clean candle pillar, a spread-wing butterfly. Avoid intricate parts that collapse into noise.
-- Use negative space deliberately: clean transparent gaps between wings/limbs/rays; do not fill empty corners just because they exist.
-- Break symmetry where it adds life: asymmetric highlights, ray shapes, wing spots, antennae, or pupil glances. Perfect mirror symmetry often looks mechanical.
+For every song, write a structured `CreativeBrief` (`song_sprite_gif.creative_brief`) containing:
 
-### Pixel placement
-- Work in clusters of 2-4 pixels for highlights, cheeks, spots, and glints. Avoid lone stray pixels unless they are a deliberate sparkle.
-- Prefer clean stair-stepped curves (2-3 px steps) over jagged 1px bumps.
-- Keep forms connected: adjacent limbs, fins, flames, and ears should attach cleanly unless floating is the point.
-- Remove any pixel that does not change the read at native size. If a detail disappears at 1x, simplify it.
+- song title and artist
+- recognizable visual subject (one strong concept, not a word-association prop)
+- why that subject represents the song (cultural context / lyrics / style where appropriate)
+- main silhouette
+- distinctive identifying features
+- expression or personality
+- action or movement
+- primary palette roles
+- secondary and accent colours
+- the four authored animation poses (`PoseSpec`: name, what changes, duration in ms)
+- animation timing (resting hold + quick action beats)
+- important details that must remain recognizable at 16×16
+- optional cultural context, alternatives considered, and notes
 
-### Palette, contrast, and shading
-- Assign each colour a job: base, highlight, shade, outline/dark feature, accent. Skip unused colours.
-- Use 2-3 tones per material with a consistent light direction (usually upper-left highlight, lower-right shade). Warm highlights and slightly cooler or deeper shades add depth.
-- Prefer large flat colour blocks over noisy dithering. Selective dark lines are fine for facial features or to separate overlapping light shapes; avoid outlining everything in near-black.
-- Test readability on both light and dark backgrounds. White or pale subjects (snowy owl, candle wax) need a tinted outline or coloured neighbour shape to hold their silhouette.
-- Use pure white sparingly for eye glints, bubble glints, or sparkle cores. Off-white and tinted dark colours feel richer.
+Use the song context resolver (`song-sprite context ...`) for verified facts and cached research. Distinguish verified facts from creative interpretation; never invent franchise/artist associations or quote lyrics.
 
-### Character and expression
-- Faces sell small icons: 2x2 or 1x2 dark eyes with a 1px white glint, tiny mouths, rosy cheeks, and a visible expression change.
-- Pick one expression/action beat and make it unmistakable. For a wink, close one eye completely while the other stays open; for a blink, show open - half - closed - half.
-- Keep the body anchored while the expressive part moves (eyes for a blink, flame for a candle, wings for a butterfly). That contrast makes the motion readable and intentional.
+### Design priorities
 
-## Animation-first authoring process
+- One strong, recognizable visual concept over several competing objects.
+- Strong silhouette and oversized key features; fill the canvas intentionally.
+- Deliberate clusters (2–5 px), clear colour contrast and selective shading/highlighting with a consistent light direction.
+- Expressive faces/characters: glinted eyes, winks, mouths, cheeks, accessories that belong to the subject.
+- Purposeful asymmetry and a specific, song-driven action.
+- Avoid generic emoji-like forms, overused decorative stars/sparkles, and details that vanish at 1×.
 
-1. Review the supplied song context.
-2. Select one strong subject and the specific action it will perform.
-3. Decide the action form before drawing:
-   - **Authored multi-frame poses** when the subject changes shape or pose: wing flap, flame flicker, blink, glance, dance, pop-open.
-   - **Procedural motion** only when it is the natural secondary action: twinkling sparkles, floating/bobbing, gentle sway, pulse. Do not use generic whole-sprite bobbing or pulsing as a substitute for a real action.
-4. Choose palette, composition, and timing. Plan holds plus quick action beats; use `frame_durations_ms` rather than padding frame count.
-5. Draw one complete design (palette, base grid, authored poses if used), checking margins as you go.
-6. Validate, render, and inspect: native 16x16 result first, then enlarged preview and all-frame contact sheet.
-7. Identify the single most important visual weakness. Perform at most one targeted refinement; do not generate competing candidates.
-8. Approve and save with enough metadata to reproduce the output.
+## Step 2 — Draw the native grid with `pixel_toolkit`
 
-## Animation guidance
+Use `song_sprite_gif.pixel_toolkit` (`Palette`, `Color`, `NativeCanvas`, `NativeSprite`, `eye`/`eyes`, `mouth`, `cheek`, `sparkle`). Keep the authoring script readable and editable.
 
-- Use the smallest number of frames that tells the action cleanly: usually 3-6 authored poses. Reference icons often use 4-8 frames with variable timing.
-- Every frame should contribute. Adjacent frames, including the loop seam, must look different. Identical poses are acceptable only as non-adjacent closing/opening beats (for example half-closed on the way in and out of a blink).
-- Hold resting poses for 300-900 ms; keep action frames short (70-200 ms) with occasional longer accents. Avoid a mechanical uniform metronome unless the motion truly calls for it.
-- Keep a clear anchor: the candle body, owl torso, butterfly body, or sun disc stays recognizable while the action happens around it.
-- Loop cleanly: the last pose flows naturally back into the first with no jump in size, position, or palette.
-- Never rely on clipping; moving parts must stay inside the 1px border in every frame.
+```python
+from song_sprite_gif.creative_brief import CreativeBrief, PoseSpec
+from song_sprite_gif.models import DesignMetadata, ProvenanceEntry
+from song_sprite_gif.pixel_toolkit import Color, Palette, NativeSprite, eyes, mouth
 
-## Asset contract
+PALETTE = Palette({
+    "K": Color((34, 34, 74), "deep indigo outline and eyes"),
+    "B": Color((96, 176, 234), "sky-blue base"),
+    "L": Color((176, 224, 250), "pale highlight"),
+    "W": Color((255, 252, 244), "white glint"),
+    "Y": Color((255, 206, 84), "gold accent"),
+})
 
-Use the project's documented sprite contract (`docs/SPRITE_CONTRACT.md`).
+BRIEF = CreativeBrief(
+    title="...", artist="...",
+    visual_subject="...", why_it_represents_song="...",
+    main_silhouette="...", distinctive_features=(...),
+    expression_personality="...", action_movement="...",
+    primary_palette=(...), secondary_accent_colors=(...),
+    poses=(
+        PoseSpec("rest", "neutral hold", 260),
+        PoseSpec("wink", "one eye closes", 110),
+        PoseSpec("action", "main action beat", 160),
+        PoseSpec("settle", "return beat", 110),
+    ),
+    must_keep_details=(...),
+)
 
-- Canonical artwork: character grid + explicit RGBA palette, schema version 1.1 (legacy 1.0 assets remain valid).
-- Authored poses: `frames` holds full-canvas named grids; `animation.type` is `"authored"`, `frame_count` equals the number of frames, and `frame_durations_ms` holds one duration per frame.
-- Procedural animations (`none`, `bob`, `sway`, `pulse`, `sparkle`) may also use `frame_durations_ms`.
-- Keep artwork metadata and animation metadata separate. The resting pose is the canonical base `grid`.
+sprite = NativeSprite(
+    title=BRIEF.title, artist=BRIEF.artist, palette=PALETTE, brief=BRIEF,
+    design=DesignMetadata(
+        subject_category="character", animation_family="expression",
+        primary_motion="wink", secondary_motion="accent_flash",
+        movement_direction="none", loop_behavior="hold_and_beat",
+        frame_sequence="rest -> wink -> action -> settle -> loop",
+    ),
+)
+
+def body(canvas):
+    canvas.ellipse(7, 7, 5, 5, "K")
+    canvas.ellipse(7, 7, 4, 4, "B")
+    eyes(canvas, (5, 6), (9, 6), key="K", glint="W")
+    mouth(canvas, 6, 9, style="smile", key="K")
+    canvas.pixels([(11, 3), (12, 3)], "Y")
+
+sprite.base(body)
+sprite.pose("rest", 260)
+sprite.pose("wink", 110, edits=[(5, 6, "."), (6, 6, ".")])
+sprite.pose("action", 160, draw=lambda c: c.replace_pixels([(12, 4, "W")]))
+sprite.pose("settle", 110, draw=lambda c: c.px(11, 4, "Y"))
+
+asset = sprite.build_asset(provenance=(
+    ProvenanceEntry("verified", "Verified song fact ...", "Source"),
+    ProvenanceEntry("interpretation", "Design interpretation ..."),
+))
+```
+
+Toolkit primitives: `px`, `hline`, `vline`, `rect`/`fill_rect`, `outline_rect`, `line`, `ellipse`/`disc`, `ring`, `poly`, `stamp`, `stamp_map`, `pixels`, `cluster` (validates 8-connectivity), `mirror`, `outline_opaque`, `replace_pixels`, `clear`, `clone`. Expressions: `eye`, `eyes`, `mouth`, `cheek`, `sparkle`. `NativeSprite.pose(...)` clones the anchored base and applies edits/draw callbacks; `build_asset()` validates and returns schema 1.2. Iterative refinement is individual pixel edits, never regenerating the whole artwork.
+
+## Step 3 — Four authored animation poses
+
+- Use **four individually authored poses** (3–6 generally) that change the expressive/action part while the body anchor stays stable.
+- Each pose should have a clear job: resting hold, anticipation/action, accent, settle/loop.
+- Small deliberate changes beat whole-sprite movement. **Do not use whole-sprite translation, scaling, or quadrant shuffling as the default animation.**
+- Use natural timing: resting holds of a few hundred ms plus quick action beats of roughly 70–150 ms via `frame_durations_ms`. Avoid a mechanical uniform metronome unless the action truly calls for it.
+- Adjacent poses and the loop seam (last→first) must differ visibly. Duplicate non-adjacent settle/open poses are acceptable only as genuine closing/opening beats.
+- Never rely on clipping; every pose must keep the 1px transparent border.
+
+## Step 4 — Validate, preview, inspect, approve
+
+1. `song-sprite validate <sprite.json>` — contract + advisory metrics.
+2. `song-sprite preview <sprite.json>` — enlarged preview, all-frame contact sheet, verified preview GIF.
+3. Inspect **native 16×16 size first** (and a native 1× strip), then the enlarged nearest-neighbor preview and all-frame sheet. Confirm silhouette, readability, palette roles, clusters, margins, expression, pose differences, and loop.
+4. Perform at most one targeted refinement pass for the most important visual weakness.
+5. Approve only with explicit permission: `song-sprite approve <sprite.json>` (no `--replace` unless the user explicitly asked to replace approved artwork). Store the creative brief with the work as provenance.
+6. `song-sprite generate "Title" --artist "Artist"` renders the final verified GIF.
+
+## Native-grid protection
+
+- Native-grid assets are never passed through `ingest.prepare_pixel_art`, palette quantization, subject isolation, resizing, cleanup, or automatic pixel replacement.
+- Imported raster images are `external_raster` and may use the separate experimental conversion utilities, but must never silently enter the native-grid pipeline or be approved as production artwork without human review.
 
 ## Quality gate
 
 Inspect and confirm:
 
-- Native 16x16: subject is recognizable at actual size, silhouette reads, expression is clear, no muddy clusters.
-- Enlarged preview: composition is balanced, occupancy is effective (roughly 25-65% for most icons), every pixel is intentional.
-- Palette: 5-12 used opaque colours, clear highlight/shade roles, enough contrast on light and dark backgrounds.
-- Transparency and margin: 1px transparent border in all frames, no clipping.
-- Animation: action is visible and subject-specific; adjacent frames differ; timing has natural holds and quick beats; loop seam is seamless.
-- Metadata: subject, rationale, confidence, provenance (verified vs interpretation), and notes accurately describe the design; timing is recorded.
+- Native 16×16: subject recognizable at actual size, silhouette reads, expression clear, no muddy clusters.
+- Enlarged preview: balanced composition, effective occupancy (roughly 25–65%), every pixel intentional.
+- Palette: 5–12 used opaque colours with distinct roles, contrast on light and dark backgrounds.
+- Transparency/margin: 1px transparent border in every frame, no clipping.
+- Animation: subject-specific action, meaningful pose differences, stable identity, natural timing, seamless loop.
+- Metadata/brief: subject, rationale, confidence, provenance (verified vs interpretation), notes, and timing accurately describe the design.
 
 A technically valid but visually weak or generically animated design is not complete.

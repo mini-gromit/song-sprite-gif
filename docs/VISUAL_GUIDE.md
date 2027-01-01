@@ -14,6 +14,12 @@ Eight animated icons from the reference collection were inspected frame by frame
 - **Timing has rhythm.** Holds of 0.6-2.4 seconds sit next to 70-210 ms action beats. Frame counts stay small (4-12), with per-frame durations rather than padding.
 - **Every frame changes the read.** Adjacent frames differ; loops return naturally to the starting pose.
 
+## M14 native-grid-first standard
+
+Production artwork is authored directly on the 16×16 grid in readable Python with `song_sprite_gif.pixel_toolkit` (see [`NATIVE_AUTHORING.md`](NATIVE_AUTHORING.md)). Before drawing, write a structured `CreativeBrief` with one strong recognizable subject, why it fits the song, silhouette, distinctive features, expression, action, palette roles, four authored poses with timing, and details that must survive at 1×. Draw with explicit palette roles and strict coordinates (no silent clipping); build poses from a stable anchored base with deliberate expression/part changes. Native-grid artwork goes straight to validation and deterministic rendering — never through raster generation, downsampling, quantization, or M12 `prepare_pixel_art`. Diffusion/imported raster conversion is experimental/reference only.
+
+M14 pilot references (isolated under `output/m14_native_authoring/`): Mr. Blue Sky (dapper cloud gentleman tipping his top hat as a gold sun pops out), Baby Beluga (white beluga calf blowing bubbles and flicking her tail above a curling wave), Beat It (red zipper jacket with a snapping white glove and golden lightning crackle). Each uses 7 opaque colours, ~47–57% occupancy, 4 authored poses with hold-and-beat timing, and passes validation plus visual inspection at native 16×16 and 8×. The original 49 icons remain the visual quality baseline.
+
 ## Practical criteria for Song Sprite GIF
 
 ### 1. Canvas and composition

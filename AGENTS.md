@@ -28,13 +28,15 @@ This repository is the independent **artwork and animation engine** behind Yoto 
 - Changing the sprite contract or other interfaces consumed by the studio follows the cross-repository change protocol: update the contract first, then the engine, then the studio adapter.
 - This repository's own `docs/SPRITE_CONTRACT.md` remains the canonical technical reference for schema details; do not duplicate it into `yoto-studio`.
 
-Primary authoring strategy: AI-assisted.
+Primary authoring strategy: AI-assisted, native-grid-first (M14). A coding agent interprets the song, writes a structured creative brief, and draws the 16x16 character grid directly in readable Python using `pixel_toolkit.py` (explicit palette roles, strict pixel primitives, anchored base + four individually authored poses). No diffusion model or raster downsampling is part of the production path.
 
-Secondary authoring strategy: fully deterministic.
+Secondary authoring strategy: fully deterministic (curated native 16x16 motifs).
 
-Both strategies must produce compatible assets and use the same validation, animation, and rendering infrastructure.
+Both strategies must produce compatible schema 1.2 assets and use the same validation, animation, and rendering infrastructure.
 
-Optional runtime AI lives in `providers.py` / `prompts.py` / `ai.py` / `ingest.py` (M5). Validation, animation, rendering, and storage must never import those modules; AI output is always a candidate that goes through validation, preview, and explicit approval. Keep prompts and schemas versioned.
+Artwork input kinds are explicit: **native-grid artwork** (`native_grid.py`, `pixel_toolkit.py`, approved schema assets, clean 16x16 / integer-nearest-upscale images) goes straight to validation and deterministic rendering with no resizing, quantization, subject isolation, cleanup, or pixel replacement; **external raster artwork** (diffusion images, arbitrary imports) uses the separate experimental conversion utilities in `pixelart.py` / `ingest.py` and must never silently enter the native-grid pipeline.
+
+Optional runtime AI lives in `providers.py` / `prompts.py` / `ai.py` / `ingest.py` (M5). Image providers are optional research/reference tools, not production artwork authors. Validation, animation, rendering, and storage must never import those modules; AI output is always a candidate that goes through validation, preview, and explicit approval. Keep prompts and schemas versioned.
 
 ## Architecture principles
 
@@ -89,9 +91,9 @@ Quality reference: the animated Yoto icon collection (https://www.yotoeverything
 - Animation-safe margins and no silent clipping: every pose keeps a 1px transparent border on all sides.
 - Details must remain readable at actual 16x16 size; remove anything that turns to noise at 1x.
 
-Use a structured pixel-grid representation with an explicit RGBA palette as the canonical artwork format (schema 1.1; legacy 1.0 assets stay valid).
+Use a structured pixel-grid representation with an explicit RGBA palette as the canonical artwork format (schema 1.2; legacy 1.0/1.1 assets stay valid). Do not replace the format without a concrete benefit; the M14 authoring layer builds the existing format directly.
 
-Support authored multi-frame poses where actual changes to shape or pose improve the result, with per-frame durations. Keep animation metadata separate from artwork data.
+Support authored multi-frame poses where actual changes to shape or pose improve the result, with per-frame durations. **Four individually authored poses are the M14 default** (stable anchored base + deliberate expression/part changes). Keep animation metadata separate from artwork data. Generic whole-sprite translation/scaling/quadrant shuffling is not the default animation.
 
 ## Song context
 
@@ -132,9 +134,10 @@ The approved library is local-only: `assets/sprites/` is gitignored and is not c
 Use Pillow.
 
 Animation should give each subject personality and communicate what it is doing:
-- Use authored multi-frame poses when the action changes shape or pose (blinking/glancing owl, flickering candle flame with a still body, butterfly wing flap, winking sun, pop-open props).
+- Use authored multi-frame poses as the default when the action changes shape or pose (blinking/glancing owl, flickering candle flame with a still body, butterfly wing flap, winking sun, tipping a hat, snapping a glove, pop-open props).
 - Use procedural motion (`bob`, `sway`, `pulse`, `sparkle`) only for natural secondary movement such as floating or twinkling.
 - Do not apply the same generic bobbing or pulsing to every subject as a substitute for meaningful animation.
+- Do not use whole-sprite translation or scaling as the default for newly authored artwork; the M12 whole-sprite synthesis in external-raster ingestion is experimental/legacy only.
 - Keep an anchor stable while the moving part acts.
 - Use natural timing: resting holds (hundreds of ms) plus quick action beats (tens to ~150 ms) through `frame_durations_ms`, rather than padding frame count.
 - Every frame should contribute; adjacent frames including the loop seam must differ visibly. Use non-adjacent duplicate poses only when they are genuine closing/opening beats.
@@ -184,10 +187,10 @@ Read the relevant skill before performing specialized work.
 
 Skills:
 - song-context-resolver
-- pixel-art-authoring
+- pixel-art-authoring (native-grid-first M14 authoring workflow)
 - pixel-motion-renderer
 
-Follow the repository architecture and existing implementation conventions. See `docs/VISUAL_GUIDE.md` for the practical visual standard and `docs/SPRITE_CONTRACT.md` for the asset and animation contract.
+Follow the repository architecture and existing implementation conventions. See `docs/NATIVE_AUTHORING.md` for the M14 native-grid-first workflow, creative brief, and `pixel_toolkit` reference; `docs/VISUAL_GUIDE.md` for the practical visual standard; and `docs/SPRITE_CONTRACT.md` for the asset and animation contract.
 
 Do not stop for routine decisions.
 

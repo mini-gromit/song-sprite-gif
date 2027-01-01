@@ -30,6 +30,8 @@ This is a **source-only repository**: it tracks the CLI, authoring workflow, tes
 
 ## Highlights
 
+- **M14 native-grid-first authoring (primary production path):** a coding agent writes a structured creative brief and draws the 16x16 grid directly in readable Python with `pixel_toolkit.py` (explicit palette roles, strict pixel primitives, anchored base + four individually authored poses). Native-grid artwork goes straight to validation and deterministic rendering: no raster generation, no downsampling, no destructive conversion.
+- **Explicit native-grid vs external-raster distinction:** `native_grid.py` detects clean 16x16 (or exact integer nearest-neighbour upscale) pixel grids and preserves them losslessly; `prepare_pixel_art` refuses native-grid input; diffusion/imported rasters remain a separate experimental/reference conversion path.
 - Native **16x16** pixel-art icons designed for the small canvas, never downscaled from larger drawings.
 - Subject-specific motion: blinking owl, flickering candle flame, flapping butterfly wings, a sun that shimmers and winks, a gold coin flipping out of a denim pocket, a skull whose jaw chatters over crossed bones.
 - Two interchangeable authoring strategies behind one interface: **AI-assisted** (primary) and **deterministic**.
@@ -241,7 +243,7 @@ The approved artwork is stored locally in `assets/sprites/` (gitignored); the so
 
 ## Authoring a new song
 
-AI-assisted authoring is the primary strategy for bespoke designs. Two runtime paths exist: optional provider adapters (used by hosts such as Yoto Studio) and the coding-agent workflow, where the agent authors one complete sprite and Python validates, previews, stores, and renders it. Read `skills/song-context-resolver/SKILL.md`, `skills/pixel-art-authoring/SKILL.md`, and `skills/pixel-motion-renderer/SKILL.md` before starting the agent workflow.
+**Native-grid-first AI-assisted authoring is the primary production path.** A coding agent interprets the song, writes a structured creative brief, draws a native 16x16 grid directly in Python with `pixel_toolkit.py`, authors four individually authored poses, then Python validates, previews, stores, and renders. Optional runtime provider adapters (used by hosts such as Yoto Studio) and raster ingestion remain available as experimental/reference tools, not as the production artwork path. Read `skills/song-context-resolver/SKILL.md`, `skills/pixel-art-authoring/SKILL.md`, `skills/pixel-motion-renderer/SKILL.md`, and [docs/NATIVE_AUTHORING.md](docs/NATIVE_AUTHORING.md) before starting.
 
 1. **Resolve context** (offline catalog plus optional cached research JSON):
 
@@ -252,24 +254,43 @@ AI-assisted authoring is the primary strategy for bespoke designs. Two runtime p
 
 2. **Check the library first.** Approved artwork is always reused. If `song-sprite generate "Song Title" --artist "Artist"` finds no approved sprite, it exits with instructions instead of fabricating artwork.
 
-3. **Author one design.** Pick one strong visual subject and one meaningful action it can perform at 16x16 (and, for schema 1.2 assets, a structured `design` profile), then write a complete sprite JSON to:
+3. **Write a creative brief** (`CreativeBrief` in `song_sprite_gif.creative_brief`): one recognizable subject, why it represents the song, silhouette, distinctive features, expression, action, primary/secondary palette, four authored poses with timing, and details that must survive at 16x16.
 
-   ```text
-   output/staging/<asset-id>/sprite.json
+4. **Author the native 16x16 grid in Python** using `song_sprite_gif.pixel_toolkit`:
+
+   ```python
+   from song_sprite_gif.creative_brief import CreativeBrief, PoseSpec
+   from song_sprite_gif.pixel_toolkit import Color, Palette, NativeSprite, eyes, mouth
+
+   palette = Palette({
+       "K": Color((34, 34, 74), "outline and eyes"),
+       "B": Color((96, 176, 234), "base blue"),
+       "W": Color((255, 252, 244), "white glint"),
+   })
+   sprite = NativeSprite(title="Song Title", artist="Artist", palette=palette, brief=brief)
+   sprite.base(lambda c: (c.ellipse(7, 7, 5, 5, "K"), c.ellipse(7, 7, 4, 4, "B"),
+                          eyes(c, (5, 6), (9, 6), key="K", glint="W"),
+                          mouth(c, 6, 9, style="smile", key="K")))
+   sprite.pose("rest", 260)
+   sprite.pose("wink", 110, edits=[(5, 6, "."), (6, 6, ".")])
+   # ... two more individually authored poses ...
+   asset = sprite.build_asset(provenance=(...))
    ```
+
+   `Palette` gives each colour a role and rejects duplicates; `NativeCanvas` keeps every draw inside the safe 1px transparent border and validates palette keys (primitives: `px`, `hline`, `vline`, `rect`, `outline_rect`, `line`, `ellipse`/`disc`, `ring`, `poly`, `stamp`, `stamp_map`, `pixels`, `cluster`, `mirror`, `outline_opaque`, `replace_pixels`, `clear`; expression helpers: `eye`, `eyes`, `mouth`, `cheek`, `sparkle`). `NativeSprite` shares one anchored base across named poses, checks pose names/timing against the brief, and builds a validated schema 1.2 asset. `write_sprite(path)` writes `sprite.json` (for example to `output/staging/<asset-id>/sprite.json`). Keep the creative brief alongside it as provenance.
 
    Design rules that matter most at 16x16:
 
    - Transparent background; 5-12 opaque colors, each with a clear role; flat/shaded blocks, no anti-aliasing or noise.
    - Keep a **1px transparent border** on every side of every pose (pixels only at coordinates 1-14 on a 16x16 canvas).
-   - Prefer authored multi-frame poses when the action changes shape or pose; use procedural motion (`bob`, `sway`, `pulse`, `sparkle`) only for natural secondary movement such as twinkling.
+   - Use **four individually authored poses** (anchored body + expression/part changes) for the action; procedural motion (`bob`, `sway`, `pulse`, `sparkle`) only for natural secondary movement. Do not use generic whole-sprite translation/scaling as the default.
    - Keep the subject anchored while the moving part acts; give every frame a job; make adjacent frames, including the loop seam, visibly different.
    - Use `frame_durations_ms` for natural timing: resting holds of a few hundred milliseconds plus quick action beats of roughly 70-150 ms.
    - Details must survive at actual 16x16 size; delete anything that turns to noise at 1x.
 
-   One focused authoring pass and at most one targeted refinement is the intended workflow.
+   One focused authoring pass and at most one targeted refinement is the intended workflow; refine individual pixels directly instead of regenerating artwork.
 
-4. **Validate and preview:**
+5. **Validate and preview:**
 
    ```bash
    song-sprite validate output/staging/<asset-id>/sprite.json
@@ -278,7 +299,7 @@ AI-assisted authoring is the primary strategy for bespoke designs. Two runtime p
 
    Inspect the actual 16x16 result first, then `preview.png` and `frames.png` in `output/previews/<asset-id>/`. Passing validation and quality metrics is necessary but not sufficient: visual quality must be confirmed by inspecting the previews.
 
-5. **Approve and store permanently:**
+6. **Approve and store permanently:**
 
    ```bash
    song-sprite approve output/staging/<asset-id>/sprite.json
@@ -286,7 +307,7 @@ AI-assisted authoring is the primary strategy for bespoke designs. Two runtime p
 
    Approval validates first and writes `assets/sprites/<asset-id>/sprite.json`. It never overwrites an existing approved sprite unless you explicitly pass `--replace`, and replacement requires explicit permission.
 
-6. **Render the GIF** (reuses the approved asset; no AI involved):
+7. **Render the GIF** (reuses the approved asset; no AI involved):
 
    ```bash
    song-sprite generate "Song Title" --artist "Artist"
@@ -294,7 +315,9 @@ AI-assisted authoring is the primary strategy for bespoke designs. Two runtime p
 
    Or add the song to a JSON list (a fixture) and run `song-sprite batch` for the whole list.
 
-Cached research can be supplied with `--metadata file.json` to `context`, `author`, or `generate`. Facts and creative interpretations stay clearly separated. See [docs/SPRITE_CONTRACT.md](docs/SPRITE_CONTRACT.md) for every field and rule.
+Cached research can be supplied with `--metadata file.json` to `context`, `author`, or `generate`. Facts and creative interpretations stay clearly separated. See [docs/NATIVE_AUTHORING.md](docs/NATIVE_AUTHORING.md) for the toolkit/creative brief guide and [docs/SPRITE_CONTRACT.md](docs/SPRITE_CONTRACT.md) for every field and rule.
+
+**Native-grid protection:** never run `prepare_pixel_art`/`ingest` downsampling on native-grid artwork. A clean 16x16 grid (or exact integer nearest-neighbour upscale) is detected by `native_grid.py` and preserved losslessly; `prepare_pixel_art` explicitly refuses native-grid input. External raster images remain a separate experimental conversion path.
 
 ## Deterministic authoring
 
@@ -329,7 +352,9 @@ The engine ships optional, provider-independent adapters for hosts such as Yoto 
 - `song_sprite_gif.providers` - `OpenAICompatibleTextProvider`, `OllamaTextProvider` (local), `OpenAICompatibleImageProvider`, `RunPodServerlessImageProvider` (RunPod queue endpoints `/run`, `/status`, `/cancel`; worker kinds `comfyui_flux`, `sdxl`, `artwork_v1`; bounded polling/cancel/timeout and health check), factories, structured `ProviderError` codes, and rough cost estimates. `interpret_song` and `generate_candidate_sprite` live in `song_sprite_gif.ai`. `RunPodServerlessImageProvider` takes optional progress/cancel callbacks so hosts such as Yoto Studio can track and cancel jobs; `generate_candidate_sprite` reports a conversion progress event.
 - `song_sprite_gif.prompts` / `song_sprite_gif.concepts` - versioned prompts and schemas: `song_interpretation.v2` → `sprite_concept.v2` (subject, action, category, composition, palette, animation family, primary/secondary/environment motions, direction, frame sequence, loop behavior, constraints, rationale, confidence, provenance), `sprite_image_prompt.v2`, and `sprite_pose_sheet_prompt.v1`. Legacy `sprite_concept.v1` replies are accepted and upgraded deterministically.
 - `song_sprite_gif.ai.generate_candidate_sprite(..., animation_mode=...)` supports one-image generation in three modes: `concept` (default; deterministic concept-driven 4-pose animation), `pose_sheet` (one 2x2 or strip sheet → shared-palette authored frames), and `static` (explicit legacy behaviour). One provider call per candidate.
-- `song_sprite_gif.ingest` - improved deterministic conversion of a raster image (AI-generated or user-supplied) into a native 16x16 sprite candidate: border-connected background removal when no real alpha exists (preserves matching interior details), subject cropping/centring in a 12x12 safe box, 4x supersampled majority-vote flat palette cells (at most 12 colors), speck cleanup, and a 1px transparent border. `ingest_pose_sheet_bytes` converts multi-pose sheets. Images are bounded at 8192 px per side and 20,000,000 pixels before decoding pixels; undersized/truncated/large inputs raise `IngestError`. Provider HTTP responses are capped (10 MB JSON, 20 MB images) and image URLs must be http(s).
+- `song_sprite_gif.ingest` - external-raster conversion of an image into a native 16x16 sprite candidate: border-connected background removal when no real alpha exists (preserves matching interior details), subject cropping/centring in a 12x12 safe box, 4x supersampled majority-vote flat palette cells (at most 12 colors), speck cleanup, and a 1px transparent border. **Native-grid input is detected first and preserved losslessly as a static asset** (`pipeline: "native_grid_passthrough.v1"`); colors are never quantized and the M12 conversion/animation synthesis is never run on it. `ingest_pose_sheet_bytes` converts multi-pose sheets. Images are bounded at 8192 px per side and 20,000,000 pixels before decoding pixels; undersized/truncated/large inputs raise `IngestError`. Provider HTTP responses are capped (10 MB JSON, 20 MB images) and image URLs must be http(s).
+
+- **M14 authoring modules:** `pixel_toolkit.py` (native-grid authoring toolkit and asset builder), `creative_brief.py` (structured creative brief + pose specs), `native_grid.py` (lossless native 16x16 detection/passthrough), `drawing.py` (strict `PixelCanvas` with optional safe margin). Production work stays native-grid-first; `providers.py`/`pixelart.py`/`ingest.py` raster generation remains optional research/reference only.
 
 AI remains optional: all CLI commands work offline without any provider configured, and approved artwork is never regenerated automatically. Offline tests cover the adapters with a stubbed transport (`tests/test_ai_providers.py`, `tests/test_m8.py`).
 
@@ -426,21 +451,22 @@ Every render reopens the saved GIF and checks, raising an error on any mismatch:
 
 The automated suite (`python -m pytest -q`) covers the contract and validation rules, all animation types, deterministic and AI-assisted authoring paths, song context and metadata merging, quality metrics, storage rules, service and CLI behavior, offline operation, renderer/GIF verification, the benchmark, the playlist slice, and the full 49-song playlist. The all-49 checks assert the approved asset set, playlist order, per-frame timing, transparent borders, distinct adjacent poses, catalog coverage, batch reuse/render results, and the export script.
 
-**With the local approved library present** (`assets/sprites/` populated), the last M8 verified run was: **396 passed** (`python -m pytest -q`). **On a fresh clone without `assets/sprites/`**, the asset-library tests in `tests/test_examples.py` are skipped automatically and the remaining tests pass; the library checks re-enable as soon as you copy an approved library into `assets/sprites/`.
+**With the local approved library present** (`assets/sprites/` populated), the last M14 verified run was: **433 passed** (`python -m pytest -q`). **On a fresh clone without `assets/sprites/`**, the asset-library tests in `tests/test_examples.py` are skipped automatically and the remaining tests pass; the library checks re-enable as soon as you copy an approved library into `assets/sprites/`.
 
 ## Project structure
 
 ```text
 assets/sprites/       LOCAL ONLY (gitignored): approved, reusable sprite assets, one folder per song
-docs/                 ARCHITECTURE.md, SPRITE_CONTRACT.md, VISUAL_GUIDE.md
+docs/                 ARCHITECTURE.md, SPRITE_CONTRACT.md, VISUAL_GUIDE.md, NATIVE_AUTHORING.md
 fixtures/             Offline song lists: playlist_all_49.json, playlist_slice_01.json,
                       benchmark_songs.json, m8_benchmark_songs.json, example_songs.json
 scripts/              export_final_gifs.py - copy rendered playlist GIFs into one folder
                       m8_benchmark.py - generate M8 GIFs, contact sheet, gallery, diversity report
 skills/               Specialized agent instructions (context resolver, pixel art, motion renderer)
 src/song_sprite_gif/  Application code: contract + taxonomy + design metadata, context resolver,
-                      concepts v2, planner + diversity, motifs/ library (31 motifs), authoring
-                      strategies, ingestion (concept animation + pose sheets), AI prompts/providers,
+                      concepts v2, planner + diversity, motifs/ library (31 motifs), native authoring
+                      toolkit + creative brief + native-grid preservation, authoring strategies,
+                      external-raster ingestion (concept animation + pose sheets), AI prompts/providers,
                       validation, quality, animation, renderer, storage, service, CLI
 tests/                Automated tests (pytest)
 output/               LOCAL ONLY (gitignored): generated GIFs, previews, staging, manifests, final_gifs
@@ -451,9 +477,9 @@ In a populated local library, the 58 approved assets break down as: four benchma
 ## Known limitations
 
 - Approved artwork is not distributed with the repository; a fresh clone has an empty library until you copy in `assets/sprites/` or author and approve sprites yourself.
-- Runtime AI is optional and off by default; hosted image generation (OpenAI-compatible and RunPod Serverless adapters) is verified with fake providers and a loopback RunPod-compatible HTTP server. The RunPod Serverless adapter was live-validated in Yoto Studio on three songs with FLUX.1-dev fp8 (see `../yoto-studio/docs/M9_RUNPOD_INTEGRATION.md`); two live results had advisory sparse-composition findings. Coding-agent authoring remains available for bespoke designs.
+- Runtime AI is optional and off by default; hosted image generation (OpenAI-compatible and RunPod Serverless adapters) is verified with fake providers and a loopback RunPod-compatible HTTP server. The RunPod Serverless adapter was live-validated in Yoto Studio on three songs with FLUX.1-dev fp8 (see `../yoto-studio/docs/M9_RUNPOD_INTEGRATION.md`); two live results had advisory sparse-composition findings. M13/M14 confirmed diffusion-then-downsample artwork is not competitive with native-grid authoring at 16x16; image providers remain optional research/reference tools and native-grid coding-agent authoring is the production path.
 - Deterministic art is a curated set of 31 motifs; songs outside the set that lack useful title/context cues choose a diversified neutral emblem. Legacy 1.0/1.1 assets have no declared design metadata and are profiled by coarser inference.
-- A manual pixel-grid editor is not included in this engine; candidates are refined by re-authoring, image ingestion, or editing sprite JSON before approval.
+- A graphical pixel-grid editor is not included in this engine; native artwork is authored and refined as readable Python with `pixel_toolkit.py` (or by editing sprite JSON) before approval. External-raster conversion (`pixelart.py`/`ingest.py`) is experimental and lossy; it never replaces native-grid authoring. M12 whole-sprite translation/scale motion synthesis remains only on that external-raster path and is not used for native-authored artwork.
 - The offline catalog covers 58 songs; other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.
 - GIF frame delays must be multiples of 10 ms (GIF timing resolution), and artwork is limited to 255 opaque colors (254 when consecutive identical frames need a duplicate palette slot).
 - Quality metrics (occupancy, color count, margins) are advisory; visual quality still requires inspecting native-size and enlarged previews.
@@ -461,6 +487,7 @@ In a populated local library, the 58 approved assets break down as: four benchma
 
 ## Documentation
 
+- [docs/NATIVE_AUTHORING.md](docs/NATIVE_AUTHORING.md) - M14 native-grid-first workflow, creative brief, authoring toolkit, and native-grid protection.
 - [docs/VISUAL_GUIDE.md](docs/VISUAL_GUIDE.md) - practical visual standard and repeatable quality criteria.
 - [docs/SPRITE_CONTRACT.md](docs/SPRITE_CONTRACT.md) - full asset, animation, storage, and verification contract.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - high-level architecture.

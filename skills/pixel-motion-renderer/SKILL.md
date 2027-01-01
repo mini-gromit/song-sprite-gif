@@ -5,6 +5,8 @@ description: Implement deterministic pixel-art animation, per-frame timing, tran
 
 # Pixel Motion Renderer
 
+> M14 update: native-authored artwork uses **four individually authored poses on a stable anchored base** by default (hold + quick beats, clean loop seam), drawn directly at 16×16 with `pixel_toolkit`. Do not default to generic whole-sprite translation, scaling, or quadrant shuffling; M12 whole-sprite synthesis is legacy/external-raster experimental only. Native-grid artwork goes straight through the deterministic animation engine and verified GIF renderer without any resampling, palette changes, or pixel replacement.
+>
 > M8 update: animation intent is recorded in schema 1.2 `design` metadata and evaluated by `song-sprite diversity`. Prefer authored poses with meaningful shape/pose changes; keep decorative sparkle/twinkle as a secondary accent, not the primary motion. New deterministic motifs use 4–5 authored poses with per-frame timing and distinct adjacent frames/loop seams; `quality.py` reports static adjacent frames and loop-seam change.
 
 ## Purpose
