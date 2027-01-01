@@ -234,6 +234,246 @@ def test_ingest_rejects_oversized_dimensions_and_truncated_bytes():
         ingest.ingest_image_bytes(truncated, "Broken")
 
 
+# --- RunPod Serverless image adapter (transport monkeypatched; no network) --
+
+
+def _fake_runpod_transport(monkeypatch, states, *, output=None, health=None, fail_cancel=False):
+    calls = []
+    state_iter = iter(states)
+
+    def fake_request(method, url, payload, headers, timeout, *, max_retries=0, retry_statuses=(429,)):
+        calls.append({"method": method, "url": url, "payload": payload, "headers": dict(headers), "max_retries": max_retries})
+        if method == "GET" and url.endswith("/health"):
+            return health or {"workers": {"idle": 1, "running": 0}, "jobs": {"inQueue": 0}}
+        if method == "POST" and url.endswith("/run"):
+            return {"id": "job-abc", "status": "IN_QUEUE"}
+        if method == "GET" and "/status/" in url:
+            try:
+                return next(state_iter)
+            except StopIteration:
+                return states[-1]
+        if method == "POST" and "/cancel/" in url:
+            if fail_cancel:
+                raise providers.ProviderError("cancel failed", code="AI_PROVIDER_UNAVAILABLE")
+            return {"id": "job-abc", "status": "CANCELLED"}
+        raise AssertionError(f"unexpected request {method} {url}")
+
+    monkeypatch.setattr(providers, "_request_json", fake_request)
+    return calls
+
+
+def test_runpod_sdxl_provider_submits_polls_and_returns_image(monkeypatch):
+    png = _png_bytes()
+    b64 = base64.b64encode(png).decode()
+    calls = _fake_runpod_transport(
+        monkeypatch,
+        [
+            {"id": "job-abc", "status": "IN_QUEUE"},
+            {"id": "job-abc", "status": "IN_PROGRESS"},
+            {
+                "id": "job-abc",
+                "status": "COMPLETED",
+                "delayTime": 1000,
+                "executionTime": 2500,
+                "workerId": "worker-1",
+                "output": {"images": [f"data:image/png;base64,{b64}"], "seed": 42},
+            },
+        ],
+    )
+    events = []
+    provider = providers.RunPodServerlessImageProvider(
+        endpoint_id="endpoint-1",
+        worker_kind="sdxl",
+        model="stabilityai/stable-diffusion-xl-base-1.0",
+        api_key="runpod-secret-key",
+        base_url="https://runpod.example.invalid/v2/",
+        poll_interval_seconds=0.05,
+        max_wait_seconds=5,
+        on_progress=events.append,
+        gpu_price_per_hour=0.75,
+        mode="pose_sheet",
+        frames=4,
+    )
+    result = provider.generate(prompt="Pixel art sprite sheet, 2x2 grid", size="1024x1024")
+    assert result.image_bytes == png
+    assert result.media_type == "image/png"
+    assert result.model == "stabilityai/stable-diffusion-xl-base-1.0"
+    assert result.metadata["remote_job_id"] == "job-abc"
+    assert result.metadata["mode"] == "pose_sheet" and result.metadata["frames"] == 4
+    assert result.metadata["seed"] == 42
+    assert result.cost_estimate_usd is not None and result.cost_estimate_usd > 0
+    assert "runpod-secret-key" not in str(result.metadata)
+    assert [event["stage"] for event in events] == ["submitting", "queued", "running", "completed"]
+
+    run_calls = [c for c in calls if c["method"] == "POST" and c["url"].endswith("/run")]
+    assert len(run_calls) == 1
+    run = run_calls[0]
+    assert run["url"] == "https://runpod.example.invalid/v2/endpoint-1/run"
+    assert run["headers"]["Authorization"] == "Bearer runpod-secret-key"
+    assert run["max_retries"] == 2
+    payload = run["payload"]
+    assert payload["input"]["width"] == 1024 and payload["input"]["height"] == 1024
+    assert payload["input"]["num_images"] == 1
+    assert "2x2 grid" in payload["input"]["prompt"]
+    assert "runpod-secret-key" not in str(payload)
+    assert payload["policy"]["executionTimeout"] == 5000
+
+
+def test_runpod_artwork_v1_provider_sends_structured_request(monkeypatch):
+    png = _png_bytes()
+    b64 = base64.b64encode(png).decode()
+    calls = _fake_runpod_transport(
+        monkeypatch,
+        [
+            {
+                "id": "job-abc",
+                "status": "COMPLETED",
+                "output": {
+                    "schema_version": "artwork_generation.v1",
+                    "image_base64": b64,
+                    "media_type": "image/png",
+                    "model": "sdxl-base-v1",
+                    "seed": 7,
+                    "metadata": {"mode": "pose_sheet", "frames": 4},
+                },
+            }
+        ],
+    )
+    provider = providers.make_image_provider(
+        "runpod_serverless",
+        {
+            "endpoint_id": "endpoint-2",
+            "model": "ignored-for-label",
+            "base_url": "https://runpod.example.invalid/v2",
+            "worker_kind": "artwork_v1",
+            "worker_kind_note": "unused",
+            "seed": 7,
+            "poll_interval_seconds": 0.05,
+        },
+        api_key="key-2",
+        options={"mode": "pose_sheet", "frames": 4, "max_colors": 12},
+    )
+    result = provider.generate(prompt="4-pose sprite sheet", size="768x768")
+    input_payload = calls[0]["payload"]["input"]
+    assert input_payload["request_version"] == "artwork_generation.v1"
+    assert input_payload["task"] == "generate_artwork"
+    assert input_payload["mode"] == "pose_sheet" and input_payload["frames"] == 4
+    assert input_payload["size"] == {"width": 768, "height": 768}
+    assert input_payload["seed"] == 7
+    assert input_payload["parameters"]["num_inference_steps"] == 20
+    assert result.image_bytes == png
+    assert result.model == "sdxl-base-v1"
+    assert result.metadata["seed"] == 7
+    assert result.metadata["worker_metadata"]["mode"] == "pose_sheet"
+
+
+def test_runpod_provider_failure_timeout_cancel_and_malformed_output(monkeypatch):
+    # Worker failure is terminal and not automatically retried.
+    _fake_runpod_transport(monkeypatch, [{"id": "job-abc", "status": "FAILED", "error": "CUDA out of memory"}])
+    provider = providers.RunPodServerlessImageProvider(
+        endpoint_id="endpoint-1", model="m", api_key="k", poll_interval_seconds=0.05
+    )
+    with pytest.raises(providers.ProviderError) as info:
+        provider.generate(prompt="a sun")
+    assert info.value.code == "AI_JOB_FAILED" and info.value.retryable is False
+    assert "CUDA out of memory" in info.value.message
+
+    # Timeout cancels the remote job and reports AI_PROVIDER_TIMEOUT.
+    calls = _fake_runpod_transport(monkeypatch, [{"id": "job-abc", "status": "IN_QUEUE"}])
+    clock = {"now": 0.0}
+
+    def fake_monotonic():
+        return clock["now"]
+
+    def fake_sleep(seconds):
+        clock["now"] += max(seconds, 0.5)
+
+    monkeypatch.setattr(providers.time, "monotonic", fake_monotonic)
+    monkeypatch.setattr(providers.time, "sleep", fake_sleep)
+    provider = providers.RunPodServerlessImageProvider(
+        endpoint_id="endpoint-1", model="m", api_key="k", poll_interval_seconds=0.05, max_wait_seconds=1.0
+    )
+    with pytest.raises(providers.ProviderError) as info:
+        provider.generate(prompt="a sun")
+    assert info.value.code == "AI_PROVIDER_TIMEOUT" and info.value.retryable is False
+    assert any(c["method"] == "POST" and "/cancel/job-abc" in c["url"] for c in calls)
+
+    # Caller cancellation checks the flag between polls and cancels remotely.
+    calls = _fake_runpod_transport(monkeypatch, [{"id": "job-abc", "status": "IN_PROGRESS"}])
+    provider = providers.RunPodServerlessImageProvider(
+        endpoint_id="endpoint-1", model="m", api_key="k", poll_interval_seconds=0.05, cancel_check=lambda: True
+    )
+    with pytest.raises(providers.ProviderError) as info:
+        provider.generate(prompt="a sun")
+    assert info.value.code == "AI_CANCELLED"
+    assert any(c["method"] == "POST" and "/cancel/job-abc" in c["url"] for c in calls)
+
+    # Completed job without output is rejected, never silently accepted.
+    _fake_runpod_transport(monkeypatch, [{"id": "job-abc", "status": "COMPLETED"}])
+    provider = providers.RunPodServerlessImageProvider(endpoint_id="endpoint-1", model="m", api_key="k")
+    with pytest.raises(providers.ProviderError) as info:
+        provider.generate(prompt="a sun")
+    assert info.value.code == "AI_INVALID_RESPONSE"
+
+
+def test_runpod_comfyui_flux_workflow_and_output_parsing(monkeypatch):
+    png = _png_bytes()
+    b64 = base64.b64encode(png).decode()
+    calls = _fake_runpod_transport(
+        monkeypatch,
+        [
+            {
+                "id": "job-abc",
+                "status": "COMPLETED",
+                "output": {"images": [{"filename": "yoto_00001_.png", "type": "base64", "data": b64}]},
+            }
+        ],
+    )
+    provider = providers.RunPodServerlessImageProvider(
+        endpoint_id="endpoint-1",
+        model="black-forest-labs/FLUX.1-dev",
+        api_key="k",
+        poll_interval_seconds=0.05,
+        num_inference_steps=10,
+        seed=99,
+    )
+    result = provider.generate(prompt="Pixel art sprite sheet, 2x2 grid", size="768x768")
+    input_payload = calls[0]["payload"]["input"]
+    workflow = input_payload["workflow"]
+    assert workflow["6"]["inputs"]["text"] == "Pixel art sprite sheet, 2x2 grid"
+    assert workflow["30"]["inputs"]["ckpt_name"] == "flux1-dev-fp8.safetensors"
+    assert workflow["27"]["inputs"]["width"] == 768 and workflow["27"]["inputs"]["height"] == 768
+    assert workflow["31"]["inputs"]["seed"] == 99 and workflow["31"]["inputs"]["steps"] == 10
+    assert workflow["35"]["inputs"]["guidance"] == 3.5
+    assert result.image_bytes == png and result.media_type == "image/png"
+    assert result.metadata["worker_kind"] == "comfyui_flux" and result.metadata["seed"] == 99
+    assert result.model == "black-forest-labs/FLUX.1-dev"
+
+
+def test_runpod_provider_config_and_health_check(monkeypatch):
+    with pytest.raises(providers.ProviderError) as info:
+        providers.RunPodServerlessImageProvider(endpoint_id="", model="m", api_key="k")
+    assert info.value.code == "AI_CONFIG_INVALID"
+    with pytest.raises(providers.ProviderError) as info:
+        providers.RunPodServerlessImageProvider(endpoint_id="ep", model="m", api_key=None)
+    assert info.value.code == "AI_CONFIG_INVALID"
+    with pytest.raises(providers.ProviderError) as info:
+        providers.RunPodServerlessImageProvider(endpoint_id="ep", model="m", api_key="k", worker_kind="other")
+    assert info.value.code == "AI_CONFIG_INVALID"
+    with pytest.raises(providers.ProviderError) as info:
+        providers.make_image_provider("runpod_serverless", {"endpoint_id": "ep", "model": "m"}, api_key="k").generate(prompt="x", size="1000x1000")
+    assert info.value.code == "AI_CONFIG_INVALID"
+    assert providers.provider_cost_estimate("runpod_serverless", input_tokens=None, output_tokens=None, images=1) is None
+
+    calls = _fake_runpod_transport(monkeypatch, [], health={"workers": {"idle": 2}, "jobs": {"inQueue": 0}})
+    provider = providers.RunPodServerlessImageProvider(endpoint_id="ep", model="m", api_key="k")
+    health = provider.test_connection()
+    assert health["endpoint_id"] == "ep"
+    assert health["health"]["workers"]["idle"] == 2
+    assert len(calls) == 1 and calls[0]["method"] == "GET" and calls[0]["url"].endswith("/ep/health")
+    assert not any(c["url"].endswith("/run") for c in calls)
+
+
 def test_provider_http_bounds_and_image_url_scheme(monkeypatch):
     class FakeResponse:
         def __init__(self, payload: bytes):

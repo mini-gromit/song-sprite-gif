@@ -13,16 +13,27 @@ from __future__ import annotations
 
 import base64
 import json
+import re
+import secrets
 import socket
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 TEXT_ADAPTERS = ("openai_compatible", "ollama")
-IMAGE_ADAPTERS = ("openai_compatible",)
+IMAGE_ADAPTERS = ("openai_compatible", "runpod_serverless")
+RUNPOD_DEFAULT_BASE_URL = "https://api.runpod.ai/v2"
+RUNPOD_WORKER_KINDS = ("comfyui_flux", "sdxl", "artwork_v1")
+COMFYUI_FLUX_CHECKPOINT = "flux1-dev-fp8.safetensors"
+RUNPOD_REQUEST_VERSION = "artwork_generation.v1"
+RUNPOD_NEGATIVE_PROMPT = (
+    "photo, photorealistic, 3d render, blurry, soft focus, gradient, antialiasing, "
+    "text, watermark, signature, frame border, drop shadow, busy background, multiple subjects"
+)
+_ENDPOINT_ID_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
 MAX_JSON_RESPONSE_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 
@@ -63,6 +74,8 @@ class ImageResult:
     model: str
     images: int = 1
     revised_prompt: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
+    cost_estimate_usd: float | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -164,6 +177,130 @@ def _get_bytes(url: str, headers: Mapping[str, str], timeout: float) -> tuple[by
 
 def _auth_headers(api_key: str | None) -> dict[str, str]:
     return {"Authorization": f"Bearer {api_key}"} if api_key else {}
+
+
+def _request_json(
+    method: str,
+    url: str,
+    payload: dict[str, Any] | None,
+    headers: Mapping[str, str],
+    timeout: float,
+    *,
+    max_retries: int = 0,
+    retry_statuses: tuple[int, ...] = (429,),
+) -> dict[str, Any]:
+    """Send one JSON request with bounded retries for explicitly safe statuses.
+
+    ``max_retries`` is only non-zero where a retry cannot duplicate a billed
+    job (for example GET /status or a rate-limited POST /run). Network errors
+    and 5xx responses are never retried by default.
+    """
+    method = method.upper()
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    request_headers = {"Accept": "application/json", **headers}
+    if data is not None:
+        request_headers.setdefault("Content-Type", "application/json")
+    attempts = max(1, int(max_retries) + 1)
+    last_error: ProviderError | None = None
+    for attempt in range(attempts):
+        request = urllib.request.Request(url, data=data, headers=request_headers, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                raw = response.read(MAX_JSON_RESPONSE_BYTES + 1)
+                if len(raw) > MAX_JSON_RESPONSE_BYTES:
+                    raise ProviderError("The provider response was too large.", code="AI_INVALID_RESPONSE")
+                body = raw.decode("utf-8", errors="replace")
+            try:
+                parsed = json.loads(body or "{}")
+            except ValueError as exc:
+                raise ProviderError(
+                    "The provider returned a response that is not valid JSON.",
+                    code="AI_INVALID_RESPONSE",
+                    retryable=True,
+                ) from exc
+            if not isinstance(parsed, dict):
+                raise ProviderError("The provider returned an unexpected response shape.", code="AI_INVALID_RESPONSE")
+            return parsed
+        except urllib.error.HTTPError as exc:
+            status = int(exc.code)
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:500]
+            except Exception:  # pragma: no cover - defensive
+                pass
+            if status in (401, 403):
+                raise ProviderError(
+                    "The provider rejected the API key or permissions (authentication failed).",
+                    code="AI_AUTH_FAILED",
+                    status=status,
+                ) from exc
+            if status == 429:
+                last_error = ProviderError(
+                    "The provider rate-limited the request. Wait a moment and try again.",
+                    code="AI_RATE_LIMITED",
+                    retryable=True,
+                    status=status,
+                )
+                if attempt + 1 < attempts:
+                    time.sleep(min(8.0, 0.5 * (2**attempt)))
+                    continue
+                raise last_error from exc
+            if status >= 500:
+                last_error = ProviderError(
+                    f"The provider is temporarily unavailable (HTTP {status}).",
+                    code="AI_PROVIDER_UNAVAILABLE",
+                    retryable=True,
+                    status=status,
+                )
+                if status in retry_statuses and attempt + 1 < attempts:
+                    time.sleep(min(4.0, 0.5 * (2**attempt)))
+                    continue
+                raise last_error from exc
+            raise ProviderError(
+                f"The provider rejected the request (HTTP {status}). {detail}".strip(),
+                code="AI_REQUEST_REJECTED",
+                status=status,
+                detail={"response": detail},
+            ) from exc
+        except ProviderError:
+            raise
+        except (urllib.error.URLError, socket.timeout, TimeoutError, OSError) as exc:
+            last_error = ProviderError(
+                f"Could not reach the provider: {exc}",
+                code="AI_PROVIDER_UNAVAILABLE",
+                retryable=True,
+            )
+            if attempt + 1 < attempts:
+                time.sleep(min(4.0, 0.5 * (2**attempt)))
+                continue
+            raise last_error from exc
+    raise last_error or ProviderError("The provider request failed.", code="AI_PROVIDER_UNAVAILABLE", retryable=True)
+
+
+def _decode_base64_image(text: str) -> bytes:
+    compact = "".join(str(text or "").split())
+    if not compact:
+        raise ProviderError("The provider returned empty image data.", code="AI_INVALID_RESPONSE")
+    try:
+        data = base64.b64decode(compact, validate=False)
+    except Exception as exc:
+        raise ProviderError("The provider returned invalid base64 image data.", code="AI_INVALID_RESPONSE") from exc
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ProviderError("The generated image was too large.", code="AI_INVALID_RESPONSE")
+    return data
+
+
+def _parse_image_size(size: str) -> tuple[int, int]:
+    parts = str(size or "").strip().lower().replace(" ", "").split("x")
+    if len(parts) != 2 or not all(part.isdigit() for part in parts):
+        raise ProviderError("Image size must look like 1024x1024.", code="AI_CONFIG_INVALID")
+    width, height = int(parts[0]), int(parts[1])
+    if not (256 <= width <= 1536 and 256 <= height <= 1536 and width % 64 == 0 and height % 64 == 0):
+        raise ProviderError(
+            "Image size must be 256-1536 pixels per side in multiples of 64.",
+            code="AI_CONFIG_INVALID",
+        )
+    return width, height
 
 
 # ---------------------------------------------------------------------------
@@ -319,6 +456,517 @@ class OpenAICompatibleImageProvider:
         )
 
 
+class RunPodServerlessImageProvider:
+    """RunPod Serverless queue endpoint adapter (``/run``, ``/status``, ``/cancel``).
+
+    Supports three worker styles:
+
+    - ``comfyui_flux`` (default) — the public ``runpod-workers/worker-comfyui``
+      Hub worker with FLUX.1-dev fp8 baked in. The adapter builds the bundled
+      FLUX text-to-image workflow and reads the base64 image from
+      ``output.images[0]``. This release publishes CUDA 12.8-13.2 support and
+      fits the 24 GB ``AMPERE_24`` serverless pool.
+    - ``sdxl`` — the public ``runpod-workers/worker-sdxl`` Hub worker. The
+      request is mapped onto its documented input fields and the image is read
+      from ``output.images[0]`` (data URL or URL).
+    - ``artwork_v1`` — the reproducible worker in ``workers/runpod-artwork``.
+      The request is the versioned structured contract
+      ``artwork_generation.v1`` (mode, frames, prompt, size, parameters) and
+      the response carries base64 image bytes plus model/seed metadata.
+
+    All requests go through the RunPod public Serverless HTTP API
+    (``https://api.runpod.ai/v2/{endpoint_id}/...``) using the standard library
+    only. The API key is sent only in the Authorization header and never
+    appears in error messages or recorded metadata.
+    """
+
+    adapter_id = "runpod_serverless"
+
+    def __init__(
+        self,
+        *,
+        endpoint_id: str,
+        model: str,
+        api_key: str | None = None,
+        base_url: str = RUNPOD_DEFAULT_BASE_URL,
+        worker_kind: str = "comfyui_flux",
+        timeout: float = 60.0,
+        max_wait_seconds: float = 600.0,
+        poll_interval_seconds: float = 1.5,
+        on_progress: Callable[[dict[str, Any]], None] | None = None,
+        cancel_check: Callable[[], bool] | None = None,
+        mode: str = "concept",
+        frames: int = 4,
+        max_colors: int = 12,
+        seed: int | None = None,
+        num_inference_steps: int = 20,
+        refiner_inference_steps: int = 20,
+        guidance_scale: float | None = None,
+        gpu_price_per_hour: float | None = None,
+        idle_timeout_seconds: float = 10.0,
+    ) -> None:
+        endpoint_id = str(endpoint_id or "").strip()
+        if not _ENDPOINT_ID_PATTERN.match(endpoint_id):
+            raise ProviderError(
+                "A RunPod endpoint ID is required (letters, digits, '.', '_' or '-').",
+                code="AI_CONFIG_INVALID",
+            )
+        if not str(model or "").strip():
+            raise ProviderError("A model name is required.", code="AI_CONFIG_INVALID")
+        if not api_key:
+            raise ProviderError("A RunPod API key is required for a hosted endpoint.", code="AI_CONFIG_INVALID")
+        base_url = str(base_url or RUNPOD_DEFAULT_BASE_URL).strip().rstrip("/")
+        if not base_url.lower().startswith(("http://", "https://")):
+            raise ProviderError("The RunPod API base URL must start with http:// or https://.", code="AI_CONFIG_INVALID")
+        if worker_kind not in RUNPOD_WORKER_KINDS:
+            raise ProviderError(
+                f"Unknown RunPod worker kind '{worker_kind}'. Use one of: {', '.join(RUNPOD_WORKER_KINDS)}.",
+                code="AI_CONFIG_INVALID",
+            )
+        if mode not in ("concept", "pose_sheet", "static"):
+            raise ProviderError(f"Unknown animation mode '{mode}'.", code="AI_CONFIG_INVALID")
+        if not isinstance(frames, int) or isinstance(frames, bool) or not 2 <= frames <= 8:
+            raise ProviderError("frames must be an integer between 2 and 8.", code="AI_CONFIG_INVALID")
+        if not 1 <= max_colors <= 255:
+            raise ProviderError("max_colors must be between 1 and 255.", code="AI_CONFIG_INVALID")
+        if not 1.0 <= timeout <= 600.0:
+            raise ProviderError("timeout_seconds must be between 1 and 600.", code="AI_CONFIG_INVALID")
+        if not 1.0 <= max_wait_seconds <= 7200.0:
+            raise ProviderError("max_wait_seconds must be between 1 and 7200.", code="AI_CONFIG_INVALID")
+        if not 0.05 <= poll_interval_seconds <= 60.0:
+            raise ProviderError("poll_interval_seconds must be between 0.05 and 60.", code="AI_CONFIG_INVALID")
+        for name, value in (("num_inference_steps", num_inference_steps), ("refiner_inference_steps", refiner_inference_steps)):
+            if not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= 80:
+                raise ProviderError(f"{name} must be an integer between 1 and 80.", code="AI_CONFIG_INVALID")
+        if guidance_scale is None:
+            guidance_scale = 3.5 if worker_kind == "comfyui_flux" else 7.5
+        if not 1.0 <= guidance_scale <= 20.0:
+            raise ProviderError("guidance_scale must be between 1 and 20.", code="AI_CONFIG_INVALID")
+        if seed is not None and (not isinstance(seed, int) or isinstance(seed, bool) or seed < 0):
+            raise ProviderError("seed must be a non-negative integer.", code="AI_CONFIG_INVALID")
+        if gpu_price_per_hour is not None and gpu_price_per_hour < 0:
+            raise ProviderError("gpu_price_per_hour must be zero or positive.", code="AI_CONFIG_INVALID")
+        if not 0.0 <= idle_timeout_seconds <= 600.0:
+            raise ProviderError("idle_timeout_seconds must be between 0 and 600.", code="AI_CONFIG_INVALID")
+        self.endpoint_id = endpoint_id
+        self.model = str(model).strip()
+        self.api_key = api_key
+        self.base_url = base_url
+        self.worker_kind = worker_kind
+        self.timeout = float(timeout)
+        self.max_wait_seconds = float(max_wait_seconds)
+        self.poll_interval_seconds = float(poll_interval_seconds)
+        self.on_progress = on_progress
+        self.cancel_check = cancel_check
+        self.mode = mode
+        self.frames = frames
+        self.max_colors = max_colors
+        self.seed = seed
+        self.num_inference_steps = num_inference_steps
+        self.refiner_inference_steps = refiner_inference_steps
+        self.guidance_scale = float(guidance_scale)
+        self.gpu_price_per_hour = float(gpu_price_per_hour) if gpu_price_per_hour is not None else None
+        self.idle_timeout_seconds = float(idle_timeout_seconds)
+
+    # -- HTTP -------------------------------------------------------------
+
+    def _url(self, path: str = "") -> str:
+        suffix = f"/{path.lstrip('/')}" if path else ""
+        return f"{self.base_url}/{urllib.parse.quote(self.endpoint_id, safe='')}{suffix}"
+
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.api_key}"}
+
+    def _call(
+        self,
+        method: str,
+        path: str,
+        payload: dict[str, Any] | None = None,
+        *,
+        timeout: float | None = None,
+        max_retries: int = 0,
+        retry_statuses: tuple[int, ...] = (429,),
+    ) -> dict[str, Any]:
+        try:
+            return _request_json(
+                method,
+                self._url(path),
+                payload,
+                self._headers(),
+                timeout if timeout is not None else self.timeout,
+                max_retries=max_retries,
+                retry_statuses=retry_statuses,
+            )
+        except ProviderError as exc:
+            if exc.status == 404:
+                raise ProviderError(
+                    f"RunPod endpoint “{self.endpoint_id}” was not found (HTTP 404). "
+                    "Check the endpoint ID and that it belongs to this account.",
+                    code="AI_REQUEST_REJECTED",
+                    status=404,
+                    detail={"endpoint_id": self.endpoint_id},
+                ) from exc
+            raise
+
+    def _emit(self, stage: str, message: str, **extra: Any) -> None:
+        if self.on_progress is None:
+            return
+        try:
+            self.on_progress({"stage": stage, "message": message, **extra})
+        except Exception:  # pragma: no cover - progress reporting must not break generation
+            pass
+
+    # -- public operations ------------------------------------------------
+
+    def test_connection(self) -> dict[str, Any]:
+        """Free endpoint health read; no GPU job is submitted."""
+        data = self._call(
+            "GET",
+            "health",
+            timeout=min(self.timeout, 30.0),
+            max_retries=1,
+            retry_statuses=(429, 503),
+        )
+        return {"endpoint_id": self.endpoint_id, "health": data}
+
+    def generate(self, *, prompt: str, size: str = "1024x1024") -> ImageResult:
+        started = time.monotonic()
+        width, height = _parse_image_size(size)
+        prompt_text = (prompt or "").strip()
+        if not prompt_text or len(prompt_text) > 4000:
+            raise ProviderError(
+                "The image prompt must be between 1 and 4000 characters.",
+                code="AI_CONFIG_INVALID",
+            )
+        request_seed = self.seed if self.seed is not None else secrets.randbelow(2**31 - 1)
+        request_input = self._build_input(prompt_text, width, height, request_seed)
+        self._emit("submitting", f"Submitting image request to RunPod endpoint “{self.endpoint_id}”")
+        timeout_ms = int(self.max_wait_seconds * 1000)
+        submitted = self._call(
+            "POST",
+            "run",
+            {
+                "input": request_input,
+                "policy": {"executionTimeout": timeout_ms, "ttl": timeout_ms + 120_000},
+            },
+            max_retries=2,
+            retry_statuses=(429,),
+        )
+        remote_job_id = str(submitted.get("id") or "").strip()
+        if not remote_job_id:
+            raise ProviderError("RunPod did not return a job ID.", code="AI_INVALID_RESPONSE")
+        self._emit(
+            "queued",
+            f"RunPod job {remote_job_id} queued; a GPU worker will start if none is warm",
+            remote_job_id=remote_job_id,
+            runpod_status=submitted.get("status"),
+        )
+        status = self._wait_for_job(remote_job_id, started, str(submitted.get("status") or "").upper())
+        elapsed_ms = int((time.monotonic() - started) * 1000)
+        image_bytes, media_type, model, metadata = self._parse_output(status.get("output"), status, elapsed_ms)
+        metadata.setdefault("mode", self.mode)
+        metadata.setdefault("frames", self.frames)
+        metadata.setdefault("endpoint_id", self.endpoint_id)
+        metadata.setdefault("worker_kind", self.worker_kind)
+        metadata.setdefault("seed", request_seed)
+        metadata["remote_job_id"] = remote_job_id
+        billable_ms = elapsed_ms
+        delay_ms = metadata.get("delay_ms")
+        execution_ms = metadata.get("execution_ms")
+        if isinstance(delay_ms, (int, float)) or isinstance(execution_ms, (int, float)):
+            billable_ms = int(delay_ms or 0) + int(execution_ms or 0) + int(self.idle_timeout_seconds * 1000)
+        estimated_cost: float | None = None
+        if self.gpu_price_per_hour is not None:
+            estimated_cost = round(self.gpu_price_per_hour * (billable_ms / 3_600_000.0), 6)
+            metadata["billable_estimate_ms"] = billable_ms
+            metadata["gpu_price_per_hour_usd"] = self.gpu_price_per_hour
+            metadata["cost_estimate_usd"] = estimated_cost
+        return ImageResult(
+            image_bytes=image_bytes,
+            media_type=media_type,
+            model=model,
+            images=1,
+            revised_prompt=None,
+            metadata=metadata,
+            cost_estimate_usd=estimated_cost,
+        )
+
+    # -- internals --------------------------------------------------------
+
+    def _build_input(self, prompt: str, width: int, height: int, seed: int) -> dict[str, Any]:
+        if self.worker_kind == "artwork_v1":
+            return {
+                "request_version": RUNPOD_REQUEST_VERSION,
+                "task": "generate_artwork",
+                "mode": self.mode,
+                "frames": self.frames,
+                "max_colors": self.max_colors,
+                "prompt": prompt,
+                "negative_prompt": RUNPOD_NEGATIVE_PROMPT,
+                "size": {"width": width, "height": height},
+                "seed": seed,
+                "parameters": {
+                    "num_inference_steps": self.num_inference_steps,
+                    "guidance_scale": self.guidance_scale,
+                },
+            }
+        if self.worker_kind == "comfyui_flux":
+            # Mirrors the worker-comfyui FLUX.1-dev fp8 example workflow
+            # (test_resources/workflows/flux_dev_checkpoint_example.json).
+            workflow = {
+                "6": {
+                    "inputs": {"text": prompt, "clip": ["30", 1]},
+                    "class_type": "CLIPTextEncode",
+                    "_meta": {"title": "CLIP Text Encode (Positive Prompt)"},
+                },
+                "8": {
+                    "inputs": {"samples": ["31", 0], "vae": ["30", 2]},
+                    "class_type": "VAEDecode",
+                    "_meta": {"title": "VAE Decode"},
+                },
+                "9": {
+                    "inputs": {"filename_prefix": "yoto_artwork", "images": ["8", 0]},
+                    "class_type": "SaveImage",
+                    "_meta": {"title": "Save Image"},
+                },
+                "27": {
+                    "inputs": {"width": width, "height": height, "batch_size": 1},
+                    "class_type": "EmptySD3LatentImage",
+                    "_meta": {"title": "EmptySD3LatentImage"},
+                },
+                "30": {
+                    "inputs": {"ckpt_name": COMFYUI_FLUX_CHECKPOINT},
+                    "class_type": "CheckpointLoaderSimple",
+                    "_meta": {"title": "Load Checkpoint"},
+                },
+                "31": {
+                    "inputs": {
+                        "seed": seed,
+                        "steps": self.num_inference_steps,
+                        "cfg": 1,
+                        "sampler_name": "euler",
+                        "scheduler": "simple",
+                        "denoise": 1,
+                        "model": ["30", 0],
+                        "positive": ["35", 0],
+                        "negative": ["33", 0],
+                        "latent_image": ["27", 0],
+                    },
+                    "class_type": "KSampler",
+                    "_meta": {"title": "KSampler"},
+                },
+                "33": {
+                    "inputs": {"text": "", "clip": ["30", 1]},
+                    "class_type": "CLIPTextEncode",
+                    "_meta": {"title": "CLIP Text Encode (Negative Prompt)"},
+                },
+                "35": {
+                    "inputs": {"guidance": self.guidance_scale, "conditioning": ["6", 0]},
+                    "class_type": "FluxGuidance",
+                    "_meta": {"title": "FluxGuidance"},
+                },
+            }
+            return {"workflow": workflow}
+        return {
+            "prompt": prompt,
+            "negative_prompt": RUNPOD_NEGATIVE_PROMPT,
+            "width": width,
+            "height": height,
+            "num_inference_steps": self.num_inference_steps,
+            "refiner_inference_steps": self.refiner_inference_steps,
+            "guidance_scale": self.guidance_scale,
+            "num_images": 1,
+            "scheduler": "K_EULER",
+            "high_noise_frac": 0.8,
+            "seed": seed,
+        }
+
+    def _wait_for_job(self, remote_job_id: str, started: float, initial_state: str = "") -> dict[str, Any]:
+        deadline = started + self.max_wait_seconds
+        interval = self.poll_interval_seconds
+        last_state = initial_state
+        quoted_id = urllib.parse.quote(remote_job_id, safe="")
+        while True:
+            if self.cancel_check is not None and self.cancel_check():
+                self._cancel_remote(quoted_id)
+                raise ProviderError(
+                    "The generation request was cancelled.",
+                    code="AI_CANCELLED",
+                    retryable=False,
+                    detail={"job_id": remote_job_id},
+                )
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                self._cancel_remote(quoted_id)
+                raise ProviderError(
+                    f"RunPod did not finish within {self.max_wait_seconds:g} seconds; the remote job was cancelled.",
+                    code="AI_PROVIDER_TIMEOUT",
+                    retryable=False,
+                    detail={"job_id": remote_job_id, "timeout_seconds": self.max_wait_seconds},
+                )
+            status = self._call(
+                "GET",
+                f"status/{quoted_id}",
+                timeout=min(self.timeout, 30.0),
+                max_retries=3,
+                retry_statuses=(429, 500, 502, 503, 504),
+            )
+            state = str(status.get("status") or "").upper()
+            if state != last_state:
+                last_state = state
+                if state == "IN_QUEUE":
+                    self._emit(
+                        "queued",
+                        f"RunPod job {remote_job_id} is waiting for a GPU worker",
+                        remote_job_id=remote_job_id,
+                        runpod_status=state,
+                    )
+                elif state == "IN_PROGRESS":
+                    self._emit(
+                        "running",
+                        f"RunPod is generating the image (job {remote_job_id})",
+                        remote_job_id=remote_job_id,
+                        runpod_status=state,
+                    )
+            if state == "COMPLETED":
+                self._emit(
+                    "completed",
+                    "Generated image received from RunPod",
+                    remote_job_id=remote_job_id,
+                    runpod_status=state,
+                )
+                return status
+            if state in ("FAILED", "TIMED_OUT", "CANCELLED"):
+                self._raise_terminal_error(state, status, remote_job_id)
+            sleep_for = min(interval, max(0.05, deadline - time.monotonic()))
+            time.sleep(sleep_for)
+            interval = min(interval * 1.5, 10.0)
+
+    def _cancel_remote(self, quoted_id: str) -> None:
+        try:
+            self._call(
+                "POST",
+                f"cancel/{quoted_id}",
+                {},
+                timeout=min(self.timeout, 15.0),
+                max_retries=0,
+            )
+        except Exception:  # pragma: no cover - best-effort remote cancellation
+            pass
+
+    def _raise_terminal_error(self, state: str, status: dict[str, Any], remote_job_id: str) -> None:
+        detail_text = ""
+        error = status.get("error")
+        if isinstance(error, str) and error.strip():
+            detail_text = error.strip()[:400]
+        elif isinstance(error, dict):
+            detail_text = str(error.get("message") or error.get("error") or error)[:400]
+        else:
+            output = status.get("output")
+            if isinstance(output, dict) and output.get("error"):
+                detail_text = str(output.get("error"))[:400]
+            elif isinstance(output, str) and output.strip():
+                detail_text = output.strip()[:400]
+        code = {
+            "FAILED": "AI_JOB_FAILED",
+            "TIMED_OUT": "AI_PROVIDER_TIMEOUT",
+            "CANCELLED": "AI_CANCELLED",
+        }[state]
+        message = {
+            "FAILED": f"RunPod job {remote_job_id} failed on the worker.",
+            "TIMED_OUT": f"RunPod job {remote_job_id} timed out on the worker.",
+            "CANCELLED": f"RunPod job {remote_job_id} was cancelled.",
+        }[state]
+        if detail_text:
+            message = f"{message} {detail_text}"
+        raise ProviderError(
+            message,
+            code=code,
+            retryable=False,
+            detail={"job_id": remote_job_id, "status": state, "error": detail_text},
+        )
+
+    def _decode_image_ref(self, ref: str) -> tuple[bytes, str]:
+        ref = ref.strip()
+        if ref.startswith("data:"):
+            header, separator, payload = ref.partition(",")
+            if not separator or ";base64" not in header.lower():
+                raise ProviderError("The RunPod worker returned an unsupported data URL.", code="AI_INVALID_RESPONSE")
+            media_type = header[5:].split(";")[0] or "image/png"
+            return _decode_base64_image(payload), media_type
+        if ref.lower().startswith(("http://", "https://")):
+            data, media_type = _get_bytes(ref, {}, self.timeout)
+            return data, media_type.split(";")[0] or "image/png"
+        return _decode_base64_image(ref), "image/png"
+
+    def _parse_output(
+        self, output: Any, status: dict[str, Any], elapsed_ms: int
+    ) -> tuple[bytes, str, str, dict[str, Any]]:
+        if isinstance(output, dict) and output.get("error"):
+            detail_text = str(output.get("error"))[:400]
+            raise ProviderError(
+                f"RunPod worker reported an error: {detail_text}",
+                code="AI_JOB_FAILED",
+                retryable=False,
+                detail={"response": detail_text},
+            )
+        metadata: dict[str, Any] = {
+            "provider": "runpod_serverless",
+            "delay_ms": status.get("delayTime"),
+            "execution_ms": status.get("executionTime"),
+            "worker_id": status.get("workerId"),
+            "elapsed_ms": elapsed_ms,
+            "runpod_status": status.get("status"),
+        }
+        model = self.model
+        if isinstance(output, dict) and (
+            output.get("schema_version") == RUNPOD_REQUEST_VERSION or "image_base64" in output
+        ):
+            image_bytes = _decode_base64_image(str(output.get("image_base64") or ""))
+            media_type = str(output.get("media_type") or "image/png").split(";")[0] or "image/png"
+            model = str(output.get("model") or model)
+            if output.get("seed") is not None:
+                metadata["seed"] = output.get("seed")
+            if isinstance(output.get("metadata"), dict):
+                metadata["worker_metadata"] = output["metadata"]
+        elif isinstance(output, dict):
+            entries = output.get("images")
+            image_ref: Any = None
+            media_type_hint: str | None = None
+            if isinstance(entries, list) and entries:
+                first = entries[0]
+                if isinstance(first, dict):
+                    data_ref = first.get("data") or first.get("image")
+                    if isinstance(data_ref, str):
+                        image_ref = data_ref
+                    if first.get("type") == "base64":
+                        media_type_hint = "image/png"
+                    elif isinstance(data_ref, str) and data_ref.lower().startswith(("http://", "https://")):
+                        media_type_hint = None
+                elif isinstance(first, str):
+                    image_ref = first
+            elif output.get("image_url"):
+                image_ref = output.get("image_url")
+            elif output.get("image"):
+                image_ref = output.get("image")
+            if not isinstance(image_ref, str) or not image_ref.strip():
+                errors = output.get("errors")
+                detail = f" ({str(errors)[:300]})" if errors else ""
+                raise ProviderError(f"The RunPod worker returned no image.{detail}", code="AI_INVALID_RESPONSE")
+            image_bytes, media_type = self._decode_image_ref(image_ref)
+            if media_type_hint:
+                media_type = media_type_hint
+            if output.get("seed") is not None:
+                metadata["seed"] = output.get("seed")
+        elif isinstance(output, str) and output.strip():
+            image_bytes, media_type = self._decode_image_ref(output)
+        else:
+            raise ProviderError("The RunPod worker returned no output.", code="AI_INVALID_RESPONSE")
+        if not image_bytes:
+            raise ProviderError("The RunPod worker returned an empty image.", code="AI_INVALID_RESPONSE")
+        return image_bytes, media_type, model, metadata
+
+
 # ---------------------------------------------------------------------------
 # Factories
 
@@ -334,12 +982,50 @@ def make_text_provider(adapter_id: str, config: Mapping[str, Any], *, api_key: s
     raise ProviderError(f"Unknown text provider adapter: {adapter_id}", code="AI_CONFIG_INVALID")
 
 
-def make_image_provider(adapter_id: str, config: Mapping[str, Any], *, api_key: str | None = None):
+def make_image_provider(
+    adapter_id: str,
+    config: Mapping[str, Any],
+    *,
+    api_key: str | None = None,
+    on_progress: Callable[[dict[str, Any]], None] | None = None,
+    cancel_check: Callable[[], bool] | None = None,
+    options: Mapping[str, Any] | None = None,
+):
     base_url = str(config.get("base_url") or "").strip()
     model = str(config.get("model") or "").strip()
-    timeout = float(config.get("timeout_seconds") or 120.0)
     if adapter_id == "openai_compatible":
+        timeout = float(config.get("timeout_seconds") or 120.0)
         return OpenAICompatibleImageProvider(base_url=base_url, model=model, api_key=api_key, timeout=timeout)
+    if adapter_id == "runpod_serverless":
+        opts = dict(options or {})
+        try:
+            seed_value = config.get("seed")
+            price_value = config.get("gpu_price_per_hour")
+            return RunPodServerlessImageProvider(
+                endpoint_id=str(config.get("endpoint_id") or "").strip(),
+                model=model,
+                api_key=api_key,
+                base_url=base_url or RUNPOD_DEFAULT_BASE_URL,
+                worker_kind=str(config.get("worker_kind") or "comfyui_flux").strip() or "comfyui_flux",
+                timeout=float(config.get("timeout_seconds") or 60.0),
+                max_wait_seconds=float(config.get("max_wait_seconds") or 600.0),
+                poll_interval_seconds=float(config.get("poll_interval_seconds") or 1.5),
+                on_progress=on_progress,
+                cancel_check=cancel_check,
+                mode=str(opts.get("mode") or "concept"),
+                frames=int(opts.get("frames") or 4),
+                max_colors=int(opts.get("max_colors") or 12),
+                seed=int(seed_value) if seed_value not in (None, "") else None,
+                num_inference_steps=int(config.get("num_inference_steps") or 20),
+                refiner_inference_steps=int(config.get("refiner_inference_steps") or 20),
+                guidance_scale=float(config["guidance_scale"]) if config.get("guidance_scale") not in (None, "") else None,
+                gpu_price_per_hour=float(price_value) if price_value not in (None, "") else None,
+                idle_timeout_seconds=float(config.get("idle_timeout_seconds") or 10.0),
+            )
+        except ProviderError:
+            raise
+        except (TypeError, ValueError) as exc:
+            raise ProviderError(f"Invalid RunPod provider configuration: {exc}", code="AI_CONFIG_INVALID") from exc
     raise ProviderError(f"Unknown image provider adapter: {adapter_id}", code="AI_CONFIG_INVALID")
 
 
@@ -353,6 +1039,11 @@ def provider_cost_estimate(
     """
     if adapter_id == "ollama":
         return 0.0
+    if adapter_id == "runpod_serverless":
+        # Serverless GPU billing depends on worker/cold-start time and the
+        # instance price; the adapter returns an estimate when the provider
+        # config includes gpu_price_per_hour.
+        return None
     if images:
         return round(0.04 * images, 6)
     if input_tokens is None and output_tokens is None:

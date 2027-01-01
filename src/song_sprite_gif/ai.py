@@ -8,7 +8,7 @@ write to the artwork library: results are candidates for human review.
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from .ingest import (
     IngestError,
@@ -82,6 +82,7 @@ def generate_candidate_sprite(
     max_colors: int = 12,
     animation_mode: str = "concept",
     frames: int = 4,
+    progress: Callable[[str], None] | None = None,
 ) -> tuple[SpriteAsset, ImageResult, dict[str, Any]]:
     """Generate one image candidate and convert it to a native 16x16 sprite.
 
@@ -115,6 +116,8 @@ def generate_candidate_sprite(
         prompt_id = IMAGE_PROMPT_ID
         prompt_version = IMAGE_PROMPT_VERSION
     image_result: ImageResult = provider.generate(prompt=prompt, size=size)
+    if progress is not None:
+        progress("converting")
     notes = (
         f"AI-assisted candidate ({animation_mode}): generated image converted to a 16x16 "
         "pixel grid; review before approving."
