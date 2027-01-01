@@ -8,7 +8,11 @@ write to the artwork library: results are candidates for human review.
 
 from __future__ import annotations
 
+import hashlib
+import io
 from typing import Any, Callable, Mapping
+
+from PIL import Image
 
 from .ingest import (
     IngestError,
@@ -83,6 +87,7 @@ def generate_candidate_sprite(
     animation_mode: str = "concept",
     frames: int = 4,
     progress: Callable[[str], None] | None = None,
+    image_sink: Callable[[bytes, str], None] | None = None,
 ) -> tuple[SpriteAsset, ImageResult, dict[str, Any]]:
     """Generate one image candidate and convert it to a native 16x16 sprite.
 
@@ -116,6 +121,18 @@ def generate_candidate_sprite(
         prompt_id = IMAGE_PROMPT_ID
         prompt_version = IMAGE_PROMPT_VERSION
     image_result: ImageResult = provider.generate(prompt=prompt, size=size)
+    source_image: dict[str, Any] = {
+        "sha256": hashlib.sha256(image_result.image_bytes).hexdigest(),
+        "bytes": len(image_result.image_bytes),
+        "media_type": image_result.media_type,
+    }
+    try:
+        with Image.open(io.BytesIO(image_result.image_bytes)) as source:
+            source_image["width"], source_image["height"] = source.size
+    except Exception:  # pragma: no cover - ingestion reports the decode error
+        pass
+    if image_sink is not None:
+        image_sink(image_result.image_bytes, image_result.media_type)
     if progress is not None:
         progress("converting")
     notes = (
@@ -159,6 +176,7 @@ def generate_candidate_sprite(
         "model": image_result.model,
         "media_type": image_result.media_type,
         "image_bytes": len(image_result.image_bytes),
+        "source_image": source_image,
         "revised_prompt": image_result.revised_prompt,
         "animation_mode": animation_mode,
         "frames": asset.animation.frame_count,

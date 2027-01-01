@@ -26,8 +26,22 @@ from typing import Any, Callable, Mapping
 TEXT_ADAPTERS = ("openai_compatible", "ollama")
 IMAGE_ADAPTERS = ("openai_compatible", "runpod_serverless")
 RUNPOD_DEFAULT_BASE_URL = "https://api.runpod.ai/v2"
-RUNPOD_WORKER_KINDS = ("comfyui_flux", "sdxl", "artwork_v1")
+RUNPOD_WORKER_KINDS = ("comfyui_flux", "comfyui_sdxl", "sdxl", "artwork_v1")
 COMFYUI_FLUX_CHECKPOINT = "flux1-dev-fp8.safetensors"
+# M10: ComfyUI SDXL workflow defaults (zero-build worker-comfyui `sdxl` image
+# bakes `sd_xl_base_1.0.safetensors`; a LoRA requires an image that includes it).
+COMFYUI_SDXL_DEFAULT_CHECKPOINT = "sd_xl_base_1.0.safetensors"
+COMFYUI_SDXL_SAMPLERS = (
+    "dpmpp_2m",
+    "dpmpp_2m_sde",
+    "dpmpp_sde",
+    "euler",
+    "euler_ancestral",
+    "ddim",
+    "uni_pc",
+)
+COMFYUI_SDXL_SCHEDULERS = ("karras", "normal", "exponential", "sgm_uniform", "simple", "ddim_uniform", "beta")
+_COMFYUI_MODEL_FILENAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$")
 RUNPOD_REQUEST_VERSION = "artwork_generation.v1"
 RUNPOD_NEGATIVE_PROMPT = (
     "photo, photorealistic, 3d render, blurry, soft focus, gradient, antialiasing, "
@@ -466,6 +480,12 @@ class RunPodServerlessImageProvider:
       FLUX text-to-image workflow and reads the base64 image from
       ``output.images[0]``. This release publishes CUDA 12.8-13.2 support and
       fits the 24 GB ``AMPERE_24`` serverless pool.
+    - ``comfyui_sdxl`` (M10) — the same ComfyUI worker contract using an SDXL
+      workflow (``CheckpointLoaderSimple`` → optional ``LoraLoader`` →
+      ``CLIPTextEncode`` ×2 → ``EmptyLatentImage`` → ``KSampler`` →
+      ``VAEDecode`` → ``SaveImage``). The checkpoint name, optional LoRA,
+      sampler, scheduler, steps, CFG, image size, and negative prompt are
+      configurable; the FLUX workflow path above is untouched.
     - ``sdxl`` — the public ``runpod-workers/worker-sdxl`` Hub worker. The
       request is mapped onto its documented input fields and the image is read
       from ``output.images[0]`` (data URL or URL).
@@ -504,6 +524,14 @@ class RunPodServerlessImageProvider:
         guidance_scale: float | None = None,
         gpu_price_per_hour: float | None = None,
         idle_timeout_seconds: float = 10.0,
+        checkpoint: str = COMFYUI_SDXL_DEFAULT_CHECKPOINT,
+        lora_name: str | None = None,
+        lora_strength: float = 1.0,
+        sampler_name: str = "dpmpp_2m",
+        scheduler: str = "karras",
+        image_width: int | None = None,
+        image_height: int | None = None,
+        negative_prompt: str | None = None,
     ) -> None:
         endpoint_id = str(endpoint_id or "").strip()
         if not _ENDPOINT_ID_PATTERN.match(endpoint_id):
@@ -548,6 +576,42 @@ class RunPodServerlessImageProvider:
             raise ProviderError("gpu_price_per_hour must be zero or positive.", code="AI_CONFIG_INVALID")
         if not 0.0 <= idle_timeout_seconds <= 600.0:
             raise ProviderError("idle_timeout_seconds must be between 0 and 600.", code="AI_CONFIG_INVALID")
+        checkpoint = str(checkpoint or COMFYUI_SDXL_DEFAULT_CHECKPOINT).strip()
+        if not _COMFYUI_MODEL_FILENAME.match(checkpoint) or ".." in checkpoint:
+            raise ProviderError("checkpoint must be a plain model filename (letters, digits, '.', '_', '-').", code="AI_CONFIG_INVALID")
+        lora_name = str(lora_name).strip() if lora_name not in (None, "") else None
+        if lora_name is not None and (not _COMFYUI_MODEL_FILENAME.match(lora_name) or ".." in lora_name):
+            raise ProviderError("lora_name must be a plain model filename (letters, digits, '.', '_', '-').", code="AI_CONFIG_INVALID")
+        try:
+            lora_strength = float(lora_strength)
+        except (TypeError, ValueError) as exc:
+            raise ProviderError("lora_strength must be a number between 0 and 2.", code="AI_CONFIG_INVALID") from exc
+        if not 0.0 <= lora_strength <= 2.0:
+            raise ProviderError("lora_strength must be between 0 and 2.", code="AI_CONFIG_INVALID")
+        sampler_name = str(sampler_name or "dpmpp_2m").strip()
+        if sampler_name not in COMFYUI_SDXL_SAMPLERS:
+            raise ProviderError(
+                f"Unknown sampler_name '{sampler_name}'. Use one of: {', '.join(COMFYUI_SDXL_SAMPLERS)}.",
+                code="AI_CONFIG_INVALID",
+            )
+        scheduler = str(scheduler or "karras").strip()
+        if scheduler not in COMFYUI_SDXL_SCHEDULERS:
+            raise ProviderError(
+                f"Unknown scheduler '{scheduler}'. Use one of: {', '.join(COMFYUI_SDXL_SCHEDULERS)}.",
+                code="AI_CONFIG_INVALID",
+            )
+        for name, value in (("image_width", image_width), ("image_height", image_height)):
+            if value is None:
+                continue
+            if isinstance(value, bool) or not isinstance(value, int) or not 256 <= value <= 1536 or value % 64:
+                raise ProviderError(f"{name} must be an integer between 256 and 1536 in multiples of 64.", code="AI_CONFIG_INVALID")
+        if negative_prompt is None:
+            negative_prompt = RUNPOD_NEGATIVE_PROMPT
+        if not isinstance(negative_prompt, str):
+            raise ProviderError("negative_prompt must be a string.", code="AI_CONFIG_INVALID")
+        negative_prompt = negative_prompt.strip()
+        if len(negative_prompt) > 1000:
+            raise ProviderError("negative_prompt is too long (max 1000 characters).", code="AI_CONFIG_INVALID")
         self.endpoint_id = endpoint_id
         self.model = str(model).strip()
         self.api_key = api_key
@@ -567,6 +631,14 @@ class RunPodServerlessImageProvider:
         self.guidance_scale = float(guidance_scale)
         self.gpu_price_per_hour = float(gpu_price_per_hour) if gpu_price_per_hour is not None else None
         self.idle_timeout_seconds = float(idle_timeout_seconds)
+        self.checkpoint = checkpoint
+        self.lora_name = lora_name
+        self.lora_strength = lora_strength
+        self.sampler_name = sampler_name
+        self.scheduler = scheduler
+        self.image_width = image_width
+        self.image_height = image_height
+        self.negative_prompt = negative_prompt
 
     # -- HTTP -------------------------------------------------------------
 
@@ -669,6 +741,23 @@ class RunPodServerlessImageProvider:
         metadata.setdefault("endpoint_id", self.endpoint_id)
         metadata.setdefault("worker_kind", self.worker_kind)
         metadata.setdefault("seed", request_seed)
+        if self.worker_kind == "comfyui_sdxl":
+            effective_width = self.image_width if self.image_width is not None else width
+            effective_height = self.image_height if self.image_height is not None else height
+            metadata.update(
+                {
+                    "checkpoint": self.checkpoint,
+                    "lora_name": self.lora_name,
+                    "lora_strength": self.lora_strength if self.lora_name else None,
+                    "sampler_name": self.sampler_name,
+                    "scheduler": self.scheduler,
+                    "num_inference_steps": self.num_inference_steps,
+                    "guidance_scale": self.guidance_scale,
+                    "image_width": effective_width,
+                    "image_height": effective_height,
+                    "negative_prompt": self.negative_prompt,
+                }
+            )
         metadata["remote_job_id"] = remote_job_id
         billable_ms = elapsed_ms
         delay_ms = metadata.get("delay_ms")
@@ -766,6 +855,71 @@ class RunPodServerlessImageProvider:
                     "_meta": {"title": "FluxGuidance"},
                 },
             }
+            return {"workflow": workflow}
+        if self.worker_kind == "comfyui_sdxl":
+            width = self.image_width if self.image_width is not None else width
+            height = self.image_height if self.image_height is not None else height
+            clip_source: list[Any] = ["10", 1] if self.lora_name else ["4", 1]
+            workflow: dict[str, Any] = {
+                "3": {
+                    "inputs": {
+                        "seed": seed,
+                        "steps": self.num_inference_steps,
+                        "cfg": self.guidance_scale,
+                        "sampler_name": self.sampler_name,
+                        "scheduler": self.scheduler,
+                        "denoise": 1,
+                        "model": ["10", 0] if self.lora_name else ["4", 0],
+                        "positive": ["6", 0],
+                        "negative": ["7", 0],
+                        "latent_image": ["5", 0],
+                    },
+                    "class_type": "KSampler",
+                    "_meta": {"title": "KSampler"},
+                },
+                "4": {
+                    "inputs": {"ckpt_name": self.checkpoint},
+                    "class_type": "CheckpointLoaderSimple",
+                    "_meta": {"title": "Load Checkpoint"},
+                },
+                "5": {
+                    "inputs": {"width": width, "height": height, "batch_size": 1},
+                    "class_type": "EmptyLatentImage",
+                    "_meta": {"title": "Empty Latent Image"},
+                },
+                "6": {
+                    "inputs": {"text": prompt, "clip": clip_source},
+                    "class_type": "CLIPTextEncode",
+                    "_meta": {"title": "CLIP Text Encode (Positive Prompt)"},
+                },
+                "7": {
+                    "inputs": {"text": self.negative_prompt, "clip": clip_source},
+                    "class_type": "CLIPTextEncode",
+                    "_meta": {"title": "CLIP Text Encode (Negative Prompt)"},
+                },
+                "8": {
+                    "inputs": {"samples": ["3", 0], "vae": ["4", 2]},
+                    "class_type": "VAEDecode",
+                    "_meta": {"title": "VAE Decode"},
+                },
+                "9": {
+                    "inputs": {"filename_prefix": "yoto_artwork", "images": ["8", 0]},
+                    "class_type": "SaveImage",
+                    "_meta": {"title": "Save Image"},
+                },
+            }
+            if self.lora_name:
+                workflow["10"] = {
+                    "inputs": {
+                        "lora_name": self.lora_name,
+                        "strength_model": self.lora_strength,
+                        "strength_clip": self.lora_strength,
+                        "model": ["4", 0],
+                        "clip": ["4", 1],
+                    },
+                    "class_type": "LoraLoader",
+                    "_meta": {"title": "Load LoRA"},
+                }
             return {"workflow": workflow}
         return {
             "prompt": prompt,
@@ -1021,6 +1175,14 @@ def make_image_provider(
                 guidance_scale=float(config["guidance_scale"]) if config.get("guidance_scale") not in (None, "") else None,
                 gpu_price_per_hour=float(price_value) if price_value not in (None, "") else None,
                 idle_timeout_seconds=float(config.get("idle_timeout_seconds") or 10.0),
+                checkpoint=str(config.get("checkpoint") or COMFYUI_SDXL_DEFAULT_CHECKPOINT).strip(),
+                lora_name=str(config.get("lora_name")).strip() if config.get("lora_name") not in (None, "") else None,
+                lora_strength=float(config.get("lora_strength")) if config.get("lora_strength") not in (None, "") else 1.0,
+                sampler_name=str(config.get("sampler_name") or "dpmpp_2m").strip(),
+                scheduler=str(config.get("scheduler") or "karras").strip(),
+                image_width=int(config["image_width"]) if config.get("image_width") not in (None, "") else None,
+                image_height=int(config["image_height"]) if config.get("image_height") not in (None, "") else None,
+                negative_prompt=config["negative_prompt"] if config.get("negative_prompt") not in (None, "") else None,
             )
         except ProviderError:
             raise

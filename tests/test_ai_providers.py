@@ -516,3 +516,117 @@ def test_provider_http_bounds_and_image_url_scheme(monkeypatch):
     with pytest.raises(providers.ProviderError) as info:
         providers._get_bytes("https://cdn.example.invalid/a.png", {}, 5)
     assert info.value.code == "AI_INVALID_RESPONSE"
+
+def test_runpod_comfyui_sdxl_workflow_settings_lora_and_metadata(monkeypatch):
+    png = _png_bytes()
+    b64 = base64.b64encode(png).decode()
+    calls = _fake_runpod_transport(
+        monkeypatch,
+        [
+            {
+                "id": "job-sdxl-1",
+                "status": "COMPLETED",
+                "delayTime": 1200,
+                "executionTime": 8000,
+                "output": {"images": [{"filename": "yoto_artwork_00001_.png", "type": "base64", "data": b64}]},
+            }
+        ],
+    )
+    provider = providers.make_image_provider(
+        "runpod_serverless",
+        {
+            "endpoint_id": "sdxl-endpoint",
+            "model": "stabilityai/stable-diffusion-xl-base-1.0 + pixel-art-xl",
+            "base_url": "https://runpod.example.invalid/v2",
+            "worker_kind": "comfyui_sdxl",
+            "checkpoint": "sd_xl_base_1.0.safetensors",
+            "lora_name": "pixel-art-xl.safetensors",
+            "lora_strength": 0.85,
+            "sampler_name": "dpmpp_2m",
+            "scheduler": "karras",
+            "num_inference_steps": 28,
+            "guidance_scale": 6.5,
+            "image_width": 768,
+            "image_height": 768,
+            "negative_prompt": "blurry, text",
+            "seed": 1234,
+            "poll_interval_seconds": 0.05,
+            "gpu_price_per_hour": 0.58,
+        },
+        api_key="key-sdxl",
+    )
+    result = provider.generate(prompt="Pixel art sprite sheet, 2x2 grid", size="1024x1024")
+    workflow = calls[0]["payload"]["input"]["workflow"]
+    assert workflow["4"]["inputs"]["ckpt_name"] == "sd_xl_base_1.0.safetensors"
+    assert workflow["10"]["class_type"] == "LoraLoader"
+    assert workflow["10"]["inputs"]["lora_name"] == "pixel-art-xl.safetensors"
+    assert workflow["10"]["inputs"]["strength_model"] == 0.85
+    assert workflow["10"]["inputs"]["strength_clip"] == 0.85
+    assert workflow["3"]["inputs"]["model"] == ["10", 0]
+    assert workflow["6"]["inputs"]["clip"] == ["10", 1]
+    assert workflow["6"]["inputs"]["text"] == "Pixel art sprite sheet, 2x2 grid"
+    assert workflow["7"]["inputs"]["text"] == "blurry, text"
+    assert workflow["5"]["inputs"] == {"width": 768, "height": 768, "batch_size": 1}
+    sampler = workflow["3"]["inputs"]
+    assert sampler["seed"] == 1234 and sampler["steps"] == 28 and sampler["cfg"] == 6.5
+    assert sampler["sampler_name"] == "dpmpp_2m" and sampler["scheduler"] == "karras"
+    assert workflow["8"]["inputs"]["vae"] == ["4", 2]
+    assert result.image_bytes == png and result.metadata["worker_kind"] == "comfyui_sdxl"
+    assert result.metadata["checkpoint"] == "sd_xl_base_1.0.safetensors"
+    assert result.metadata["lora_name"] == "pixel-art-xl.safetensors"
+    assert result.metadata["lora_strength"] == 0.85
+    assert result.metadata["sampler_name"] == "dpmpp_2m" and result.metadata["scheduler"] == "karras"
+    assert result.metadata["num_inference_steps"] == 28 and result.metadata["guidance_scale"] == 6.5
+    assert result.metadata["image_width"] == 768 and result.metadata["image_height"] == 768
+    assert result.metadata["seed"] == 1234
+    assert "key-sdxl" not in str(result.metadata)
+    # cost estimate uses delay + execution + idle timeout at the configured price
+    assert result.metadata["billable_estimate_ms"] == 1200 + 8000 + 10_000
+    assert result.cost_estimate_usd == round(0.58 * (19200 / 3_600_000), 6)
+
+
+def test_runpod_comfyui_sdxl_base_workflow_has_no_lora_node(monkeypatch):
+    png = _png_bytes()
+    b64 = base64.b64encode(png).decode()
+    calls = _fake_runpod_transport(
+        monkeypatch,
+        [{"id": "job-sdxl-2", "status": "COMPLETED", "output": {"images": [{"type": "base64", "data": b64}]}}],
+    )
+    provider = providers.RunPodServerlessImageProvider(
+        endpoint_id="ep",
+        model="stabilityai/stable-diffusion-xl-base-1.0",
+        api_key="k",
+        worker_kind="comfyui_sdxl",
+        poll_interval_seconds=0.05,
+        seed=5,
+    )
+    provider.generate(prompt="pixel art whale", size="512x512")
+    workflow = calls[0]["payload"]["input"]["workflow"]
+    assert "10" not in workflow
+    assert workflow["3"]["inputs"]["model"] == ["4", 0]
+    assert workflow["6"]["inputs"]["clip"] == ["4", 1]
+    assert workflow["5"]["inputs"] == {"width": 512, "height": 512, "batch_size": 1}
+    assert workflow["3"]["inputs"]["cfg"] == 7.5
+    assert workflow["3"]["inputs"]["steps"] == 20
+    assert workflow["7"]["inputs"]["text"] == providers.RUNPOD_NEGATIVE_PROMPT
+
+
+def test_runpod_comfyui_sdxl_config_validation():
+    assert "comfyui_sdxl" in providers.RUNPOD_WORKER_KINDS
+    base = {"endpoint_id": "ep", "model": "m", "worker_kind": "comfyui_sdxl"}
+    cases = [
+        {"checkpoint": "../escape.safetensors"},
+        {"checkpoint": "dir/model.safetensors"},
+        {"lora_name": "bad/lora.safetensors"},
+        {"lora_strength": 3.0},
+        {"lora_strength": -0.1},
+        {"sampler_name": "not-a-sampler"},
+        {"scheduler": "not-a-scheduler"},
+        {"image_width": 1000},
+        {"image_height": 100},
+        {"negative_prompt": "x" * 1001},
+    ]
+    for override in cases:
+        with pytest.raises(providers.ProviderError) as info:
+            providers.make_image_provider("runpod_serverless", {**base, **override}, api_key="k")
+        assert info.value.code == "AI_CONFIG_INVALID", override
