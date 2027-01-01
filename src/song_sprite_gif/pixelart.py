@@ -26,6 +26,7 @@ from typing import Any, Iterable, Mapping, Sequence
 from PIL import Image, ImageOps
 
 from .models import DEFAULT_CANVAS_SIZE, DEFAULT_MAX_OPAQUE_COLORS, TRANSPARENT
+from .native_grid import SOURCE_KIND_NATIVE_GRID, detect_native_grid
 
 # Bounded working resolution for analysis and conversion.
 MAX_ANALYSIS_SIDE = 256
@@ -760,6 +761,23 @@ def prepare_pixel_art(
         raise ValueError("coverage_threshold must be between 0.05 and 0.95.")
 
     rgba = _prepare_rgba(image)
+    # Native-grid artwork must never pass through lossy conversion. A clean
+    # 16x16 grid (or exact integer upscale) is preserved directly via
+    # native_grid.require_native_grid() and the deterministic renderer.
+    if detect_native_grid(rgba, max_colors=255) is not None:
+        raise ArtworkCompositionError(
+            "The source is already clean native 16x16 pixel-grid artwork; refusing to run "
+            "subject isolation, palette quantization, or downsampling on it. Preserve it "
+            "losslessly with native_grid.require_native_grid() or ingest it through the "
+            "native-grid passthrough path instead.",
+            analysis={
+                "source_kind": SOURCE_KIND_NATIVE_GRID,
+                "layout": "native_grid",
+                "ok": False,
+                "blocking": True,
+                "native_grid_protected": True,
+            },
+        )
     analysis = analyze_artwork(rgba)
     if require_single_subject and (not analysis["ok"] or analysis["layout"] != "single_subject"):
         summary = "; ".join(analysis["findings"]) or "the composition is not a usable single subject"

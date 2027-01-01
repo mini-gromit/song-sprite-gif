@@ -42,6 +42,12 @@ from .models import (
     SongInfo,
     SpriteAsset,
 )
+from .native_grid import (
+    SOURCE_KIND_EXTERNAL_RASTER,
+    SOURCE_KIND_NATIVE_GRID,
+    NativeGrid,
+    detect_native_grid,
+)
 from .validation import validate_asset
 
 PALETTE_KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
@@ -718,6 +724,63 @@ def _synthesize_single_subject_frames(
 
 
 # ---------------------------------------------------------------------------
+# native-grid passthrough (lossless)
+
+
+def _native_passthrough_asset(
+    grid: NativeGrid,
+    *,
+    title: str,
+    artist: str | None,
+    strategy: str,
+    notes: str | None,
+    max_colors: int,
+) -> SpriteAsset:
+    """Wrap exact native-grid artwork in a static asset without any processing."""
+    asset = SpriteAsset(
+        schema_version=SCHEMA_VERSION,
+        song=SongInfo(title=title, artist=artist),
+        authoring_strategy=strategy,
+        visual_subject=f"Native 16x16 pixel-grid artwork for {title}",
+        source_rationale=(
+            "Preserved losslessly from native-grid artwork (16x16 or an exact integer "
+            "nearest-neighbour upscale): exact pixel coordinates, colours, transparency "
+            "and authored pixels are kept; no resizing, quantization, subject isolation, "
+            "cleanup, or automatic animation synthesis was applied."
+        ),
+        confidence="medium",
+        width=grid.width,
+        height=grid.height,
+        palette=dict(grid.palette),
+        grid=grid.grid,
+        animation=AnimationConfig(
+            type="none",
+            frame_count=1,
+            frame_duration_ms=STATIC_FRAME_DURATION_MS,
+            params={},
+            frame_durations_ms=(),
+        ),
+        provenance=(
+            ProvenanceEntry(
+                type="interpretation",
+                note=(
+                    "Lossless native-grid passthrough: source artwork was already a clean "
+                    "16x16 pixel grid with an explicit flat palette and a transparent border."
+                ),
+            ),
+        ),
+        notes=notes,
+    )
+    result = validate_asset(asset, max_opaque_colors=max_colors)
+    if not result.is_valid:
+        messages = "; ".join(f"{issue.code}: {issue.message}" for issue in result.issues)
+        raise IngestError(
+            f"Native-grid artwork could not be preserved as a valid sprite: {messages}"
+        )
+    return asset
+
+
+# ---------------------------------------------------------------------------
 # public ingestion API
 
 
@@ -747,6 +810,22 @@ def ingest_image(
     if not isinstance(max_colors, int) or isinstance(max_colors, bool) or not 1 <= max_colors <= 255:
         raise IngestError("max_colors must be an integer between 1 and 255.")
     rgba = _prepare_rgba(image)
+    # Native-grid artwork bypasses the lossy raster conversion entirely.
+    native = detect_native_grid(rgba, max_colors=255)
+    if native is not None:
+        if len(native.palette) > max_colors:
+            raise IngestError(
+                f"Native-grid artwork uses {len(native.palette)} opaque colors, exceeding "
+                f"max_colors={max_colors}."
+            )
+        return _native_passthrough_asset(
+            native,
+            title=clean_title,
+            artist=clean_artist,
+            strategy=strategy,
+            notes=notes,
+            max_colors=max_colors,
+        )
     grid, palette = _ingest_single_grid(rgba, max_colors=max_colors)
     design = _design_from_optional_concept(concept)
     frames: tuple[AuthoredFrame, ...] = ()
@@ -1061,6 +1140,48 @@ def ingest_single_subject_image(
     if not isinstance(max_colors, int) or isinstance(max_colors, bool) or not 1 <= max_colors <= 255:
         raise IngestError("max_colors must be an integer between 1 and 255.")
     rgba = _prepare_rgba(image)
+    # Native-grid artwork must never enter the destructive M12 conversion.
+    native = detect_native_grid(rgba, max_colors=255)
+    if native is not None:
+        if len(native.palette) > max_colors:
+            raise IngestError(
+                f"Native-grid artwork uses {len(native.palette)} opaque colors, exceeding "
+                f"max_colors={max_colors}."
+            )
+        asset = _native_passthrough_asset(
+            native,
+            title=clean_title,
+            artist=clean_artist,
+            strategy=strategy,
+            notes=notes,
+            max_colors=max_colors,
+        )
+        if metadata_out is not None:
+            metadata_out.update(
+                {
+                    "pipeline": "native_grid_passthrough.v1",
+                    "source_kind": SOURCE_KIND_NATIVE_GRID,
+                    "source_composition": {
+                        "layout": "native_grid",
+                        "source_kind": SOURCE_KIND_NATIVE_GRID,
+                        "ok": True,
+                    },
+                    "processing": {
+                        "passthrough": True,
+                        "upscale_factor": native.upscale_factor,
+                        "resized": False,
+                        "quantized": False,
+                        "cleaned": False,
+                        "transparent_background": True,
+                        "border_enforced_px": 1,
+                        "opaque_pixels": native.opaque_pixels,
+                    },
+                    "animation_pattern": "static",
+                    "frames": 1,
+                    "frame_durations_ms": [STATIC_FRAME_DURATION_MS],
+                }
+            )
+        return asset
     box = content_box if content_box is not None else (CONTENT_BOX if animate else STATIC_CONTENT_BOX)
     design = _design_from_optional_concept(concept)
     try:
@@ -1168,6 +1289,7 @@ def ingest_single_subject_image(
         metadata_out.update(
             {
                 "pipeline": "single_subject_pixel_art.v1",
+                "source_kind": SOURCE_KIND_EXTERNAL_RASTER,
                 "source_composition": conversion.analysis,
                 "processing": conversion.metadata,
                 "animation_pattern": pattern,
