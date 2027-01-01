@@ -17,8 +17,8 @@ from typing import Any
 
 from .errors import ContractError
 
-SCHEMA_VERSION = "1.1"
-SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.0", SCHEMA_VERSION})
+SCHEMA_VERSION = "1.2"
+SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.0", "1.1", SCHEMA_VERSION})
 
 STRATEGY_AI = "ai_assisted"
 STRATEGY_DETERMINISTIC = "deterministic"
@@ -231,6 +231,81 @@ class AuthoredFrame:
 
 
 @dataclass(frozen=True)
+class DesignMetadata:
+    """Structured design and animation attributes used for diversity review.
+
+    Optional on schema 1.2 assets; assets from schema 1.0/1.1 remain valid and
+    their animation profile is inferred from the animation configuration.
+    """
+
+    subject_category: str
+    animation_family: str
+    primary_motion: str
+    secondary_motion: str | None = None
+    environment_motion: str | None = None
+    movement_direction: str = "none"
+    loop_behavior: str = "seamless"
+    frame_sequence: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "subject_category": self.subject_category,
+            "animation_family": self.animation_family,
+            "primary_motion": self.primary_motion,
+            "movement_direction": self.movement_direction,
+            "loop_behavior": self.loop_behavior,
+        }
+        if self.secondary_motion:
+            payload["secondary_motion"] = self.secondary_motion
+        if self.environment_motion:
+            payload["environment_motion"] = self.environment_motion
+        if self.frame_sequence:
+            payload["frame_sequence"] = self.frame_sequence
+        return payload
+
+    @classmethod
+    def from_dict(cls, data: Any, location: str = "design") -> "DesignMetadata":
+        mapping = _require_mapping(data, location)
+        _reject_unknown_keys(
+            mapping,
+            {
+                "subject_category",
+                "animation_family",
+                "primary_motion",
+                "secondary_motion",
+                "environment_motion",
+                "movement_direction",
+                "loop_behavior",
+                "frame_sequence",
+            },
+            location,
+        )
+        for key in ("subject_category", "animation_family", "primary_motion"):
+            if not isinstance(mapping.get(key), str):
+                raise ContractError(f"{location}.{key} must be a string")
+        for key in ("secondary_motion", "environment_motion", "frame_sequence"):
+            value = mapping.get(key)
+            if value is not None and not isinstance(value, str):
+                raise ContractError(f"{location}.{key} must be a string or null")
+        movement_direction = mapping.get("movement_direction", "none")
+        loop_behavior = mapping.get("loop_behavior", "seamless")
+        if not isinstance(movement_direction, str):
+            raise ContractError(f"{location}.movement_direction must be a string")
+        if not isinstance(loop_behavior, str):
+            raise ContractError(f"{location}.loop_behavior must be a string")
+        return cls(
+            subject_category=mapping["subject_category"],
+            animation_family=mapping["animation_family"],
+            primary_motion=mapping["primary_motion"],
+            secondary_motion=mapping.get("secondary_motion"),
+            environment_motion=mapping.get("environment_motion"),
+            movement_direction=movement_direction,
+            loop_behavior=loop_behavior,
+            frame_sequence=mapping.get("frame_sequence"),
+        )
+
+
+@dataclass(frozen=True)
 class SpriteAsset:
     schema_version: str
     song: SongInfo
@@ -246,6 +321,7 @@ class SpriteAsset:
     frames: tuple[AuthoredFrame, ...] = ()
     provenance: tuple[ProvenanceEntry, ...] = ()
     notes: str | None = None
+    design: DesignMetadata | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -266,6 +342,8 @@ class SpriteAsset:
             payload["provenance"] = [entry.to_dict() for entry in self.provenance]
         if self.notes:
             payload["notes"] = self.notes
+        if self.design is not None:
+            payload["design"] = self.design.to_dict()
         return payload
 
     def to_json(self) -> str:
@@ -290,6 +368,7 @@ class SpriteAsset:
                 "frames",
                 "provenance",
                 "notes",
+                "design",
             },
             "asset",
         )
@@ -360,6 +439,9 @@ class SpriteAsset:
         if notes is not None and not isinstance(notes, str):
             raise ContractError("asset.notes must be a string or null")
 
+        design_raw = mapping.get("design")
+        design = DesignMetadata.from_dict(design_raw, "design") if design_raw is not None else None
+
         return cls(
             schema_version=schema_version,
             song=SongInfo.from_dict(mapping["song"]),
@@ -375,6 +457,7 @@ class SpriteAsset:
             frames=frames,
             provenance=provenance,
             notes=notes,
+            design=design,
         )
 
     @classmethod

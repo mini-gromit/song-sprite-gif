@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import Sequence
 
 from ..context import SongContext
+from ..diversity import AnimationProfile
 from ..models import SpriteAsset
 
 
@@ -14,6 +16,7 @@ class AuthoringRequest:
     """Everything an authoring strategy needs to produce a sprite asset."""
 
     context: SongContext
+    recent: Sequence[AnimationProfile] = ()
 
 
 class AuthoringStrategy(ABC):

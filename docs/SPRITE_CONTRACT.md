@@ -1,6 +1,6 @@
 # Sprite Contract Reference
 
-This document describes schema version `1.1` of the shared sprite asset contract, its animation parameters, validation rules, and output guarantees. Schema `1.0` assets remain readable and renderable. `docs/ARCHITECTURE.md` is the high-level architecture and `docs/VISUAL_GUIDE.md` covers the visual standard.
+This document describes schema version `1.2` of the shared sprite asset contract, its animation parameters, design metadata, validation rules, and output guarantees. Schema `1.0` and `1.1` assets remain readable, valid, and renderable; schema `1.2` adds optional `design` metadata. `docs/ARCHITECTURE.md` is the high-level architecture and `docs/VISUAL_GUIDE.md` covers the visual standard.
 
 ## Asset location and lifecycle
 
@@ -10,11 +10,11 @@ This document describes schema version `1.1` of the shared sprite asset contract
 - Song identity for lookup is normalized (Unicode NFKC, case-folded, punctuation collapsed). A song with no artist is a different identity from the same title with an artist.
 - Approval validates first, then writes atomically. An existing approved sprite raises `AssetExistsError` unless `replace=True` / `--replace` is given explicitly. There is no automatic regeneration of approved artwork.
 
-## JSON schema (version 1.1)
+## JSON schema (version 1.2)
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `schema_version` | string | `"1.1"` for new assets; `"1.0"` remains supported. Unknown versions fail validation. |
+| `schema_version` | string | `"1.2"` for new assets; `"1.0"`/`"1.1"` remain supported. Unknown versions fail validation. |
 | `song` | object | `title` (required, non-empty) and optional `artist` (non-empty if present). Unknown fields are rejected. |
 | `authoring_strategy` | string | `"ai_assisted"` or `"deterministic"`. |
 | `visual_subject` | string | Non-empty description of the single chosen subject. |
@@ -27,14 +27,24 @@ This document describes schema version `1.1` of the shared sprite asset contract
 | `frames` | array | Optional; only for `type: "authored"`. Each entry is `{"name": string, "grid": array of strings}`. Each frame is a full-canvas pose. |
 | `provenance` | array | Optional. Entries are `{"type": "verified" | "interpretation", "note": string, "source"?: string}`. |
 | `notes` | string | Optional authoring notes (timing, design intent, restrictions). |
+| `design` | object | Optional on schema **1.2 only**. Structured design/animation profile used for diversity evaluation: `subject_category` (enum), `animation_family` (enum), `primary_motion` (snake_case token), optional `secondary_motion`, optional `environment_motion`, `movement_direction` (enum), `loop_behavior` (enum), optional `frame_sequence` (string ≤240). Unknown fields rejected. |
 
-Parsing rejects missing required fields, unknown fields, and wrong primitive types with a `ContractError` naming the offending location.
+Parsing rejects missing required fields, unknown fields, and wrong primitive types with a `ContractError` naming the offending location. `design` is rejected on schema `1.0`/`1.1` with validation code `design_schema_version`.
 
-### Version 1.0 compatibility
+### Schema version compatibility
 
-- `1.0` assets have no `frame_durations_ms`; every frame uses the uniform `frame_duration_ms`. They validate and render unchanged.
-- All existing approved `1.0` examples (including 32x32 legacy assets) remain valid and reusable.
-- New assets, including deterministic ones, are authored with schema `1.1`.
+- `1.0` assets have no `frame_durations_ms` or `design`; every frame uses the uniform `frame_duration_ms`. They validate and render unchanged.
+- `1.1` assets have no `design`. They validate and render unchanged; diversity profiling infers a coarse profile from animation type/subject.
+- `1.2` is the current authoring version. `design` is optional (plain image imports may omit it), but deterministic motifs and concept-driven AI candidates include it.
+- Existing approved assets (including legacy 32x32 and library sprites) remain valid and reusable; no automatic migration occurs.
+
+### Design vocabulary (`taxonomy.py`)
+
+- `subject_category`: `character`, `animal`, `creature`, `plant`, `object`, `vehicle`, `food`, `nature`, `celestial`, `weather`, `place`, `environment`, `symbol`.
+- `animation_family`: `locomotion`, `dance`, `gesture`, `expression`, `growth_bloom`, `transform`, `environment`, `rotation`, `rhythm`, `ambient`, `static` (`static` is used by inference for no-animation assets).
+- `movement_direction`: `none`, `left`, `right`, `up`, `down`, `up_left`, `up_right`, `down_left`, `down_right`, `inward`, `outward`, `clockwise`, `counterclockwise`, `vertical`, `horizontal`.
+- `loop_behavior`: `seamless`, `hold_and_beat`, `ping_pong`, `cycle`.
+- Motion tokens: lower-case snake_case, 2–40 characters (`^[a-z][a-z0-9_]{1,39}$`). Decorative motions (sparkle/twinkle/glitter/particle/glint/fleck) are classified for diversity reporting.
 
 ## Artwork rules
 
@@ -76,39 +86,45 @@ For any animation type, every generated/saved frame must keep the 1px transparen
 }
 ```
 
-In this example (Here Comes the Sun), the resting glow holds for 620 ms, a quick shimmer and wink follow, and the loop lasts 1120 ms in total. The GIF stores each frame with its own verified delay.
+The GIF stores each frame with its own verified delay.
 
-## Deterministic authoring
+## Deterministic authoring (M8)
 
-- `DeterministicAuthoring` implements the same `AuthoringStrategy` interface as `AIAssistedAuthoring` and returns a complete `SpriteAsset`.
-- `plan_deterministic` selects a curated native-16x16 template from whole words in the title:
-  - `tiger` -> `tiger` (16x16, authored glare/blink, durations 820/70/130/70 ms)
-  - `star`, `twinkle`, `lullaby` (and plural `stars`) -> `star` (16x16, procedural sparkle, 8 frames, 140 ms)
-  - `sun`, `sunrise`, `sunshine` (and plural `suns`) -> `sun` (16x16, authored glow/shimmer/wink, durations 620/110/280/110 ms)
-  - `sea`, `ocean`, `fish`, `underwater`, `mermaid`, `coral` (and plurals) -> `fish` (16x16, authored tail-center/up/center/down, durations 240/110/100/110 ms)
-  - otherwise `note` (16x16 sparkling eighth note, 8 procedural sparkle frames, durations 360/110/110/110 ms per half), with confidence `medium`
-- Templates are built with strict pixel helpers that raise `DrawingError` instead of clipping; the star is a hand-tuned curated grid. Deterministic authoring is a pure function of the resolved context. No randomness is used.
-- Legacy approved deterministic assets authored before the 16x16 standard remain untouched and reusable; regenerating the same song with the current template produces the new native-16x16 design.
+- **Motif library (`motifs/`):** 31 curated native-16×16 motifs: 5 legacy templates (`tiger`, `star`, `sun`, `fish`, `note`, still available through `templates.build_template`) plus 26 new subjects with authored poses, palettes, composition/palette notes and `design` metadata:
+  - sky/weather: `sunrise`, `cloud_sun`, `moon`, `shooting_star`, `rainbow`
+  - animals: `whale`, `bird`, `owl`, `butterfly`, `duck`
+  - plants/water: `flower`, `water_lily`, `wave`
+  - characters/creatures: `dancer`, `skeleton`, `ghost`, `robot`
+  - objects/vehicles/places: `guitar`, `rocket`, `tractor`, `gem`, `candle`, `lighthouse`, `disco_ball`, `boombox`, `heart`
+- **Planner (`planner.py`):** `plan_deterministic(context, recent=())` scores motifs using title phrases (strongest), title keywords (whole token, plural-aware, earlier words weighted), curated offline catalog direction/candidate concepts (generic musical words ignored in prose), then applies diversity penalties from recent `AnimationProfile`s: −20 same primary motion, −10 same family, −8 same category, −4 same secondary motion, −18 same motif/title. Penalties only break close matches among already-matching candidates; a strong title match is never displaced. When nothing matches, a neutral fallback is picked from `boombox`, `disco_ball`, `shooting_star`, `rainbow` preferring least-used profiles (`confidence: low`); the old fixed sparkling `note` fallback is gone (the `note` motif remains available for explicit note titles).
+- **Plan output:** `DeterministicPlan` carries `template_id` (= `motif_id`), `animation`, `rationale`, `confidence`, `matched_keyword`, `matched_phrase`, `concept` (valid `sprite_concept.v2` dict), `diversity_penalty`, `alternatives`, `score`.
+- **`DeterministicAuthoring`:** returns a schema 1.2 `SpriteAsset` with motif palette/grid/frames/animation, `design`, context provenance plus a deterministic-selection interpretation note. It accepts `AuthoringRequest(context, recent)`.
+- Deterministic authoring is a pure function of context + recent history; no randomness.
 
-## AI-assisted authoring workflow
+## Concepts, prompts, and optional AI (`sprite_concept.v2`)
 
-`AIAssistedAuthoring.author()` deliberately raises `AuthoringUnavailableError` with step-by-step guidance, because Python does not invoke AI models at runtime. The workflow is:
-
-1. `song-sprite context "Title" --artist "Artist" [--metadata cached.json] [--json]`
-2. Coding agent authors one complete native-16x16 sprite JSON at `output/staging/<asset-id>/sprite.json`, following `skills/pixel-art-authoring/SKILL.md` and `skills/pixel-motion-renderer/SKILL.md`. Decide the action first; use authored poses with `frame_durations_ms` when the subject changes shape.
-3. `song-sprite validate <path>`
-4. `song-sprite preview <path>` and inspect the native 16x16 GIF/preview plus `preview.png` and `frames.png`.
-5. `song-sprite approve <path>` (add `--replace` only with explicit permission).
-6. `song-sprite generate "Title" --artist "Artist"` reuses the approved asset and renders outputs.
-
-Calling `generate` with the default AI strategy and no approved asset exits with status 1 and prints the same workflow (including the staging path). It does not fall back silently to deterministic artwork.
+- **Concept schema (`concepts.py`):** `sprite_concept.v2` fields: `visual_subject`, `action`, `subject_category`, `composition`, `palette`, `animation_family`, `primary_motion`, `secondary_motion`, `environment`, `movement_direction`, `frame_sequence`, `loop_behavior`, `visual_constraints`, `rationale`, `confidence`, `provenance`. `prompts.validate_concept` accepts both v2 and legacy v1 objects (which are upgraded with deterministic keyword heuristics); explicit v2 enum/token violations raise `ValueError`. Motion tokens are normalised to snake_case.
+- **Prompts:** `song_interpretation.v2` (schema `sprite_concept.v2`), `sprite_image_prompt.v2` (tiny animated sprite prompt), `sprite_pose_sheet_prompt.v1` (2×2 grid for 4 frames, strip otherwise). Versions participate in studio AI cache keys.
+- **AI candidate modes (`ai.generate_candidate_sprite`):**
+  - `concept` (default): one image → deterministic 16×16 ingestion → 4 authored poses synthesised from the concept’s family/motion (dance step, flip/spin, bounce/stride, floating arc, grow/settle, pulse) with distinct adjacent frames and loop seam.
+  - `pose_sheet`: one image of 4 equal panels (2×2 grid; strip for other counts) → cells split, shared palette, normalised scale/centring → authored frames.
+  - `static`: one image → static `animation.type="none"` sprite.
+- **Raster ingestion (`ingest.py`):** real alpha or border-connected background removal (preserves inner matching colours), subject bounding-box crop and 12×12 safe-box fit, 4× supersampled majority-vote flat colour cells, ≤`max_colors` deterministic median-cut palette, isolated-pixel cleanup, 1 px transparent border. Input: PNG/JPEG/WebP/GIF/BMP up to 10 MB-equivalent bounds (8192 px side, 20M pixels). Deterministic for identical input/options.
+- **Coding-agent workflow:** `AIAssistedAuthoring.author()` still raises `AuthoringUnavailableError` with step-by-step guidance (`context` → author `output/staging/<asset-id>/sprite.json` → `validate` → `preview` → `approve` → `generate`). `generate` with AI strategy and no approved asset fails rather than silently falling back to deterministic.
+- `preview_file` / `song-sprite preview` now also writes a verified `preview.gif` (candidate animation preview) beside `preview.png` and `frames.png`; it is never stored in the approved library.
 
 ## Song context
 
-- The offline catalog lives in `src/song_sprite_gif/data/song_catalog.json` and covers 58 example songs: all 49 tracks of the full playlist (`fixtures/playlist_all_49.json`) plus the earlier examples not on that playlist. Each entry separates verified associations (with source strings) from creative interpretations, and provides candidate concepts, a recommended direction including an action, rationale, confidence, and sources.
+- The offline catalog lives in `src/song_sprite_gif/data/song_catalog.json` and covers 58 example songs: all 49 tracks of the full playlist (`fixtures/playlist_all_49.json`) plus earlier examples. Each entry separates verified associations (with source strings) from creative interpretations, and provides candidate concepts, a recommended direction including an action, rationale, confidence, and sources.
 - A catalog entry only matches when the normalized title matches and either the artist is unspecified or matches. An artist mismatch produces an honest low-confidence fallback with no borrowed associations.
-- Unknown songs fall back to title-literal concepts plus a genre-neutral musical emblem, confidence `low`, and no verified facts.
-- `--metadata FILE` merges cached research: allowed keys are `title`, `artist`, `verified_associations` (`[{"note", "source"?}]`), `interpretations`, `candidate_concepts`, `recommended_direction`, `rationale`, `confidence`, and `sources`. Title/artist mismatches and malformed fields raise `ContextError`. Missing or invalid files fail gracefully with clear errors. No network access is performed anywhere.
+- Unknown songs fall back to title-literal concepts plus genre-neutral musical emblems, confidence `low`, and no verified facts.
+- `--metadata FILE` merges cached research: allowed keys are `title`, `artist`, `verified_associations` (`[{"note", "source"?}]`), `interpretations`, `candidate_concepts`, `recommended_direction`, `rationale`, `confidence`, and `sources`. Title/artist mismatches and malformed fields raise `ContextError`. Missing or invalid files fail gracefully. No network access is performed.
+
+## Animation diversity (`diversity.py`, `song-sprite diversity`)
+
+- `profile_for_asset(asset, key=None)` produces an `AnimationProfile`: key/title/artist, subject category, animation family, primary/secondary/environment motion, direction, loop behaviour, animation type, frame count, cycle duration, decorative flag, and source (`design` or `inferred`).
+- `evaluate_diversity(profiles)` reports total, distributions, unique counts, decorative share, normalised family/primary-motion entropy, repeated motions/families, warnings (low family variety, low distinct motions, >30% decorative, dominant motion >40%, dominant category >60%), and records.
+- CLI: `song-sprite diversity [PATH …] [--json]` accepts sprite files/directories (default: approved library). `song-sprite author`/`generate` accept repeatable `--history PATH` to seed diversity-aware planning. `batch` feeds newly authored deterministic profiles into later songs in the same batch.
 
 ## Quality metrics (advisory, separate from validation)
 
@@ -117,7 +133,10 @@ Calling `generate` with the default AI strategy and no approved asset exits with
 - `opaque_colors`: distinct opaque RGBA values used across the base grid and all authored frames.
 - `occupancy`: opaque pixel ratio of the base grid.
 - `bounding_box` and `margins` of the base artwork.
-- Findings: fewer than 5 or more than 12 used colors, occupancy below 20% or above 80%, artwork touching the canvas edge, and duplicated palette RGBA values.
+- `isolated_pixels`: opaque pixels with zero opaque 4-neighbours (base grid).
+- `frame_change_ratios`: changed-pixel ratio for each adjacent frame pair plus the loop seam (generated frames).
+- `static_adjacent_frames`, `loop_seam_change`, `loop_seam_static`.
+- Findings: fewer than 5 or more than 12 used colors, occupancy below 20% or above 80%, artwork touching the canvas edge, duplicated palette RGBA values, >6 isolated pixels, and (for authored animations) identical adjacent frames or a static loop seam.
 
 The CLI prints these metrics on `validate`, `preview`, and `approve`, and records them in every manifest. Passing validation does not replace inspecting native-size output, the enlarged preview, and the frame sheet.
 
@@ -129,10 +148,17 @@ The CLI prints these metrics on `validate`, `preview`, and `approve`, and record
 - Save options: format `GIF`, `save_all=True`, `loop=0`, `transparency=0`, `disposal=2`, `optimize=False`, `background=0`, `duration=[per-frame durations]`.
 - After writing, the renderer reopens the saved file and verifies: GIF format, dimensions, frame count, infinite loop (`loop == 0`), first-frame transparency index 0, palette slot 0, each frame's duration against `frame_durations_ms`, disposal method 2 on every frame, and exact RGBA pixel equality for every frame against the expected frames. Any mismatch raises `RenderingError`.
 - Previews: `preview.png` is the first frame enlarged by `scale` (default 8, 1-32 allowed) with nearest-neighbor scaling over a checkerboard. The contact sheet (`*_frames.png` / `frames.png`) tiles every frame at the same scale with up to 4 columns.
-- The manifest (`manifest.json`) is deterministic JSON with renderer version, asset metadata, `asset_reused`, GIF details (`sha256`, size, dimensions, frame count, `frame_duration_ms`, `frame_durations_ms`, `cycle_duration_ms`, loop, transparency, disposal, verification flags), preview/contact-sheet details, animation configuration, and quality metrics. It contains no timestamps. Repeated renders of the same asset produce byte-identical GIF, preview, contact sheet, and manifest files.
+- The manifest (`manifest.json`) is deterministic JSON with renderer version (0.2.0), asset metadata, `asset_reused`, GIF details (`sha256`, size, dimensions, frame count, `frame_duration_ms`, `frame_durations_ms`, `cycle_duration_ms`, loop, transparency, disposal, verification flags), preview/contact-sheet details, animation configuration, `design` metadata (or null), and extended quality metrics. It contains no timestamps. Repeated renders of the same asset produce byte-identical GIF, preview, contact sheet, and manifest files.
 
 ## CLI exit behavior
 
 - Exit 0 on success.
-- Exit 1 for validation, contract, context, authoring, storage, rendering, or batch failures (batch commands fail at the end if any song failed, while still writing the batch manifest).
+- Exit 1 for validation, contract, context, authoring, storage, rendering, diversity path, or batch failures (batch commands fail at the end if any song failed, while still writing the batch manifest).
 - Exit 2 for argparse usage errors. Errors are printed to stderr with specific messages.
+
+## M8 benchmark and pipeline docs (studio repository)
+
+- `../yoto-studio/docs/M8_ARTWORK_QUALITY_ASSESSMENT.md`
+- `../yoto-studio/docs/M8_ARTWORK_PIPELINE.md`
+- `../yoto-studio/docs/M8_BENCHMARK_RESULTS.md`
+- Benchmark fixture: `fixtures/m8_benchmark_songs.json`; generator: `scripts/m8_benchmark.py` (writes gitignored `output/m8_benchmark/after/`).

@@ -33,7 +33,9 @@ This is a **source-only repository**: it tracks the CLI, authoring workflow, tes
 - Native **16x16** pixel-art icons designed for the small canvas, never downscaled from larger drawings.
 - Subject-specific motion: blinking owl, flickering candle flame, flapping butterfly wings, a sun that shimmers and winks, a gold coin flipping out of a denim pocket, a skull whose jaw chatters over crossed bones.
 - Two interchangeable authoring strategies behind one interface: **AI-assisted** (primary) and **deterministic**.
-- One shared, versioned sprite asset contract (schema 1.1; legacy 1.0 assets stay valid and renderable).
+- One shared, versioned sprite asset contract (schema 1.2 with structured `design` metadata; legacy 1.0/1.1 assets stay valid and renderable).
+- A curated library of 31 native 16x16 motifs with authored poses and a diversity-aware planner (title phrases, curated offline song context, and recent-artwork profiles), so unrelated songs no longer collapse to a sparkling-note fallback.
+- Animation diversity metadata and evaluation (`song-sprite diversity`): subject category, animation family, primary/secondary/environment motion, loop behavior, decorative-motion share, and entropy warnings.
 - Authored multi-frame poses with natural per-frame timing (`frame_durations_ms`) for resting holds and quick action beats.
 - Approved artwork is stored permanently and never overwritten silently (`--replace` is required, and only with explicit permission).
 - Transparent GIFs are reopened and verified frame by frame after saving.
@@ -234,9 +236,11 @@ The benchmark demonstrates the project's visual standard at native 16x16. Each i
 
 The approved artwork is stored locally in `assets/sprites/` (gitignored); the song list is `fixtures/benchmark_songs.json`. See [docs/VISUAL_GUIDE.md](docs/VISUAL_GUIDE.md) for the reference study and repeatable quality criteria.
 
+**M8 16-song diversity benchmark:** `fixtures/m8_benchmark_songs.json` + `python scripts/m8_benchmark.py` generates actual animated GIFs, a contact sheet, a local preview gallery, and a structured diversity report under gitignored `output/m8_benchmark/after/`. Before M8, 14 of these 16 songs produced the identical sparkling eighth note; after M8 they produce 16 distinct primary motions across 8 animation families and 9 subject categories with 6% decorative motion. Full results are in `../yoto-studio/docs/M8_BENCHMARK_RESULTS.md`.
+
 ## Authoring a new song
 
-AI-assisted authoring is the primary strategy. Python never calls an AI model at runtime: the coding agent authors one complete sprite, and Python validates, previews, stores, and renders it. Read `skills/song-context-resolver/SKILL.md`, `skills/pixel-art-authoring/SKILL.md`, and `skills/pixel-motion-renderer/SKILL.md` before starting.
+AI-assisted authoring is the primary strategy for bespoke designs. Two runtime paths exist: optional provider adapters (used by hosts such as Yoto Studio) and the coding-agent workflow, where the agent authors one complete sprite and Python validates, previews, stores, and renders it. Read `skills/song-context-resolver/SKILL.md`, `skills/pixel-art-authoring/SKILL.md`, and `skills/pixel-motion-renderer/SKILL.md` before starting the agent workflow.
 
 1. **Resolve context** (offline catalog plus optional cached research JSON):
 
@@ -247,7 +251,7 @@ AI-assisted authoring is the primary strategy. Python never calls an AI model at
 
 2. **Check the library first.** Approved artwork is always reused. If `song-sprite generate "Song Title" --artist "Artist"` finds no approved sprite, it exits with instructions instead of fabricating artwork.
 
-3. **Author one design.** Pick one strong visual subject and one clear action it can perform at 16x16, then write a complete schema-1.1 sprite JSON to:
+3. **Author one design.** Pick one strong visual subject and one meaningful action it can perform at 16x16 (and, for schema 1.2 assets, a structured `design` profile), then write a complete sprite JSON to:
 
    ```text
    output/staging/<asset-id>/sprite.json
@@ -293,49 +297,54 @@ Cached research can be supplied with `--metadata file.json` to `context`, `autho
 
 ## Deterministic authoring
 
-The deterministic strategy implements the same authoring interface using curated native-16x16 templates and authored frames:
+The deterministic strategy implements the same authoring interface using a curated library of **31 native 16x16 motifs** (five legacy templates plus 26 new subjects) with authored poses and `design` metadata:
 
 ```bash
 song-sprite author "Here Comes the Sun" --artist "The Beatles"
 song-sprite generate "Here Comes the Sun" --artist "The Beatles" --strategy deterministic
+song-sprite author "Thriller" --artist "Michael Jackson" --history assets/sprites
+song-sprite diversity assets/sprites
 ```
 
 - `author --strategy deterministic` writes a staged JSON file for inspection and approval.
 - `generate --strategy deterministic` authors, validates, approves, and renders in one step when no approved sprite exists for the song.
 - If an approved sprite already exists for the song, it is reused no matter which strategy authored it. Use `author` followed by `approve --replace` only with explicit permission to replace approved artwork.
+- `--history PATH` (repeatable) and `batch` feed profiles of recent artwork into diversity-aware selection. Deep penalties are applied only when breaking close matches; a strong title match is never displaced. When nothing matches, a neutral emblem is picked from `boombox`/`disco_ball`/`shooting_star`/`rainbow` instead of a fixed sparkle note.
 
-Templates are selected from literal title keywords: tiger, star, sun, and sea/ocean/fish match the `tiger`, `star`, `sun`, and `fish` icons; any other title falls back to a sparkling eighth note.
+| Group | Motifs (primary motion) |
+| --- | --- |
+| Sky / celestial / weather | sunrise (sun_rise), cloud_sun (cloud_drift), moon (moon_sway), shooting_star (streak_dash), rainbow (cloud_drift), sun (ray_shimmer), star (twinkle) |
+| Animals | whale (tail_paddle), bird (wing_flap), owl (glance_blink), butterfly (wing_flap), duck (paddle_ripple), tiger (glare_blink), fish (tail_swim) |
+| Plants / water | flower (bloom_open), water_lily (petal_open), wave (wave_roll) |
+| Characters / creatures | dancer (shuffle_step), skeleton (bone_rattle), ghost (float_bob), robot (arm_wave) |
+| Objects / vehicles / places | guitar (string_strum), rocket (blast_off), tractor (wheel_turn), gem (facet_spin), candle (flame_flicker), lighthouse (beam_sweep), disco_ball (ball_spin), boombox (speaker_pump), heart (heartbeat), note (twinkle) |
 
-| Template | Canvas | Animation | Timing (ms) |
-| --- | --- | --- | --- |
-| tiger | 16x16 | Authored glare, half-blink, closed, half-open | 820, 70, 130, 70 |
-| star | 16x16 | Procedural sparkle, 8 frames | 140 each |
-| sun | 16x16 | Authored glow, shimmer, wink, wink-glow | 620, 110, 280, 110 |
-| fish | 16x16 | Authored tail-center, up, center, down | 240, 110, 100, 110 |
-| note | 16x16 | Procedural sparkle around a violet eighth note, 8 frames | 360, 110, 110, 110 per half |
+Legacy `templates.build_template("tiger"|"star"|"sun"|"fish"|"note")` remains supported for compatibility.
 
 ## Optional AI providers and image ingestion
 
 The engine ships optional, provider-independent adapters for hosts such as Yoto Studio. They use plain HTTP through the standard library (no vendor SDK) and are never imported by validation, animation, rendering, or storage:
 
 - `song_sprite_gif.providers` - `OpenAICompatibleTextProvider`, `OllamaTextProvider` (local), `OpenAICompatibleImageProvider`, factories, structured `ProviderError` codes, and rough cost estimates. `interpret_song` and `generate_candidate_sprite` live in `song_sprite_gif.ai`.
-- `song_sprite_gif.prompts` - versioned prompt templates (`song_interpretation.v1`, `sprite_image_prompt.v1`) and the compact `sprite_concept.v1` output schema with validation.
-- `song_sprite_gif.ingest` - deterministic conversion of a raster image (AI-generated or user-supplied) into a native 16x16 sprite candidate: background removal, 16x16 area sampling, palette reduction to at most 12 colors, and a 1px transparent border. The result still goes through validation, preview, and explicit approval. Images are bounded at 8192 px per side and 20,000,000 pixels before decoding pixels; undersized/truncated/large inputs raise `IngestError`. Provider HTTP responses are capped (10 MB JSON, 20 MB images) and image URLs must be http(s).
+- `song_sprite_gif.prompts` / `song_sprite_gif.concepts` - versioned prompts and schemas: `song_interpretation.v2` → `sprite_concept.v2` (subject, action, category, composition, palette, animation family, primary/secondary/environment motions, direction, frame sequence, loop behavior, constraints, rationale, confidence, provenance), `sprite_image_prompt.v2`, and `sprite_pose_sheet_prompt.v1`. Legacy `sprite_concept.v1` replies are accepted and upgraded deterministically.
+- `song_sprite_gif.ai.generate_candidate_sprite(..., animation_mode=...)` supports one-image generation in three modes: `concept` (default; deterministic concept-driven 4-pose animation), `pose_sheet` (one 2x2 or strip sheet → shared-palette authored frames), and `static` (explicit legacy behaviour). One provider call per candidate.
+- `song_sprite_gif.ingest` - improved deterministic conversion of a raster image (AI-generated or user-supplied) into a native 16x16 sprite candidate: border-connected background removal when no real alpha exists (preserves matching interior details), subject cropping/centring in a 12x12 safe box, 4x supersampled majority-vote flat palette cells (at most 12 colors), speck cleanup, and a 1px transparent border. `ingest_pose_sheet_bytes` converts multi-pose sheets. Images are bounded at 8192 px per side and 20,000,000 pixels before decoding pixels; undersized/truncated/large inputs raise `IngestError`. Provider HTTP responses are capped (10 MB JSON, 20 MB images) and image URLs must be http(s).
 
-AI remains optional: all CLI commands work offline without any provider configured, and approved artwork is never regenerated automatically. Offline tests cover the adapters with a stubbed transport (`tests/test_ai_providers.py`).
+AI remains optional: all CLI commands work offline without any provider configured, and approved artwork is never regenerated automatically. Offline tests cover the adapters with a stubbed transport (`tests/test_ai_providers.py`, `tests/test_m8.py`).
 
 ## Command reference
 
 | Command | Purpose |
 | --- | --- |
 | `song-sprite context TITLE [--artist A] [--metadata F] [--json]` | Resolve offline song context. |
-| `song-sprite author TITLE [--artist A] [--strategy deterministic] [--out F]` | Stage a deterministic sprite JSON file. |
+| `song-sprite author TITLE [--artist A] [--strategy deterministic] [--out F] [--history PATH]` | Stage a deterministic sprite JSON file (diversity-aware). |
 | `song-sprite validate ASSET [--max-colors N] [--json]` | Technical validation plus advisory quality metrics. |
-| `song-sprite preview ASSET [--out DIR] [--scale N]` | Validate and render an enlarged preview and all-frame contact sheet. |
+| `song-sprite preview ASSET [--out DIR] [--scale N]` | Validate and render an enlarged preview, all-frame contact sheet, and verified candidate preview GIF. |
 | `song-sprite approve ASSET [--replace]` | Validate and permanently store approved artwork. |
-| `song-sprite generate TITLE [--artist A] [--strategy ai_assisted\|deterministic] [--out DIR] [--scale N] [--json]` | Reuse an approved asset (or deterministically author one), then render GIF, previews, and manifest. |
+| `song-sprite generate TITLE [--artist A] [--strategy ai_assisted\|deterministic] [--out DIR] [--scale N] [--history PATH] [--json]` | Reuse an approved asset (or deterministically author one), then render GIF, previews, and manifest. |
 | `song-sprite batch SONGS.json [--strategy ...] [--out DIR] [--scale N]` | Render a JSON list of songs and write `batch_manifest.json`. |
 | `song-sprite list [--json]` | List approved sprites in the library. |
+| `song-sprite diversity [PATH ...] [--json]` | Evaluate animation/subject diversity for sprite files or libraries (default: approved library). |
 | `python scripts/export_final_gifs.py [--fixture F] [--batch-dir D] [--out DIR]` | Copy rendered playlist GIFs into one ordered, readable folder. |
 
 Global option `--assets-dir DIR` (placed **before** the command) points at a different approved asset library; the default is `assets/sprites`.
@@ -346,28 +355,39 @@ The canonical asset is JSON built around a character grid and an explicit RGBA p
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "song": {"title": "Here Comes the Sun", "artist": "The Beatles"},
   "authoring_strategy": "deterministic",
-  "visual_subject": "Radiant golden sun with chunky coral rays, rosy cheeks, and a playful wink",
-  "source_rationale": "The song's title is taken literally as a beaming sun; authored rays and a wink give it warmth and personality.",
+  "visual_subject": "Golden sun rising over a banded ocean horizon with coral rays",
+  "source_rationale": "Literal sunrise imagery from the title.",
   "confidence": "high",
   "canvas": {"width": 16, "height": 16},
-  "palette": {"K": [76, 40, 44, 255], "Y": [255, 211, 78, 255], "R": [242, 104, 64, 255]},
+  "palette": {"Y": [255, 206, 74, 255], "B": [64, 148, 208, 255]},
   "grid": ["................", ".......RR.......", "..."],
   "animation": {
     "type": "authored",
-    "frame_count": 4,
-    "frame_duration_ms": 110,
-    "frame_durations_ms": [620, 110, 280, 110],
+    "frame_count": 5,
+    "frame_duration_ms": 100,
+    "frame_durations_ms": [140, 180, 460, 170, 170],
     "params": {}
   },
   "frames": [
-    {"name": "glow", "grid": ["..."]},
-    {"name": "shimmer", "grid": ["..."]},
-    {"name": "wink", "grid": ["..."]},
-    {"name": "wink-glow", "grid": ["..."]}
-  ]
+    {"name": "first-light", "grid": ["..."]},
+    {"name": "half-risen", "grid": ["..."]},
+    {"name": "full-rise", "grid": ["..."]},
+    {"name": "ray-shimmer", "grid": ["..."]},
+    {"name": "half-setting", "grid": ["..."]}
+  ],
+  "design": {
+    "subject_category": "environment",
+    "animation_family": "environment",
+    "primary_motion": "sun_rise",
+    "secondary_motion": "ray_shimmer",
+    "environment_motion": "ocean_waves",
+    "movement_direction": "up",
+    "loop_behavior": "ping_pong",
+    "frame_sequence": "first light -> half risen -> full rise -> ray shimmer -> half setting -> loop"
+  }
 }
 ```
 
@@ -376,6 +396,7 @@ The canonical asset is JSON built around a character grid and an explicit RGBA p
 - Artwork must keep a 1px transparent border on every side, including every authored frame and generated frame.
 - Native 16x16 is the default; target 5-12 opaque colors. The default hard limit is 12 (`--max-colors` changes it, up to 255).
 - `animation.frame_durations_ms` is optional; when omitted, every frame uses `frame_duration_ms`. Each duration is a multiple of 10 ms.
+- Schema 1.2 adds optional structured `design` metadata (`taxonomy.py` defines the controlled vocabulary); schema 1.0/1.1 assets remain valid without it.
 - Authored assets live alone at `assets/sprites/<asset-id>/sprite.json`; GIFs and previews never live there.
 
 See [docs/SPRITE_CONTRACT.md](docs/SPRITE_CONTRACT.md) for full validation rules, animation parameters, quality metrics, storage layout, and GIF verification details.
@@ -404,7 +425,7 @@ Every render reopens the saved GIF and checks, raising an error on any mismatch:
 
 The automated suite (`python -m pytest -q`) covers the contract and validation rules, all animation types, deterministic and AI-assisted authoring paths, song context and metadata merging, quality metrics, storage rules, service and CLI behavior, offline operation, renderer/GIF verification, the benchmark, the playlist slice, and the full 49-song playlist. The all-49 checks assert the approved asset set, playlist order, per-frame timing, transparent borders, distinct adjacent poses, catalog coverage, batch reuse/render results, and the export script.
 
-**With the local approved library present** (`assets/sprites/` populated), the last verified run was: **354 passed, 1 warning** (an unrelated third-party `anyio` deprecation notice). **On a fresh clone without `assets/sprites/`**, the asset-library tests in `tests/test_examples.py` are skipped automatically and the remaining tests pass; the library checks re-enable as soon as you copy an approved library into `assets/sprites/`.
+**With the local approved library present** (`assets/sprites/` populated), the last M8 verified run was: **396 passed** (`python -m pytest -q`). **On a fresh clone without `assets/sprites/`**, the asset-library tests in `tests/test_examples.py` are skipped automatically and the remaining tests pass; the library checks re-enable as soon as you copy an approved library into `assets/sprites/`.
 
 ## Project structure
 
@@ -412,11 +433,14 @@ The automated suite (`python -m pytest -q`) covers the contract and validation r
 assets/sprites/       LOCAL ONLY (gitignored): approved, reusable sprite assets, one folder per song
 docs/                 ARCHITECTURE.md, SPRITE_CONTRACT.md, VISUAL_GUIDE.md
 fixtures/             Offline song lists: playlist_all_49.json, playlist_slice_01.json,
-                      benchmark_songs.json, example_songs.json
+                      benchmark_songs.json, m8_benchmark_songs.json, example_songs.json
 scripts/              export_final_gifs.py - copy rendered playlist GIFs into one folder
+                      m8_benchmark.py - generate M8 GIFs, contact sheet, gallery, diversity report
 skills/               Specialized agent instructions (context resolver, pixel art, motion renderer)
-src/song_sprite_gif/  Application code: contract, context resolver, planner, authoring strategies,
-                      16x16 templates, validation, animation, renderer, storage, service, CLI
+src/song_sprite_gif/  Application code: contract + taxonomy + design metadata, context resolver,
+                      concepts v2, planner + diversity, motifs/ library (31 motifs), authoring
+                      strategies, ingestion (concept animation + pose sheets), AI prompts/providers,
+                      validation, quality, animation, renderer, storage, service, CLI
 tests/                Automated tests (pytest)
 output/               LOCAL ONLY (gitignored): generated GIFs, previews, staging, manifests, final_gifs
 ```
@@ -426,8 +450,9 @@ In a populated local library, the 58 approved assets break down as: four benchma
 ## Known limitations
 
 - Approved artwork is not distributed with the repository; a fresh clone has an empty library until you copy in `assets/sprites/` or author and approve sprites yourself.
-- AI-assisted authoring requires a coding agent working in the repository; Python intentionally cannot generate AI artwork on its own.
-- The deterministic planner matches whole title words only and has five curated templates.
+- Runtime AI is optional and off by default; hosted image generation has been verified with fake providers, not against a live paid model. Coding-agent authoring remains available for bespoke designs.
+- Deterministic art is a curated set of 31 motifs; songs outside the set that lack useful title/context cues choose a diversified neutral emblem. Legacy 1.0/1.1 assets have no declared design metadata and are profiled by coarser inference.
+- A manual pixel-grid editor is not included in this engine; candidates are refined by re-authoring, image ingestion, or editing sprite JSON before approval.
 - The offline catalog covers 58 songs; other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.
 - GIF frame delays must be multiples of 10 ms (GIF timing resolution), and artwork is limited to 255 opaque colors (254 when consecutive identical frames need a duplicate palette slot).
 - Quality metrics (occupancy, color count, margins) are advisory; visual quality still requires inspecting native-size and enlarged previews.

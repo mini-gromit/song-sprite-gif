@@ -5,6 +5,8 @@ description: Implement deterministic pixel-art animation, per-frame timing, tran
 
 # Pixel Motion Renderer
 
+> M8 update: animation intent is recorded in schema 1.2 `design` metadata and evaluated by `song-sprite diversity`. Prefer authored poses with meaningful shape/pose changes; keep decorative sparkle/twinkle as a secondary accent, not the primary motion. New deterministic motifs use 4–5 authored poses with per-frame timing and distinct adjacent frames/loop seams; `quality.py` reports static adjacent frames and loop-seam change.
+
 ## Purpose
 
 Turn approved 16x16 sprite assets into seamless, transparent animated GIFs whose motion communicates a clear action.

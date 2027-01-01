@@ -243,8 +243,10 @@ def test_author_stages_deterministic_assets_and_rejects_runtime_ai(service, tmp_
     assert (custom.asset.width, custom.asset.height) == (16, 16)
 
     preview = service.preview_file(staged.path, out_dir=tmp_path / "pv", scale=4)
-    assert preview.frame_count == 4
-    assert preview.frame_durations_ms == (620, 110, 280, 110)
+    assert preview.frame_count == 5
+    assert preview.frame_durations_ms == (140, 180, 460, 170, 170)
+    assert preview.gif_path is not None and preview.gif_path.is_file()
+    assert preview.gif_path.read_bytes()[:6] in (b"GIF87a", b"GIF89a")
     with Image.open(preview.preview_path) as image:
         assert image.size == (64, 64)
 

@@ -518,6 +518,7 @@ def _build_manifest(
             "resampling": "nearest",
         },
         "animation": asset.animation.to_dict(),
+        "design": asset.design.to_dict() if asset.design is not None else None,
         "quality": quality.to_dict(),
     }
 

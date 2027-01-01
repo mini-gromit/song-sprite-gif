@@ -5,6 +5,8 @@ description: Resolve song identity and useful visual context for 16x16 pixel-art
 
 # Song Context Resolver
 
+> M8 update: the deterministic planner (`planner.py`) uses this context plus recent artwork profiles to select one of 31 curated motifs with authored animation; offline `recommended_direction` and `candidate_concepts` are scored alongside title phrases/keywords. AI interpretation uses `song_interpretation.v2` / `sprite_concept.v2` (v1 concepts are upgraded deterministically).
+
 ## Purpose
 
 Identify useful, reliable visual context for a song using its title and optional artist.

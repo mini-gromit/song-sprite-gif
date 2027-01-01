@@ -43,9 +43,9 @@ Obtains useful song metadata and verified associations.
 
 ### Planner
 
-Selects a visual direction and animation approach.
+Selects a visual direction and animation approach. The deterministic planner (`planner.py`) combines title phrases/keywords, curated offline song direction/interpretations, and recent `AnimationProfile`s for diversity-aware tie-breaking and fallback selection. Concepts (`concepts.py`) carry structured animation guidance in `sprite_concept.v2`; `diversity.py` profiles assets (declared `design` metadata on schema 1.2 or inferred for legacy) and evaluates collection variety.
 
-Creative decisions may be AI-assisted. Stable selection and configuration logic should remain testable.
+Creative decisions may be AI-assisted. Stable selection and configuration logic remains testable.
 
 ### Authoring interface
 
@@ -55,19 +55,17 @@ Both strategies return the same asset structure.
 
 ### AI-assisted authoring
 
-Produces structured pixel artwork using the coding agent's creative capabilities.
-
-It must not introduce a mandatory runtime AI service.
+Two paths: optional runtime providers (`song_interpretation.v2` → `sprite_concept.v2` → image prompt/pose sheet → deterministic ingestion/animation) and the coding-agent workflow. Neither is mandatory; offline operation works fully without providers. Generated images are candidates only and pass through the same deterministic ingestion, validation, preview, and approval pipeline.
 
 Approved designs are saved and reused.
 
 ### Deterministic authoring
 
-Uses curated designs, reusable templates, and procedural drawing helpers.
+Uses the curated native 16×16 motif library (`motifs/`: 31 motifs with authored poses and design metadata), the diversity-aware planner, and strict pixel drawing helpers. The legacy five-template API remains supported. Deterministic authoring is a pure function of context + recent history.
 
-### Validator
+### Validator and quality metrics
 
-Checks asset dimensions, palette references, transparency, grid integrity, animation compatibility, and boundaries.
+Validation checks schema versions 1.0–1.2, asset dimensions, palette references, transparency, grid integrity, animation compatibility, boundaries, and `design` vocabulary (schema 1.2 only). Advisory `quality.py` metrics cover colour count, occupancy, margins, isolated pixels, frame-to-frame change, static adjacent frames, and loop-seam change; visual inspection remains mandatory.
 
 ### Animation engine
 
@@ -95,8 +93,9 @@ The initial contract should include:
 - palette
 - pixel grid
 - animation configuration
+- optional structured `design` metadata (schema 1.2)
 
-Support versioning and future migration.
+Schema 1.0/1.1 assets remain valid and renderable; new assets use schema 1.2. Each motif/concept also records composition/palette notes used to build concepts and documentation.
 
 The initial canonical representation is a character grid with explicit RGBA palette values.
 

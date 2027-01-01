@@ -64,11 +64,14 @@ def test_extract_json_object_tolerates_code_fences_and_prose():
 def test_prompts_are_compact_and_versioned():
     prompt = prompts.build_interpretation_prompt("Here Comes the Sun", "The Beatles", {"verified_associations": [{"note": "Abbey Road track"}], "recommended_direction": "A smiling sun"})
     assert "Here Comes the Sun" in prompt and "A smiling sun" in prompt
-    assert len(prompt) < 1200
-    assert prompts.PROMPT_VERSION == "song_interpretation.v1"
+    assert len(prompt) < 2200
+    assert prompts.PROMPT_VERSION == "song_interpretation.v2"
+    assert prompts.CONCEPT_SCHEMA_VERSION == "sprite_concept.v2"
     image_prompt = prompts.build_image_prompt(_concept(), max_colors=10)
     assert "16x16" in image_prompt and "10 flat opaque colors" in image_prompt
     assert prompts.CONCEPT_SCHEMA["required"][0] == "visual_subject"
+    sheet_prompt = prompts.build_pose_sheet_prompt(_concept(), frames=4, max_colors=10)
+    assert "2x2 grid" in sheet_prompt and "16x16" in sheet_prompt
 
 
 # --- provider adapters (transport monkeypatched; no network) ---------------
@@ -92,7 +95,7 @@ def test_openai_text_provider_parses_response_and_falls_back_without_json_mode(m
     result = ai.interpret_song(provider, "Here Comes the Sun", "The Beatles")
     assert result["concept"]["visual_subject"] == "A glowing sun with a face"
     assert result["input_tokens"] == 80 and result["output_tokens"] == 60
-    assert result["prompt_version"] == "song_interpretation.v1"
+    assert result["prompt_version"] == "song_interpretation.v2"
     assert len(calls) == 2  # tried json mode, fell back
     assert calls[1][0] == "https://example.invalid/v1/chat/completions"
     assert calls[1][2]["Authorization"] == "Bearer secret-key"
@@ -179,17 +182,24 @@ def test_generate_candidate_sprite_is_valid_deterministic_16x16(monkeypatch):
     assert asset.width == 16 and asset.height == 16
     assert asset.authoring_strategy == "ai_assisted"
     assert validate_asset(asset).is_valid
-    assert asset.animation.type == "none"
+    # Default mode: single image + deterministic concept-driven animation.
+    assert asset.animation.type == "authored" and asset.animation.frame_count == 4
+    assert asset.design is not None and asset.design.animation_family
+    assert len({frame.grid for frame in asset.frames}) >= 2
     # 1px transparent border on every side
-    assert all(ch == "." for ch in asset.grid[0] + asset.grid[-1])
-    assert all(row[0] == "." and row[-1] == "." for row in asset.grid)
+    for frame in asset.frames:
+        assert all(ch == "." for ch in frame.grid[0] + frame.grid[-1])
+        assert all(row[0] == "." and row[-1] == "." for row in frame.grid)
     assert 1 <= len(asset.palette) <= 12
-    assert metadata["prompt_version"] == "sprite_image_prompt.v1"
-    # deterministic: same image -> identical asset JSON
+    assert metadata["prompt_version"] == "sprite_image_prompt.v2"
+    assert metadata["animation_mode"] == "concept"
+    # static ingestion remains available and deterministic
+    static_asset = ingest.ingest_image_bytes(png, "Here Comes the Sun", "The Beatles", strategy="ai_assisted", notes=asset.notes)
+    assert static_asset.animation.type == "none"
     again = ingest.ingest_image_bytes(png, "Here Comes the Sun", "The Beatles", strategy="ai_assisted", notes=asset.notes)
-    assert again.to_json() == asset.to_json()
+    assert again.to_json() == static_asset.to_json()
     # round-trips through the contract
-    assert SpriteAsset.from_json(asset.to_json()).grid == asset.grid
+    assert SpriteAsset.from_json(asset.to_json()).frames == asset.frames
 
 
 def test_generate_candidate_sprite_rejects_unusable_images_and_bad_concepts(monkeypatch):

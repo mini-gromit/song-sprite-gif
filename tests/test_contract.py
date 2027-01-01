@@ -28,8 +28,8 @@ from support import BASE_GRID, make_asset, make_authored_asset
 
 
 def test_schema_version_and_strategies_are_exposed():
-    assert SCHEMA_VERSION == "1.1"
-    assert SUPPORTED_SCHEMA_VERSIONS == {"1.0", "1.1"}
+    assert SCHEMA_VERSION == "1.2"
+    assert SUPPORTED_SCHEMA_VERSIONS == {"1.0", "1.1", "1.2"}
     assert AUTHORING_STRATEGIES == {"ai_assisted", "deterministic"}
     assert DEFAULT_CANVAS_SIZE == 16
 
@@ -38,7 +38,7 @@ def test_asset_round_trips_through_json_with_all_optional_fields():
     asset = make_authored_asset()
     payload = asset.to_dict()
 
-    assert payload["schema_version"] == "1.1"
+    assert payload["schema_version"] == "1.2"
     assert payload["song"] == {"title": "Mini Song", "artist": "Test Artist"}
     assert payload["authoring_strategy"] == "ai_assisted"
     assert payload["confidence"] == "high"
@@ -247,6 +247,48 @@ def test_schema_1_0_assets_without_per_frame_durations_remain_supported():
     assert restored.animation.frame_durations_ms == ()
     assert restored.animation.effective_durations() == (100, 100, 100, 100)
     assert SpriteAsset.from_json(restored.to_json()) == restored
+
+
+def test_design_metadata_round_trips_and_requires_schema_1_2():
+    from song_sprite_gif.models import DesignMetadata
+
+    design = DesignMetadata(
+        subject_category="animal",
+        animation_family="locomotion",
+        primary_motion="wing_flap",
+        secondary_motion="wing_spot_glint",
+        environment_motion="cloud_drift",
+        movement_direction="right",
+        loop_behavior="seamless",
+        frame_sequence="open -> half -> folded -> half -> loop",
+    )
+    asset = make_authored_asset(design=design)
+    payload = asset.to_dict()
+    assert payload["design"]["animation_family"] == "locomotion"
+    assert payload["design"]["primary_motion"] == "wing_flap"
+    restored = SpriteAsset.from_json(asset.to_json())
+    assert restored.design == design
+
+    # Legacy schema versions may not carry structured design metadata.
+    legacy_payload = copy.deepcopy(payload)
+    legacy_payload["schema_version"] = "1.1"
+    from song_sprite_gif.validation import validate_asset
+
+    result = validate_asset(SpriteAsset.from_dict(legacy_payload))
+    assert "design_schema_version" in result.codes()
+
+    bad_design = copy.deepcopy(payload)
+    bad_design["design"]["subject_category"] = "not-a-category"
+    assert "design_category" in validate_asset(SpriteAsset.from_dict(bad_design)).codes()
+
+    bad_motion = copy.deepcopy(payload)
+    bad_motion["design"]["primary_motion"] = "Not A Token!"
+    assert "design_motion" in validate_asset(SpriteAsset.from_dict(bad_motion)).codes()
+
+    bad_fields = copy.deepcopy(payload)
+    bad_fields["design"]["extra"] = 1
+    with pytest.raises(ContractError, match="design has unknown field"):
+        SpriteAsset.from_dict(bad_fields)
 
 
 def test_optional_frame_durations_are_omitted_when_uniform():

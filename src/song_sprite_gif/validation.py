@@ -23,6 +23,15 @@ from .models import (
     TRANSPARENT,
     SpriteAsset,
 )
+from .taxonomy import (
+    ANIMATION_FAMILIES,
+    LOOP_BEHAVIORS,
+    MAX_FRAME_SEQUENCE,
+    MOVEMENT_DIRECTIONS,
+    SCHEMA_WITH_DESIGN,
+    SUBJECT_CATEGORIES,
+    is_valid_motion_token,
+)
 
 
 @dataclass(frozen=True)
@@ -111,6 +120,8 @@ def validate_asset(
             )
         )
 
+    _validate_design(asset, result)
+
     canvas_ok = _validate_canvas(asset, result)
     palette_ok = _validate_palette(asset, result)
     grid_shape_ok = canvas_ok and _check_grid_shape(asset, asset.grid, "grid", result)
@@ -162,6 +173,79 @@ def validate_asset(
             issues.append(ValidationIssue("animation", str(exc), "animation"))
 
     return result
+
+
+def _validate_design(asset: SpriteAsset, result: ValidationResult) -> None:
+    design = asset.design
+    if design is None:
+        return
+    issues = result.issues
+    if asset.schema_version != SCHEMA_WITH_DESIGN:
+        issues.append(
+            ValidationIssue(
+                "design_schema_version",
+                f"Structured design metadata requires schema_version '{SCHEMA_WITH_DESIGN}'.",
+                "design",
+            )
+        )
+    if design.subject_category not in SUBJECT_CATEGORIES:
+        issues.append(
+            ValidationIssue(
+                "design_category",
+                f"design.subject_category must be one of {sorted(SUBJECT_CATEGORIES)}.",
+                "design.subject_category",
+            )
+        )
+    if design.animation_family not in ANIMATION_FAMILIES:
+        issues.append(
+            ValidationIssue(
+                "design_animation_family",
+                f"design.animation_family must be one of {sorted(ANIMATION_FAMILIES)}.",
+                "design.animation_family",
+            )
+        )
+    for field_name in ("primary_motion", "secondary_motion", "environment_motion"):
+        value = getattr(design, field_name)
+        if field_name == "primary_motion" and not is_valid_motion_token(value):
+            issues.append(
+                ValidationIssue(
+                    "design_motion",
+                    "design.primary_motion must be a lower-case snake_case token (2-40 characters).",
+                    f"design.{field_name}",
+                )
+            )
+        elif value is not None and value != "" and not is_valid_motion_token(value):
+            issues.append(
+                ValidationIssue(
+                    "design_motion",
+                    f"design.{field_name} must be a lower-case snake_case token (2-40 characters).",
+                    f"design.{field_name}",
+                )
+            )
+    if design.movement_direction not in MOVEMENT_DIRECTIONS:
+        issues.append(
+            ValidationIssue(
+                "design_direction",
+                f"design.movement_direction must be one of {sorted(MOVEMENT_DIRECTIONS)}.",
+                "design.movement_direction",
+            )
+        )
+    if design.loop_behavior not in LOOP_BEHAVIORS:
+        issues.append(
+            ValidationIssue(
+                "design_loop",
+                f"design.loop_behavior must be one of {sorted(LOOP_BEHAVIORS)}.",
+                "design.loop_behavior",
+            )
+        )
+    if design.frame_sequence and len(design.frame_sequence) > MAX_FRAME_SEQUENCE:
+        issues.append(
+            ValidationIssue(
+                "design_frame_sequence",
+                f"design.frame_sequence is too long (max {MAX_FRAME_SEQUENCE} characters).",
+                "design.frame_sequence",
+            )
+        )
 
 
 def _validate_canvas(asset: SpriteAsset, result: ValidationResult) -> bool:

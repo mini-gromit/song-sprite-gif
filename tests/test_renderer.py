@@ -7,6 +7,8 @@ import json
 from dataclasses import replace
 
 import pytest
+
+from song_sprite_gif import __version__
 from PIL import Image
 
 from song_sprite_gif.animation import generate_frames
@@ -44,10 +46,10 @@ def test_render_outputs_and_manifest(mini_asset, tmp_path):
 
     manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
     assert manifest == result.manifest
-    assert manifest["renderer_version"] == "0.1.0"
+    assert manifest["renderer_version"] == __version__
     assert manifest["asset"] == {
         "id": "mini",
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "title": "Mini Song",
         "artist": "Test Artist",
         "authoring_strategy": "ai_assisted",

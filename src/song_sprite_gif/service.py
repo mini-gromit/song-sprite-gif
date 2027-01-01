@@ -13,6 +13,7 @@ from .animation import generate_frames
 from .authoring import AIAssistedAuthoring, AuthoringRequest, DeterministicAuthoring
 from .authoring.ai_assisted import workflow_guidance
 from .context import SongContext, SongContextResolver
+from .diversity import AnimationProfile
 from .errors import (
     AuthoringUnavailableError,
     BatchError,
@@ -36,6 +37,7 @@ from .renderer import (
     check_scale,
     render_asset_to_directory,
     write_contact_sheet_png,
+    write_gif,
     write_preview_png,
 )
 from .storage import AssetStore, StoredAsset
@@ -66,6 +68,7 @@ class PreviewResult:
     frame_count: int
     frame_duration_ms: int
     frame_durations_ms: tuple[int, ...]
+    gif_path: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -156,6 +159,7 @@ class SongSpriteService:
         out_path: str | Path | None = None,
         metadata_path: str | Path | None = None,
         max_opaque_colors: int = DEFAULT_MAX_OPAQUE_COLORS,
+        recent: tuple[AnimationProfile, ...] | list[AnimationProfile] = (),
     ) -> StagedAuthoring:
         """Author a sprite into a staging file (never into the approved library)."""
         strategy = self._check_strategy(strategy)
@@ -163,7 +167,7 @@ class SongSpriteService:
             raise AuthoringUnavailableError(workflow_guidance(title, artist))
 
         context = self.resolve_context(title, artist, metadata_path)
-        asset = self.deterministic.author(AuthoringRequest(context))
+        asset = self.deterministic.author(AuthoringRequest(context, tuple(recent)))
         result = validate_asset(asset, max_opaque_colors=max_opaque_colors)
         if not result.is_valid:
             raise ValidationError(result.issues)
@@ -204,8 +208,12 @@ class SongSpriteService:
         )
         preview_path = target_dir / "preview.png"
         sheet_path = target_dir / "frames.png"
+        gif_path = target_dir / "preview.gif"
         write_preview_png(frames_rgba[0], scale, preview_path)
         write_contact_sheet_png(frames_rgba, scale, sheet_path)
+        # Candidate animation preview: a real verified GIF, never stored in the
+        # approved library until explicit approval.
+        write_gif(asset, frames, gif_path, expected_rgba=frames_rgba)
         return PreviewResult(
             asset=asset,
             quality=quality,
@@ -215,6 +223,7 @@ class SongSpriteService:
             frame_count=len(frames),
             frame_duration_ms=asset.animation.frame_duration_ms,
             frame_durations_ms=tuple(frame.duration_ms for frame in frames),
+            gif_path=gif_path,
         )
 
     def approve(
@@ -241,6 +250,7 @@ class SongSpriteService:
         scale: int = PREVIEW_SCALE,
         metadata_path: str | Path | None = None,
         max_opaque_colors: int = DEFAULT_MAX_OPAQUE_COLORS,
+        recent: tuple[AnimationProfile, ...] | list[AnimationProfile] = (),
     ) -> GenerationResult:
         """Reuse an approved sprite or author a deterministic one, then render."""
         strategy = self._check_strategy(strategy)
@@ -261,7 +271,7 @@ class SongSpriteService:
                     + workflow_guidance(song.title, song.artist)
                 )
             context = self.resolve_context(song.title, song.artist, metadata_path)
-            asset = self.deterministic.author(AuthoringRequest(context))
+            asset = self.deterministic.author(AuthoringRequest(context, tuple(recent)))
             result = validate_asset(asset, max_opaque_colors=max_opaque_colors)
             if not result.is_valid:
                 raise ValidationError(result.issues)
@@ -305,6 +315,7 @@ class SongSpriteService:
         target_root.mkdir(parents=True, exist_ok=True)
 
         entries: list[BatchEntryResult] = []
+        recent: list[AnimationProfile] = []
         for request in requests:
             title = request["title"]
             artist = request.get("artist")
@@ -316,6 +327,7 @@ class SongSpriteService:
                     out_root=target_root,
                     scale=scale,
                     max_opaque_colors=max_opaque_colors,
+                    recent=recent if strategy == STRATEGY_DETERMINISTIC else (),
                 )
             except SongSpriteError as exc:
                 entries.append(
@@ -325,6 +337,10 @@ class SongSpriteService:
                 )
                 continue
 
+            if strategy == STRATEGY_DETERMINISTIC and result.reused is False:
+                from .diversity import profile_for_asset
+
+                recent.append(profile_for_asset(result.asset, key=result.asset_id))
             relative_dir = result.asset_id
             render = result.render
             entries.append(

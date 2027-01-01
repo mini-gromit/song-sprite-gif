@@ -8,6 +8,7 @@ import sys
 from typing import Sequence
 
 from . import __version__
+from .diversity import evaluate_diversity, format_diversity_text, load_profiles_from_paths
 from .errors import ContractError, SongSpriteError
 from .models import (
     DEFAULT_MAX_OPAQUE_COLORS,
@@ -95,6 +96,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     author.add_argument("--out", help="Staging file path (default: output/staging/<asset-id>/sprite.json).")
     author.add_argument("--metadata", help="Optional cached-research JSON file to merge.")
+    author.add_argument(
+        "--history",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="Sprite file/directory of recent artwork used for diversity-aware motif selection (repeatable).",
+    )
     author.add_argument("--max-colors", type=_max_colors_argument, default=DEFAULT_MAX_OPAQUE_COLORS)
 
     generate = subparsers.add_parser(
@@ -111,6 +119,13 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--out", default="output", help="Output root directory (default: output).")
     generate.add_argument("--scale", type=int, default=DEFAULT_PREVIEW_SCALE)
     generate.add_argument("--metadata", help="Optional cached-research JSON for new deterministic assets.")
+    generate.add_argument(
+        "--history",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="Recent artwork used for diversity-aware motif selection when authoring (repeatable).",
+    )
     generate.add_argument("--max-colors", type=_max_colors_argument, default=DEFAULT_MAX_OPAQUE_COLORS)
     generate.add_argument("--json", action="store_true", help="Print the render manifest as JSON.")
 
@@ -130,6 +145,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     list_cmd = subparsers.add_parser("list", help="List approved sprites in the library.")
     list_cmd.add_argument("--json", action="store_true")
+
+    diversity = subparsers.add_parser(
+        "diversity",
+        help="Evaluate animation and subject diversity across sprite files or libraries.",
+    )
+    diversity.add_argument(
+        "paths",
+        nargs="*",
+        help="Sprite JSON files or directories (default: the approved library).",
+    )
+    diversity.add_argument("--json", action="store_true")
 
     return parser
 
@@ -157,6 +183,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _cmd_batch(service, args)
         if args.command == "list":
             return _cmd_list(service, args)
+        if args.command == "diversity":
+            return _cmd_diversity(args, assets_dir)
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
     except SongSpriteError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -233,6 +264,8 @@ def _cmd_preview(service: SongSpriteService, args: argparse.Namespace) -> int:
     print(f"Rendered previews for: {result.asset.song.display_name()}")
     print(f"  Enlarged preview:  {result.preview_path}")
     print(f"  Frame sheet:       {result.contact_sheet_path}")
+    if result.gif_path is not None:
+        print(f"  Animation preview: {result.gif_path}")
     print(f"  Animation:         {result.asset.animation.type}, {result.frame_count} frames, "
           f"{result.asset.animation.timing_summary()}")
     print(result.quality.format_text())
@@ -251,6 +284,7 @@ def _cmd_approve(service: SongSpriteService, args: argparse.Namespace) -> int:
 
 
 def _cmd_author(service: SongSpriteService, args: argparse.Namespace) -> int:
+    recent = load_profiles_from_paths(args.history) if args.history else []
     result = service.author(
         args.title,
         args.artist,
@@ -258,9 +292,15 @@ def _cmd_author(service: SongSpriteService, args: argparse.Namespace) -> int:
         out_path=args.out,
         metadata_path=args.metadata,
         max_opaque_colors=args.max_colors,
+        recent=recent,
     )
     print(f"Staged {result.asset.authoring_strategy} sprite: {result.path}")
     print(f"  Subject:   {result.asset.visual_subject}")
+    if result.asset.design is not None:
+        print(
+            f"  Design:    {result.asset.design.subject_category} / "
+            f"{result.asset.design.animation_family} / {result.asset.design.primary_motion}"
+        )
     print(f"  Animation: {result.asset.animation.type}, {result.asset.animation.frame_count} frames, "
           f"{result.asset.animation.timing_summary()}")
     print(result.quality.format_text())
@@ -272,6 +312,7 @@ def _cmd_author(service: SongSpriteService, args: argparse.Namespace) -> int:
 
 
 def _cmd_generate(service: SongSpriteService, args: argparse.Namespace) -> int:
+    recent = load_profiles_from_paths(args.history) if args.history else []
     result = service.generate(
         args.title,
         args.artist,
@@ -280,6 +321,7 @@ def _cmd_generate(service: SongSpriteService, args: argparse.Namespace) -> int:
         scale=args.scale,
         metadata_path=args.metadata,
         max_opaque_colors=args.max_colors,
+        recent=recent,
     )
     if args.json:
         print(json.dumps(result.render.manifest, indent=2, ensure_ascii=False))
@@ -357,4 +399,15 @@ def _cmd_list(service: SongSpriteService, args: argparse.Namespace) -> int:
             f"  - {asset.song.display_name()} [{asset.authoring_strategy}] "
             f"{asset.animation.type}, {asset.animation.frame_count} frames | {item.path}"
         )
+    return 0
+
+
+def _cmd_diversity(args: argparse.Namespace, default_library: str) -> int:
+    paths = list(args.paths) or [default_library]
+    profiles = load_profiles_from_paths(paths)
+    report = evaluate_diversity(profiles)
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+    else:
+        print(format_diversity_text(report))
     return 0

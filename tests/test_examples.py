@@ -422,20 +422,27 @@ def test_legacy_examples_stay_valid_and_sun_matches_the_current_template(stored_
         assert assets[asset_id].authoring_strategy == "ai_assisted"
         assert "AI-assisted" in (assets[asset_id].notes or "")
 
-    # The refined Here Comes the Sun is reproducible from the current deterministic template.
-    resolver = SongContextResolver()
+    # The legacy sun template remains reproducible, while new deterministic
+    # authoring now chooses the richer sunrise motif with structured design data.
+    from song_sprite_gif.templates import build_template
+
     sun = assets["here-comes-the-sun--the-beatles"]
+    legacy = build_template("sun")
+    assert legacy.palette == sun.palette
+    assert legacy.grid == sun.grid
+    assert legacy.frames == sun.frames
+    assert legacy.animation == sun.animation
+    assert legacy.visual_subject == sun.visual_subject
+    assert sun.source_rationale.startswith(legacy.rationale_note)
+
+    resolver = SongContextResolver()
     context = resolver.resolve(sun.song.title, sun.song.artist)
     regenerated = DeterministicAuthoring().author(AuthoringRequest(context))
-    assert regenerated.schema_version == "1.1"
+    assert regenerated.schema_version == "1.2"
     assert regenerated.authoring_strategy == "deterministic"
-    assert regenerated.palette == sun.palette
-    assert regenerated.grid == sun.grid
-    assert regenerated.frames == sun.frames
-    assert regenerated.animation == sun.animation
-    assert regenerated.visual_subject == sun.visual_subject
-    assert regenerated.source_rationale == sun.source_rationale
-    assert regenerated.notes == sun.notes
+    assert regenerated.design is not None
+    assert regenerated.visual_subject != sun.visual_subject
+    assert validate_asset(regenerated).is_valid
 
 
 def test_playlist_slice_batch_reuses_and_renders_all_five(stored_assets, tmp_path):

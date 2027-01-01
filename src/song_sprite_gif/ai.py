@@ -10,21 +10,30 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-from .ingest import IngestError, ingest_image_bytes
+from .ingest import (
+    IngestError,
+    ingest_image_bytes,
+    ingest_pose_sheet_bytes,
+)
 from .models import SpriteAsset
 from .prompts import (
     CONCEPT_SCHEMA_VERSION,
     IMAGE_PROMPT_ID,
     IMAGE_PROMPT_VERSION,
+    POSE_SHEET_PROMPT_ID,
+    POSE_SHEET_PROMPT_VERSION,
     PROMPT_ID,
     PROMPT_VERSION,
     SYSTEM_PROMPT,
     build_image_prompt,
     build_interpretation_prompt,
+    build_pose_sheet_prompt,
     extract_json_object,
     validate_concept,
 )
 from .providers import ImageResult, ProviderError, TextResult
+
+ANIMATION_MODES = ("concept", "pose_sheet", "static")
 
 
 def interpret_song(
@@ -33,14 +42,14 @@ def interpret_song(
     artist: str | None = None,
     facts: Mapping[str, Any] | None = None,
     *,
-    temperature: float = 0.2,
+    temperature: float = 0.3,
 ) -> dict[str, Any]:
-    """Ask a text provider for one compact, validated visual concept."""
+    """Ask a text provider for one compact, validated visual concept (schema v2)."""
     if not (title or "").strip():
         raise ProviderError("A song title is required.", code="AI_CONFIG_INVALID")
     prompt = build_interpretation_prompt(title.strip(), (artist or "").strip() or None, facts)
     result: TextResult = provider.complete(
-        system=SYSTEM_PROMPT, prompt=prompt, temperature=temperature, max_output_tokens=400
+        system=SYSTEM_PROMPT, prompt=prompt, temperature=temperature, max_output_tokens=520
     )
     try:
         concept = validate_concept(extract_json_object(result.text))
@@ -71,28 +80,69 @@ def generate_candidate_sprite(
     *,
     size: str = "1024x1024",
     max_colors: int = 12,
+    animation_mode: str = "concept",
+    frames: int = 4,
 ) -> tuple[SpriteAsset, ImageResult, dict[str, Any]]:
     """Generate one image candidate and convert it to a native 16x16 sprite.
 
+    ``animation_mode``:
+      - ``"concept"`` (default): one image prompt, then a deterministic concept-driven
+        animation is authored from the single pose.
+      - ``"pose_sheet"``: one image prompt for a 2x2 (or strip) pose sheet; each cell
+        becomes an authored frame with a shared palette.
+      - ``"static"``: one image converted to a single static frame (legacy behaviour).
+
     Returns ``(sprite_asset, image_result, metadata)``. The sprite is a
     candidate only; callers must validate, preview, and get explicit approval.
-    Raises :class:`ProviderError` for provider failures and ``IngestError``
-    when the generated image cannot be converted into a valid sprite.
     """
+    if animation_mode not in ANIMATION_MODES:
+        raise ProviderError(
+            f"Unknown animation_mode '{animation_mode}'. Use one of: {', '.join(ANIMATION_MODES)}.",
+            code="AI_CONFIG_INVALID",
+        )
+    if not isinstance(frames, int) or isinstance(frames, bool) or not 2 <= frames <= 8:
+        raise ProviderError("frames must be an integer between 2 and 8.", code="AI_CONFIG_INVALID")
     try:
         validated = validate_concept(concept)
     except ValueError as exc:
         raise ProviderError(f"The concept is not valid: {exc}", code="AI_CONFIG_INVALID") from exc
-    prompt = build_image_prompt(validated, max_colors=max_colors)
+    if animation_mode == "pose_sheet":
+        prompt = build_pose_sheet_prompt(validated, frames=frames, max_colors=max_colors)
+        prompt_id = POSE_SHEET_PROMPT_ID
+        prompt_version = POSE_SHEET_PROMPT_VERSION
+    else:
+        prompt = build_image_prompt(validated, max_colors=max_colors)
+        prompt_id = IMAGE_PROMPT_ID
+        prompt_version = IMAGE_PROMPT_VERSION
     image_result: ImageResult = provider.generate(prompt=prompt, size=size)
+    notes = (
+        f"AI-assisted candidate ({animation_mode}): generated image converted to a 16x16 "
+        "pixel grid; review before approving."
+    )
     try:
-        asset = ingest_image_bytes(
-            image_result.image_bytes,
-            title,
-            artist,
-            strategy="ai_assisted",
-            notes="AI-assisted candidate: generated image converted to a 16x16 pixel grid; review before approving.",
-        )
+        if animation_mode == "pose_sheet":
+            asset = ingest_pose_sheet_bytes(
+                image_result.image_bytes,
+                title,
+                artist,
+                frames=frames,
+                layout="grid" if frames == 4 else "strip",
+                strategy="ai_assisted",
+                notes=notes,
+                concept=validated,
+                max_colors=max_colors,
+            )
+        else:
+            asset = ingest_image_bytes(
+                image_result.image_bytes,
+                title,
+                artist,
+                strategy="ai_assisted",
+                notes=notes,
+                concept=validated,
+                animate=animation_mode == "concept",
+                max_colors=max_colors,
+            )
     except IngestError as exc:
         raise ProviderError(
             f"The generated image could not be converted into a valid sprite: {exc}",
@@ -100,13 +150,17 @@ def generate_candidate_sprite(
             retryable=True,
         ) from exc
     metadata = {
-        "prompt_id": IMAGE_PROMPT_ID,
-        "prompt_version": IMAGE_PROMPT_VERSION,
+        "prompt_id": prompt_id,
+        "prompt_version": prompt_version,
         "prompt": prompt,
         "model": image_result.model,
         "media_type": image_result.media_type,
         "image_bytes": len(image_result.image_bytes),
         "revised_prompt": image_result.revised_prompt,
+        "animation_mode": animation_mode,
+        "frames": asset.animation.frame_count,
+        "animation": asset.animation.to_dict(),
+        "design": asset.design.to_dict() if asset.design is not None else None,
         "concept": validated,
     }
     return asset, image_result, metadata

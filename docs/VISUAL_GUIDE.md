@@ -57,7 +57,11 @@ Eight animated icons from the reference collection were inspected frame by frame
 5. Name the single most important weakness. Make at most one targeted refinement.
 6. Approve and store only after native and enlarged inspection.
 
-## Benchmark assets
+## M8 curated motif library and benchmark
+
+The M8 motif library (`src/song_sprite_gif/motifs/`) contains 31 native 16×16 subjects built to these criteria: 5–11 flat colours, bold silhouettes, 20–58% occupancy, authored 4–5 pose cycles, a 1 px transparent border, and structured `design` metadata. Each motif is exercised by `tests/test_m8.py` (validation, quality, adjacent-frame and loop-seam change) and rendered in the 16-song benchmark `fixtures/m8_benchmark_songs.json` via `python scripts/m8_benchmark.py`. The benchmark’s contact sheet and gallery show every frame, the enlarged nearest-neighbor preview, and the literal 16×16 view; inspection of those outputs drove the skeleton, wave, heart, flower, shooting-star, and moon refinements recorded in `../yoto-studio/docs/M8_BENCHMARK_RESULTS.md`.
+
+## Legacy benchmark assets
 
 | Asset | Strategy | Native canvas | Action | Frames | Per-frame durations (ms) |
 | --- | --- | --- | --- | --- | --- |

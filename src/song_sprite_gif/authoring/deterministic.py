@@ -1,34 +1,34 @@
-"""Deterministic authoring via the planner and curated procedural templates."""
+"""Deterministic authoring via the planner and curated native motifs."""
 
 from __future__ import annotations
 
 from ..models import (
-    STRATEGY_DETERMINISTIC,
     SCHEMA_VERSION,
+    STRATEGY_DETERMINISTIC,
     ProvenanceEntry,
     SongInfo,
     SpriteAsset,
 )
+from ..motifs import build_motif
 from ..planner import plan_deterministic
-from ..templates import build_template
 from .base import AuthoringRequest, AuthoringStrategy
 
 
 class DeterministicAuthoring(AuthoringStrategy):
-    """Build sprite assets from curated templates without AI or randomness."""
+    """Build sprite assets from curated motifs without AI or randomness."""
 
     name = STRATEGY_DETERMINISTIC
 
     def author(self, request: AuthoringRequest) -> SpriteAsset:
         context = request.context
-        plan = plan_deterministic(context)
-        artwork = build_template(plan.template_id)
+        plan = plan_deterministic(context, request.recent)
+        artwork = build_motif(plan.motif_id)
 
         provenance = list(context.to_provenance())
         provenance.append(
             ProvenanceEntry(
                 type="interpretation",
-                note=f"Deterministic template '{plan.template_id}': {plan.rationale}",
+                note=f"Deterministic motif '{plan.motif_id}': {plan.rationale}",
             )
         )
 
@@ -50,4 +50,5 @@ class DeterministicAuthoring(AuthoringStrategy):
                 f"{artwork.notes} Selection: {plan.rationale} "
                 f"Context: {context.rationale}"
             ),
+            design=artwork.design,
         )
