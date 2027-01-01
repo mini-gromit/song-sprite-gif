@@ -450,7 +450,7 @@ In a populated local library, the 58 approved assets break down as: four benchma
 ## Known limitations
 
 - Approved artwork is not distributed with the repository; a fresh clone has an empty library until you copy in `assets/sprites/` or author and approve sprites yourself.
-- Runtime AI is optional and off by default; hosted image generation (OpenAI-compatible and RunPod Serverless adapters) has been verified with fake providers and a loopback RunPod-compatible HTTP server, not against a live paid model. Live RunPod validation is pending account balance/deployment authorization in Yoto Studio (see `../yoto-studio/docs/M9_RUNPOD_INTEGRATION.md`). Coding-agent authoring remains available for bespoke designs.
+- Runtime AI is optional and off by default; hosted image generation (OpenAI-compatible and RunPod Serverless adapters) is verified with fake providers and a loopback RunPod-compatible HTTP server. The RunPod Serverless adapter was live-validated in Yoto Studio on three songs with FLUX.1-dev fp8 (see `../yoto-studio/docs/M9_RUNPOD_INTEGRATION.md`); two live results had advisory sparse-composition findings. Coding-agent authoring remains available for bespoke designs.
 - Deterministic art is a curated set of 31 motifs; songs outside the set that lack useful title/context cues choose a diversified neutral emblem. Legacy 1.0/1.1 assets have no declared design metadata and are profiled by coarser inference.
 - A manual pixel-grid editor is not included in this engine; candidates are refined by re-authoring, image ingestion, or editing sprite JSON before approval.
 - The offline catalog covers 58 songs; other songs fall back to title-only concepts unless cached metadata or coding-agent research is supplied.
