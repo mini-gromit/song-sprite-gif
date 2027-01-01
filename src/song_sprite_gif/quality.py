@@ -61,6 +61,13 @@ class QualityReport:
     frame_mask_iou_min: float | None = None
     frame_palette_overlap_min: float | None = None
     silhouette_readable: bool = True
+    # M14 additional authored-frame / validation diagnostics (advisory).
+    native_canvas: bool = False
+    distinct_frame_count: int = 1
+    cycle_duration_ms: int = 0
+    frame_isolated_pixels_max: int = 0
+    frame_margin_min: int = 0
+    frame_palette_consistent: bool = True
 
     @property
     def ok(self) -> bool:
@@ -90,6 +97,12 @@ class QualityReport:
             "frame_mask_iou_min": None if self.frame_mask_iou_min is None else round(self.frame_mask_iou_min, 4),
             "frame_palette_overlap_min": None if self.frame_palette_overlap_min is None else round(self.frame_palette_overlap_min, 4),
             "silhouette_readable": self.silhouette_readable,
+            "native_canvas": self.native_canvas,
+            "distinct_frame_count": self.distinct_frame_count,
+            "cycle_duration_ms": self.cycle_duration_ms,
+            "frame_isolated_pixels_max": self.frame_isolated_pixels_max,
+            "frame_margin_min": self.frame_margin_min,
+            "frame_palette_consistent": self.frame_palette_consistent,
             "human_visual_review_required": True,
         }
 
@@ -117,6 +130,12 @@ class QualityReport:
             )
         if self.frame_mask_iou_min is not None:
             lines.append(f"Minimum adjacent frame silhouette overlap: {self.frame_mask_iou_min * 100:.0f}%")
+        lines.append(
+            f"Frames: {self.distinct_frame_count} distinct pose(s), cycle {self.cycle_duration_ms} ms, "
+            f"min margin {self.frame_margin_min}px, max isolated pixels per frame "
+            f"{self.frame_isolated_pixels_max}, palette consistent across frames: "
+            f"{'yes' if self.frame_palette_consistent else 'no'}"
+        )
         if self.findings:
             lines.append("Advisory findings:")
             lines.extend(f"  - {finding}" for finding in self.findings)
@@ -249,6 +268,22 @@ def _frame_palette_overlap(a: tuple[str, ...], b: tuple[str, ...]) -> float:
 
 def _luminance(rgba: tuple[int, int, int, int]) -> float:
     return 0.2126 * rgba[0] + 0.7152 * rgba[1] + 0.0722 * rgba[2]
+
+
+def _grid_margin_min(grid: tuple[str, ...]) -> int:
+    height = len(grid)
+    width = len(grid[0]) if height else 0
+    coords = [
+        (x, y)
+        for y, row in enumerate(grid)
+        for x, ch in enumerate(row)
+        if ch != TRANSPARENT
+    ]
+    if not coords or width == 0 or height == 0:
+        return 0
+    xs = [x for x, _ in coords]
+    ys = [y for _, y in coords]
+    return min(min(xs), min(ys), width - 1 - max(xs), height - 1 - max(ys))
 
 
 def assess_quality(asset: SpriteAsset) -> QualityReport:
@@ -431,6 +466,19 @@ def assess_quality(asset: SpriteAsset) -> QualityReport:
     )
     silhouette_readable = opaque_pixels >= 20 and not noisy_pattern and not fragmented_silhouette
 
+    frame_isolated_pixels_max = max(
+        (_isolated_pixel_count(grid) for grid in rendered_grids), default=0
+    )
+    frame_margin_min = min((_grid_margin_min(grid) for grid in rendered_grids), default=0)
+    palette_keys = set(asset.palette)
+    frame_palette_consistent = all(
+        ch == TRANSPARENT or ch in palette_keys
+        for grid in rendered_grids
+        for row in grid
+        for ch in row
+    )
+    durations = asset.animation.effective_durations()
+
     return QualityReport(
         opaque_colors=len(used_colors),
         palette_entries=len(asset.palette),
@@ -454,4 +502,10 @@ def assess_quality(asset: SpriteAsset) -> QualityReport:
         frame_mask_iou_min=frame_iou_min,
         frame_palette_overlap_min=frame_palette_overlap_min,
         silhouette_readable=silhouette_readable,
+        native_canvas=asset.width == 16 and asset.height == 16,
+        distinct_frame_count=len(set(rendered_grids)),
+        cycle_duration_ms=sum(durations),
+        frame_isolated_pixels_max=frame_isolated_pixels_max,
+        frame_margin_min=frame_margin_min,
+        frame_palette_consistent=frame_palette_consistent,
     )
