@@ -27,6 +27,10 @@ from .validation import validate_asset
 
 PALETTE_KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 STATIC_FRAME_DURATION_MS = 100
+# Bounds applied before decoding pixels, so a tiny compressed image cannot
+# expand into an unbounded memory allocation.
+MAX_IMAGE_DIMENSION = 8192
+MAX_IMAGE_PIXELS = 20_000_000
 # Color distance (squared, RGB) below which a pixel counts as background.
 BACKGROUND_TOLERANCE_SQ = 70 * 70
 
@@ -62,11 +66,20 @@ def ingest_image(image: Image.Image, title: str, artist: str | None = None, *, s
     clean_artist = (artist or "").strip() or None
     if strategy not in ("deterministic", "ai_assisted"):
         raise IngestError("strategy must be 'deterministic' or 'ai_assisted'")
+    width, height = image.size
+    if width <= 0 or height <= 0 or width > MAX_IMAGE_DIMENSION or height > MAX_IMAGE_DIMENSION:
+        raise IngestError(
+            f"The image is too large: maximum dimension is {MAX_IMAGE_DIMENSION} pixels."
+        )
+    if width * height > MAX_IMAGE_PIXELS:
+        raise IngestError(
+            f"The image is too large: maximum size is {MAX_IMAGE_PIXELS:,} pixels."
+        )
     if getattr(image, "is_animated", False):
         image.seek(0)
     try:
         rgba = ImageOps.exif_transpose(image).convert("RGBA")
-    except Exception as exc:  # pragma: no cover - defensive
+    except Exception as exc:
         raise IngestError(f"Could not read the image: {exc}") from exc
     background = _background_color(rgba)
     # Area-average down to the native 16x16 grid, then decide transparency per cell.
@@ -146,10 +159,23 @@ def ingest_image_bytes(
         raise IngestError("The image file is empty.")
     try:
         with Image.open(io.BytesIO(data)) as image:
+            width, height = image.size
+            if width <= 0 or height <= 0 or width > MAX_IMAGE_DIMENSION or height > MAX_IMAGE_DIMENSION:
+                raise IngestError(
+                    f"The image is too large: maximum dimension is {MAX_IMAGE_DIMENSION} pixels."
+                )
+            if width * height > MAX_IMAGE_PIXELS:
+                raise IngestError(
+                    f"The image is too large: maximum size is {MAX_IMAGE_PIXELS:,} pixels."
+                )
             image.load()
             return ingest_image(image.copy(), title, artist, strategy=strategy, notes=notes)
+    except IngestError:
+        raise
     except UnidentifiedImageError as exc:
         raise IngestError("The file is not a supported image (PNG, JPEG, WebP, GIF, or BMP).") from exc
+    except Exception as exc:
+        raise IngestError(f"The image could not be decoded: {exc}") from exc
 
 
 def _quantize_colors(colors: list[tuple[int, int, int]], max_colors: int) -> list[tuple[int, int, int]]:

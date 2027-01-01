@@ -153,7 +153,7 @@ Each song folder contains:
 | `<asset-id>_frames.png` | Every frame enlarged 8x on a contact sheet, in loop order. |
 | `manifest.json` | Asset metadata, per-frame timing, quality metrics, GIF SHA-256, and verification results. |
 
-Asset IDs are deterministic slugs: `title-slug--artist-slug` (for example `here-comes-the-sun--the-beatles` or `don-t-stop-me-now--queen`).
+Asset IDs are deterministic slugs: `title-slug--artist-slug` (for example `here-comes-the-sun--the-beatles` or `don-t-stop-me-now--queen`). If two distinct normalized song identities produce the same slug (for example `Café` and `Cafe`), the second is stored as `<slug>--<sha1(key)[:8]>` so one song's approved sprite can never overwrite or block another's.
 
 ## Full playlist (49 songs)
 
@@ -320,7 +320,7 @@ The engine ships optional, provider-independent adapters for hosts such as Yoto 
 
 - `song_sprite_gif.providers` - `OpenAICompatibleTextProvider`, `OllamaTextProvider` (local), `OpenAICompatibleImageProvider`, factories, structured `ProviderError` codes, and rough cost estimates. `interpret_song` and `generate_candidate_sprite` live in `song_sprite_gif.ai`.
 - `song_sprite_gif.prompts` - versioned prompt templates (`song_interpretation.v1`, `sprite_image_prompt.v1`) and the compact `sprite_concept.v1` output schema with validation.
-- `song_sprite_gif.ingest` - deterministic conversion of a raster image (AI-generated or user-supplied) into a native 16x16 sprite candidate: background removal, 16x16 area sampling, palette reduction to at most 12 colors, and a 1px transparent border. The result still goes through validation, preview, and explicit approval.
+- `song_sprite_gif.ingest` - deterministic conversion of a raster image (AI-generated or user-supplied) into a native 16x16 sprite candidate: background removal, 16x16 area sampling, palette reduction to at most 12 colors, and a 1px transparent border. The result still goes through validation, preview, and explicit approval. Images are bounded at 8192 px per side and 20,000,000 pixels before decoding pixels; undersized/truncated/large inputs raise `IngestError`. Provider HTTP responses are capped (10 MB JSON, 20 MB images) and image URLs must be http(s).
 
 AI remains optional: all CLI commands work offline without any provider configured, and approved artwork is never regenerated automatically. Offline tests cover the adapters with a stubbed transport (`tests/test_ai_providers.py`).
 

@@ -211,3 +211,58 @@ def test_ingest_rejects_garbage_and_empty_title():
         ingest.ingest_image_bytes(b"not an image", "Title")
     with pytest.raises(ingest.IngestError):
         ingest.ingest_image_bytes(_png_bytes(), "   ")
+
+
+def test_ingest_rejects_oversized_dimensions_and_truncated_bytes():
+    oversized = io.BytesIO()
+    Image.new("RGB", (ingest.MAX_IMAGE_DIMENSION + 1, 1), (20, 40, 60)).save(oversized, format="PNG")
+    with pytest.raises(ingest.IngestError, match="too large"):
+        ingest.ingest_image_bytes(oversized.getvalue(), "Big")
+
+    truncated = _png_bytes()[:30]
+    with pytest.raises(ingest.IngestError):
+        ingest.ingest_image_bytes(truncated, "Broken")
+
+
+def test_provider_http_bounds_and_image_url_scheme(monkeypatch):
+    class FakeResponse:
+        def __init__(self, payload: bytes):
+            self.payload = payload
+            self.headers = {"Content-Type": "image/png"}
+
+        def read(self, amount=-1):
+            if amount is None or amount < 0:
+                return self.payload
+            return self.payload[:amount]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    # JSON responses above the cap are rejected without buffering the whole body.
+    monkeypatch.setattr(
+        providers.urllib.request,
+        "urlopen",
+        lambda request, timeout=None: FakeResponse(b"x" * (providers.MAX_JSON_RESPONSE_BYTES + 1)),
+    )
+    with pytest.raises(providers.ProviderError) as info:
+        providers._post_json("https://example.invalid", {}, {}, 5)
+    assert info.value.code == "AI_INVALID_RESPONSE"
+
+    # Non-HTTP(S) image URLs are rejected before any network access.
+    with pytest.raises(providers.ProviderError) as info:
+        providers._get_bytes("file:///etc/passwd", {}, 5)
+    assert info.value.code == "AI_INVALID_RESPONSE"
+
+    # Oversized image downloads are rejected.
+    monkeypatch.setattr(
+        providers.urllib.request,
+        "urlopen",
+        lambda request, timeout=None: FakeResponse(b"\x89PNG" * 10),
+    )
+    monkeypatch.setattr(providers, "MAX_IMAGE_BYTES", 8)
+    with pytest.raises(providers.ProviderError) as info:
+        providers._get_bytes("https://cdn.example.invalid/a.png", {}, 5)
+    assert info.value.code == "AI_INVALID_RESPONSE"

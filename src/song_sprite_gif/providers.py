@@ -16,12 +16,15 @@ import json
 import socket
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
 TEXT_ADAPTERS = ("openai_compatible", "ollama")
 IMAGE_ADAPTERS = ("openai_compatible",)
+MAX_JSON_RESPONSE_BYTES = 10 * 1024 * 1024
+MAX_IMAGE_BYTES = 20 * 1024 * 1024
 
 
 class ProviderError(RuntimeError):
@@ -72,7 +75,13 @@ def _post_json(url: str, payload: dict[str, Any], headers: Mapping[str, str], ti
     request = urllib.request.Request(url, data=data, headers=request_headers, method="POST")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            body = response.read().decode("utf-8", errors="replace")
+            raw = response.read(MAX_JSON_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_JSON_RESPONSE_BYTES:
+                raise ProviderError(
+                    "The provider response was too large.",
+                    code="AI_INVALID_RESPONSE",
+                )
+            body = raw.decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:  # noqa: PERF203 - explicit mapping below
         detail = ""
         try:
@@ -126,11 +135,25 @@ def _post_json(url: str, payload: dict[str, Any], headers: Mapping[str, str], ti
 
 
 def _get_bytes(url: str, headers: Mapping[str, str], timeout: float) -> tuple[bytes, str]:
+    scheme = urllib.parse.urlsplit(url).scheme.lower()
+    if scheme not in ("http", "https"):
+        raise ProviderError(
+            "The provider returned an image URL that is not http(s).",
+            code="AI_INVALID_RESPONSE",
+        )
     request = urllib.request.Request(url, headers=dict(headers), method="GET")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             content_type = response.headers.get("Content-Type", "image/png")
-            return response.read(), content_type
+            data = response.read(MAX_IMAGE_BYTES + 1)
+            if len(data) > MAX_IMAGE_BYTES:
+                raise ProviderError(
+                    "The generated image was too large.",
+                    code="AI_INVALID_RESPONSE",
+                )
+            return data, content_type
+    except ProviderError:
+        raise
     except (urllib.error.URLError, socket.timeout, TimeoutError, OSError) as exc:
         raise ProviderError(
             f"Could not download the generated image: {exc}",

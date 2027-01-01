@@ -104,6 +104,29 @@ def test_invalid_assets_are_never_stored(store, mini_asset):
     assert store.find(mini_asset.song) is None
 
 
+def test_distinct_song_identities_with_colliding_slug_are_stored_separately(store):
+    accent = make_asset(song=SongInfo("Café", "Artist"))
+    plain = make_asset(song=SongInfo("Cafe", "Artist"))
+    assert accent.song.slug == plain.song.slug == "cafe--artist"
+
+    first_path = store.save(accent)
+    second_path = store.save(plain)  # must not conflict with or overwrite the first song
+    assert first_path == store.root / "cafe--artist" / "sprite.json"
+    assert second_path != first_path
+    assert second_path.parent.name.startswith("cafe--artist--")
+    assert store.find(accent.song).path == first_path
+    assert store.find(plain.song).path == second_path
+    assert store.find(accent.song).asset == accent
+    assert store.find(plain.song).asset == plain
+
+    # Explicit replace targets only its own song identity, never the other one.
+    accent_v2 = replace(accent, notes="Second approved revision")
+    assert store.save(accent_v2, replace=True) == first_path
+    assert store.find(accent.song).asset == accent_v2
+    assert store.find(plain.song).asset == plain
+    assert sorted(p.name for p in first_path.parent.iterdir()) == ["sprite.json"]
+
+
 def test_list_assets_is_sorted_by_song_identity(store):
     zulu = make_asset(song=SongInfo("Zulu Nights", "Zed"))
     alpha = make_asset(song=SongInfo("alpha Song", "Beta"))
