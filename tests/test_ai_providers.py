@@ -170,6 +170,100 @@ def test_image_provider_handles_base64_and_url(monkeypatch):
     assert provider.generate(prompt="a sun").image_bytes == png
 
 
+def test_local_comfyui_provider_uses_exact_sdxl_lightning_workflow_and_reads_history(monkeypatch):
+    png = _png_bytes(256)
+    calls = []
+    views = []
+
+    def fake_request_json(method, url, payload, headers, timeout, **kwargs):
+        calls.append((method, url, payload))
+        if url.endswith("/prompt"):
+            assert method == "POST"
+            assert payload["prompt"]["4"]["inputs"]["ckpt_name"] == "sd_xl_base_1.0.safetensors"
+            return {"prompt_id": "prompt-1", "number": 1, "node_errors": {}}
+        if url.endswith("/history/prompt-1"):
+            return {
+                "prompt-1": {
+                    "status": {"status_str": "success", "completed": True},
+                    "outputs": {
+                        "9": {
+                            "images": [
+                                {
+                                    "filename": "yoto_artwork_00001_.png",
+                                    "subfolder": "",
+                                    "type": "output",
+                                }
+                            ]
+                        }
+                    },
+                }
+            }
+        if url.endswith("/system_stats"):
+            return {"system": {"comfyui_version": "0.50.0"}, "devices": [{"name": "NVIDIA GeForce RTX 2070 SUPER", "vram_total": 8589475840}]}
+        raise AssertionError(f"unexpected URL {url}")
+
+    def fake_get_bytes(url, headers, timeout):
+        views.append(url)
+        return png, "image/png"
+
+    monkeypatch.setattr(providers, "_request_json", fake_request_json)
+    monkeypatch.setattr(providers, "_get_bytes", fake_get_bytes)
+    provider = providers.make_image_provider(
+        "local_comfyui",
+        {
+            "base_url": "http://127.0.0.1:8188",
+            "model": "SDXL-Lightning 4-step local",
+            "checkpoint": "sd_xl_base_1.0.safetensors",
+            "lora_name": "sdxl_lightning_4step_lora.safetensors",
+            "lora_strength": 1.0,
+            "lora_model_only": True,
+            "sampler_name": "euler",
+            "scheduler": "sgm_uniform",
+            "num_inference_steps": 4,
+            "guidance_scale": 1.0,
+            "image_width": 1024,
+            "image_height": 1024,
+            "seed": 20270101,
+            "poll_interval_seconds": 0.05,
+            "max_wait_seconds": 5,
+        },
+        options={"mode": "single_subject", "frames": 4, "max_colors": 12},
+    )
+    result = provider.generate(prompt="One single red electric guitar.", size="1024x1024")
+    assert result.image_bytes == png and result.media_type == "image/png"
+    assert result.model == "SDXL-Lightning 4-step local"
+    assert result.cost_estimate_usd == 0.0
+    prompt_call = next(call for call in calls if call[1].endswith("/prompt"))
+    workflow = prompt_call[2]["prompt"]
+    assert workflow["4"]["inputs"]["ckpt_name"] == "sd_xl_base_1.0.safetensors"
+    assert workflow["10"]["class_type"] == "LoraLoaderModelOnly"
+    assert workflow["10"]["inputs"] == {
+        "lora_name": "sdxl_lightning_4step_lora.safetensors",
+        "strength_model": 1.0,
+        "model": ["4", 0],
+    }
+    assert workflow["3"]["inputs"]["sampler_name"] == "euler"
+    assert workflow["3"]["inputs"]["scheduler"] == "sgm_uniform"
+    assert workflow["3"]["inputs"]["steps"] == 4
+    assert workflow["3"]["inputs"]["cfg"] == 1.0
+    assert workflow["3"]["inputs"]["seed"] == 20270101
+    assert workflow["5"]["inputs"] == {"width": 1024, "height": 1024, "batch_size": 1}
+    assert workflow["7"]["inputs"]["text"] == providers.RUNPOD_NEGATIVE_PROMPT
+    metadata = result.metadata
+    assert metadata["provider"] == "local_comfyui"
+    assert metadata["checkpoint"] == "sd_xl_base_1.0.safetensors"
+    assert metadata["lora_name"] == "sdxl_lightning_4step_lora.safetensors"
+    assert metadata["seed"] == 20270101
+    assert metadata["comfy_prompt_id"] == "prompt-1"
+    assert metadata["comfyui_version"] == "0.50.0"
+    assert "view?filename=yoto_artwork_00001_.png" in views[0]
+    assert providers.provider_cost_estimate("local_comfyui", input_tokens=None, output_tokens=None, images=1) == 0.0
+
+    with pytest.raises(providers.ProviderError) as info:
+        providers.make_image_provider("local_comfyui", {"base_url": "", "model": "m"})
+    assert info.value.code == "AI_CONFIG_INVALID"
+
+
 # --- candidate image -> sprite ingestion -----------------------------------
 
 

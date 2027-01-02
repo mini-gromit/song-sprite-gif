@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping
 
 TEXT_ADAPTERS = ("openai_compatible", "ollama")
-IMAGE_ADAPTERS = ("openai_compatible", "runpod_serverless")
+IMAGE_ADAPTERS = ("openai_compatible", "runpod_serverless", "local_comfyui")
 RUNPOD_DEFAULT_BASE_URL = "https://api.runpod.ai/v2"
 RUNPOD_WORKER_KINDS = ("comfyui_flux", "comfyui_sdxl", "sdxl", "artwork_v1")
 COMFYUI_FLUX_CHECKPOINT = "flux1-dev-fp8.safetensors"
@@ -470,6 +470,100 @@ class OpenAICompatibleImageProvider:
         )
 
 
+def _build_comfyui_sdxl_workflow(
+    *,
+    prompt: str,
+    negative_prompt: str,
+    seed: int,
+    width: int,
+    height: int,
+    checkpoint: str,
+    lora_name: str | None,
+    lora_strength: float,
+    lora_model_only: bool,
+    sampler_name: str,
+    scheduler: str,
+    num_inference_steps: int,
+    guidance_scale: float,
+) -> dict[str, Any]:
+    """Build the exact ComfyUI SDXL workflow used by M10-M16 (shared local/hosted)."""
+    clip_source: list[Any] = ["10", 1] if lora_name and not lora_model_only else ["4", 1]
+    workflow: dict[str, Any] = {
+        "3": {
+            "inputs": {
+                "seed": seed,
+                "steps": num_inference_steps,
+                "cfg": guidance_scale,
+                "sampler_name": sampler_name,
+                "scheduler": scheduler,
+                "denoise": 1,
+                "model": ["10", 0] if lora_name else ["4", 0],
+                "positive": ["6", 0],
+                "negative": ["7", 0],
+                "latent_image": ["5", 0],
+            },
+            "class_type": "KSampler",
+            "_meta": {"title": "KSampler"},
+        },
+        "4": {
+            "inputs": {"ckpt_name": checkpoint},
+            "class_type": "CheckpointLoaderSimple",
+            "_meta": {"title": "Load Checkpoint"},
+        },
+        "5": {
+            "inputs": {"width": width, "height": height, "batch_size": 1},
+            "class_type": "EmptyLatentImage",
+            "_meta": {"title": "Empty Latent Image"},
+        },
+        "6": {
+            "inputs": {"text": prompt, "clip": clip_source},
+            "class_type": "CLIPTextEncode",
+            "_meta": {"title": "CLIP Text Encode (Positive Prompt)"},
+        },
+        "7": {
+            "inputs": {"text": negative_prompt, "clip": clip_source},
+            "class_type": "CLIPTextEncode",
+            "_meta": {"title": "CLIP Text Encode (Negative Prompt)"},
+        },
+        "8": {
+            "inputs": {"samples": ["3", 0], "vae": ["4", 2]},
+            "class_type": "VAEDecode",
+            "_meta": {"title": "VAE Decode"},
+        },
+        "9": {
+            "inputs": {"filename_prefix": "yoto_artwork", "images": ["8", 0]},
+            "class_type": "SaveImage",
+            "_meta": {"title": "Save Image"},
+        },
+    }
+    if lora_name:
+        if lora_model_only:
+            # Model-only LoRAs (for example SDXL-Lightning) match the
+            # official ComfyUI workflow with LoraLoaderModelOnly.
+            workflow["10"] = {
+                "inputs": {
+                    "lora_name": lora_name,
+                    "strength_model": lora_strength,
+                    "model": ["4", 0],
+                },
+                "class_type": "LoraLoaderModelOnly",
+                "_meta": {"title": "Load LoRA (model only)"},
+            }
+        else:
+            workflow["10"] = {
+                "inputs": {
+                    "lora_name": lora_name,
+                    "strength_model": lora_strength,
+                    "strength_clip": lora_strength,
+                    "model": ["4", 0],
+                    "clip": ["4", 1],
+                },
+                "class_type": "LoraLoader",
+                "_meta": {"title": "Load LoRA"},
+            }
+    return workflow
+
+
 class RunPodServerlessImageProvider:
     """RunPod Serverless queue endpoint adapter (``/run``, ``/status``, ``/cancel``).
 
@@ -864,82 +958,21 @@ class RunPodServerlessImageProvider:
         if self.worker_kind == "comfyui_sdxl":
             width = self.image_width if self.image_width is not None else width
             height = self.image_height if self.image_height is not None else height
-            clip_source: list[Any] = (
-                ["10", 1] if self.lora_name and not self.lora_model_only else ["4", 1]
+            workflow = _build_comfyui_sdxl_workflow(
+                prompt=prompt,
+                negative_prompt=self.negative_prompt,
+                seed=seed,
+                width=width,
+                height=height,
+                checkpoint=self.checkpoint,
+                lora_name=self.lora_name,
+                lora_strength=self.lora_strength,
+                lora_model_only=self.lora_model_only,
+                sampler_name=self.sampler_name,
+                scheduler=self.scheduler,
+                num_inference_steps=self.num_inference_steps,
+                guidance_scale=self.guidance_scale,
             )
-            workflow: dict[str, Any] = {
-                "3": {
-                    "inputs": {
-                        "seed": seed,
-                        "steps": self.num_inference_steps,
-                        "cfg": self.guidance_scale,
-                        "sampler_name": self.sampler_name,
-                        "scheduler": self.scheduler,
-                        "denoise": 1,
-                        "model": ["10", 0] if self.lora_name else ["4", 0],
-                        "positive": ["6", 0],
-                        "negative": ["7", 0],
-                        "latent_image": ["5", 0],
-                    },
-                    "class_type": "KSampler",
-                    "_meta": {"title": "KSampler"},
-                },
-                "4": {
-                    "inputs": {"ckpt_name": self.checkpoint},
-                    "class_type": "CheckpointLoaderSimple",
-                    "_meta": {"title": "Load Checkpoint"},
-                },
-                "5": {
-                    "inputs": {"width": width, "height": height, "batch_size": 1},
-                    "class_type": "EmptyLatentImage",
-                    "_meta": {"title": "Empty Latent Image"},
-                },
-                "6": {
-                    "inputs": {"text": prompt, "clip": clip_source},
-                    "class_type": "CLIPTextEncode",
-                    "_meta": {"title": "CLIP Text Encode (Positive Prompt)"},
-                },
-                "7": {
-                    "inputs": {"text": self.negative_prompt, "clip": clip_source},
-                    "class_type": "CLIPTextEncode",
-                    "_meta": {"title": "CLIP Text Encode (Negative Prompt)"},
-                },
-                "8": {
-                    "inputs": {"samples": ["3", 0], "vae": ["4", 2]},
-                    "class_type": "VAEDecode",
-                    "_meta": {"title": "VAE Decode"},
-                },
-                "9": {
-                    "inputs": {"filename_prefix": "yoto_artwork", "images": ["8", 0]},
-                    "class_type": "SaveImage",
-                    "_meta": {"title": "Save Image"},
-                },
-            }
-            if self.lora_name:
-                if self.lora_model_only:
-                    # Model-only LoRAs (for example SDXL-Lightning) match the
-                    # official ComfyUI workflow with LoraLoaderModelOnly.
-                    workflow["10"] = {
-                        "inputs": {
-                            "lora_name": self.lora_name,
-                            "strength_model": self.lora_strength,
-                            "model": ["4", 0],
-                        },
-                        "class_type": "LoraLoaderModelOnly",
-                        "_meta": {"title": "Load LoRA (model only)"},
-                    }
-                else:
-                    workflow["10"] = {
-                        "inputs": {
-                            "lora_name": self.lora_name,
-                            "strength_model": self.lora_strength,
-                            "strength_clip": self.lora_strength,
-                            "model": ["4", 0],
-                            "clip": ["4", 1],
-                        },
-                        "class_type": "LoraLoader",
-                        "_meta": {"title": "Load LoRA"},
-                    }
             return {"workflow": workflow}
         return {
             "prompt": prompt,
@@ -1141,6 +1174,340 @@ class RunPodServerlessImageProvider:
         return image_bytes, media_type, model, metadata
 
 
+class LocalComfyUIImageProvider:
+    """Local ComfyUI HTTP server adapter (``/prompt``, ``/history``, ``/view``).
+
+    Uses the same ``comfyui_sdxl`` workflow as the RunPod worker kind (exact
+    node graph, checkpoint/LoRA/sampler/scheduler/steps/CFG/size/seed), but
+    talks to a ComfyUI instance the user runs locally (default
+    ``http://127.0.0.1:8188``). No API key, no network upload, no per-call
+    cost. The local endpoint configuration is isolated in its own provider
+    record and never changes FLUX or RunPod defaults.
+    """
+
+    adapter_id = "local_comfyui"
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        model: str,
+        timeout: float = 60.0,
+        max_wait_seconds: float = 1200.0,
+        poll_interval_seconds: float = 1.0,
+        on_progress: Callable[[dict[str, Any]], None] | None = None,
+        cancel_check: Callable[[], bool] | None = None,
+        mode: str = "concept",
+        frames: int = 4,
+        max_colors: int = 12,
+        seed: int | None = None,
+        num_inference_steps: int = 20,
+        guidance_scale: float | None = None,
+        checkpoint: str = COMFYUI_SDXL_DEFAULT_CHECKPOINT,
+        lora_name: str | None = None,
+        lora_strength: float = 1.0,
+        lora_model_only: bool = False,
+        sampler_name: str = "dpmpp_2m",
+        scheduler: str = "karras",
+        image_width: int | None = None,
+        image_height: int | None = None,
+        negative_prompt: str | None = None,
+    ) -> None:
+        base_url = str(base_url or "").strip().rstrip("/")
+        if not base_url.lower().startswith(("http://", "https://")):
+            raise ProviderError("A local ComfyUI base URL starting with http:// or https:// is required.", code="AI_CONFIG_INVALID")
+        if not str(model or "").strip():
+            raise ProviderError("A model name is required.", code="AI_CONFIG_INVALID")
+        if mode not in ("concept", "pose_sheet", "static", "single_subject"):
+            raise ProviderError(f"Unknown animation mode '{mode}'.", code="AI_CONFIG_INVALID")
+        if not isinstance(frames, int) or isinstance(frames, bool) or not 2 <= frames <= 8:
+            raise ProviderError("frames must be an integer between 2 and 8.", code="AI_CONFIG_INVALID")
+        if not 1 <= max_colors <= 255:
+            raise ProviderError("max_colors must be between 1 and 255.", code="AI_CONFIG_INVALID")
+        if not 1.0 <= timeout <= 600.0:
+            raise ProviderError("timeout_seconds must be between 1 and 600.", code="AI_CONFIG_INVALID")
+        if not 1.0 <= max_wait_seconds <= 7200.0:
+            raise ProviderError("max_wait_seconds must be between 1 and 7200.", code="AI_CONFIG_INVALID")
+        if not 0.05 <= poll_interval_seconds <= 60.0:
+            raise ProviderError("poll_interval_seconds must be between 0.05 and 60.", code="AI_CONFIG_INVALID")
+        if not isinstance(num_inference_steps, int) or isinstance(num_inference_steps, bool) or not 1 <= num_inference_steps <= 80:
+            raise ProviderError("num_inference_steps must be an integer between 1 and 80.", code="AI_CONFIG_INVALID")
+        if guidance_scale is None:
+            guidance_scale = 7.5
+        if not 1.0 <= float(guidance_scale) <= 20.0:
+            raise ProviderError("guidance_scale must be between 1 and 20.", code="AI_CONFIG_INVALID")
+        if seed is not None and (not isinstance(seed, int) or isinstance(seed, bool) or seed < 0):
+            raise ProviderError("seed must be a non-negative integer.", code="AI_CONFIG_INVALID")
+        checkpoint = str(checkpoint or COMFYUI_SDXL_DEFAULT_CHECKPOINT).strip()
+        if not _COMFYUI_MODEL_FILENAME.match(checkpoint) or ".." in checkpoint:
+            raise ProviderError("checkpoint must be a plain model filename (letters, digits, '.', '_', '-').", code="AI_CONFIG_INVALID")
+        lora_name = str(lora_name).strip() if lora_name not in (None, "") else None
+        if lora_name is not None and (not _COMFYUI_MODEL_FILENAME.match(lora_name) or ".." in lora_name):
+            raise ProviderError("lora_name must be a plain model filename (letters, digits, '.', '_', '-').", code="AI_CONFIG_INVALID")
+        try:
+            lora_strength = float(lora_strength)
+        except (TypeError, ValueError) as exc:
+            raise ProviderError("lora_strength must be a number between 0 and 2.", code="AI_CONFIG_INVALID") from exc
+        if not 0.0 <= lora_strength <= 2.0:
+            raise ProviderError("lora_strength must be between 0 and 2.", code="AI_CONFIG_INVALID")
+        if not isinstance(lora_model_only, bool):
+            raise ProviderError("lora_model_only must be true or false.", code="AI_CONFIG_INVALID")
+        sampler_name = str(sampler_name or "dpmpp_2m").strip()
+        if sampler_name not in COMFYUI_SDXL_SAMPLERS:
+            raise ProviderError(
+                f"Unknown sampler_name '{sampler_name}'. Use one of: {', '.join(COMFYUI_SDXL_SAMPLERS)}.",
+                code="AI_CONFIG_INVALID",
+            )
+        scheduler = str(scheduler or "karras").strip()
+        if scheduler not in COMFYUI_SDXL_SCHEDULERS:
+            raise ProviderError(
+                f"Unknown scheduler '{scheduler}'. Use one of: {', '.join(COMFYUI_SDXL_SCHEDULERS)}.",
+                code="AI_CONFIG_INVALID",
+            )
+        for name, value in (("image_width", image_width), ("image_height", image_height)):
+            if value is None:
+                continue
+            if isinstance(value, bool) or not isinstance(value, int) or not 256 <= value <= 1536 or value % 64:
+                raise ProviderError(f"{name} must be an integer between 256 and 1536 in multiples of 64.", code="AI_CONFIG_INVALID")
+        if negative_prompt is None:
+            negative_prompt = RUNPOD_NEGATIVE_PROMPT
+        if not isinstance(negative_prompt, str):
+            raise ProviderError("negative_prompt must be a string.", code="AI_CONFIG_INVALID")
+        negative_prompt = negative_prompt.strip()
+        if len(negative_prompt) > 1000:
+            raise ProviderError("negative_prompt is too long (max 1000 characters).", code="AI_CONFIG_INVALID")
+        self.base_url = base_url
+        self.model = str(model).strip()
+        self.timeout = float(timeout)
+        self.max_wait_seconds = float(max_wait_seconds)
+        self.poll_interval_seconds = float(poll_interval_seconds)
+        self.on_progress = on_progress
+        self.cancel_check = cancel_check
+        self.mode = mode
+        self.frames = frames
+        self.max_colors = max_colors
+        self.seed = seed
+        self.num_inference_steps = num_inference_steps
+        self.guidance_scale = float(guidance_scale)
+        self.checkpoint = checkpoint
+        self.lora_name = lora_name
+        self.lora_strength = lora_strength
+        self.lora_model_only = lora_model_only
+        self.sampler_name = sampler_name
+        self.scheduler = scheduler
+        self.image_width = image_width
+        self.image_height = image_height
+        self.negative_prompt = negative_prompt
+
+    # -- HTTP -------------------------------------------------------------
+
+    def _url(self, path: str = "") -> str:
+        suffix = f"/{path.lstrip('/')}" if path else ""
+        return f"{self.base_url}{suffix}"
+
+    def _call(
+        self,
+        method: str,
+        path: str,
+        payload: dict[str, Any] | None = None,
+        *,
+        timeout: float | None = None,
+        max_retries: int = 0,
+        retry_statuses: tuple[int, ...] = (),
+    ) -> dict[str, Any]:
+        return _request_json(
+            method,
+            self._url(path),
+            payload,
+            {},
+            timeout if timeout is not None else self.timeout,
+            max_retries=max_retries,
+            retry_statuses=retry_statuses,
+        )
+
+    def _emit(self, stage: str, message: str, **extra: Any) -> None:
+        if self.on_progress is None:
+            return
+        try:
+            self.on_progress({"stage": stage, "message": message, **extra})
+        except Exception:  # pragma: no cover - progress reporting must not break generation
+            pass
+
+    # -- public operations ------------------------------------------------
+
+    def test_connection(self) -> dict[str, Any]:
+        """Read ComfyUI server stats; submits no prompt."""
+        stats = self._call("GET", "system_stats", timeout=min(self.timeout, 30.0))
+        return {"comfyui": stats}
+
+    def generate(self, *, prompt: str, size: str = "1024x1024") -> ImageResult:
+        started = time.monotonic()
+        width, height = _parse_image_size(size)
+        prompt_text = (prompt or "").strip()
+        if not prompt_text or len(prompt_text) > 4000:
+            raise ProviderError("The image prompt must be between 1 and 4000 characters.", code="AI_CONFIG_INVALID")
+        width = self.image_width if self.image_width is not None else width
+        height = self.image_height if self.image_height is not None else height
+        request_seed = self.seed if self.seed is not None else secrets.randbelow(2**31 - 1)
+        workflow = _build_comfyui_sdxl_workflow(
+            prompt=prompt_text,
+            negative_prompt=self.negative_prompt,
+            seed=request_seed,
+            width=width,
+            height=height,
+            checkpoint=self.checkpoint,
+            lora_name=self.lora_name,
+            lora_strength=self.lora_strength,
+            lora_model_only=self.lora_model_only,
+            sampler_name=self.sampler_name,
+            scheduler=self.scheduler,
+            num_inference_steps=self.num_inference_steps,
+            guidance_scale=self.guidance_scale,
+        )
+        self._emit("submitting", f"Submitting image request to local ComfyUI at {self.base_url}")
+        submitted = self._call(
+            "POST",
+            "prompt",
+            {"prompt": workflow, "client_id": secrets.token_hex(16)},
+            timeout=min(self.timeout, 60.0),
+        )
+        prompt_id = str(submitted.get("prompt_id") or "").strip()
+        if not prompt_id:
+            detail = submitted.get("node_errors") or submitted.get("error") or ""
+            raise ProviderError(
+                f"Local ComfyUI did not accept the workflow. {str(detail)[:400]}".strip(),
+                code="AI_REQUEST_REJECTED",
+            )
+        self._emit("queued", f"ComfyUI prompt {prompt_id} queued", remote_job_id=prompt_id, runpod_status="QUEUED")
+        execution_started = time.monotonic()
+        history = self._wait_for_history(prompt_id, started)
+        generation_ms = int((time.monotonic() - execution_started) * 1000)
+        images = self._history_images(history)
+        if not images:
+            raise ProviderError("Local ComfyUI finished without returning an image.", code="AI_INVALID_RESPONSE")
+        image_info = images[0]
+        filename = str(image_info.get("filename") or "")
+        if not filename:
+            raise ProviderError("Local ComfyUI returned an image entry without a filename.", code="AI_INVALID_RESPONSE")
+        query = urllib.parse.urlencode(
+            {
+                "filename": filename,
+                "subfolder": str(image_info.get("subfolder") or ""),
+                "type": str(image_info.get("type") or "output"),
+            }
+        )
+        image_bytes, media_type = _get_bytes(self._url(f"view?{query}"), {}, self.timeout)
+        if not image_bytes:
+            raise ProviderError("Local ComfyUI returned an empty image.", code="AI_INVALID_RESPONSE")
+        elapsed_ms = int((time.monotonic() - started) * 1000)
+        system_stats: dict[str, Any] = {}
+        try:
+            system_stats = self._call("GET", "system_stats", timeout=min(self.timeout, 10.0))
+        except ProviderError:  # pragma: no cover - optional diagnostics
+            system_stats = {}
+        devices = system_stats.get("devices") if isinstance(system_stats, dict) else None
+        device = devices[0] if isinstance(devices, list) and devices else {}
+        metadata: dict[str, Any] = {
+            "provider": "local_comfyui",
+            "endpoint": self.base_url,
+            "comfy_prompt_id": prompt_id,
+            "elapsed_ms": elapsed_ms,
+            "generation_ms": generation_ms,
+            "seed": request_seed,
+            "worker_kind": "comfyui_sdxl",
+            "mode": self.mode,
+            "frames": self.frames,
+            "checkpoint": self.checkpoint,
+            "lora_name": self.lora_name,
+            "lora_strength": self.lora_strength if self.lora_name else None,
+            "lora_model_only": self.lora_model_only if self.lora_name else None,
+            "sampler_name": self.sampler_name,
+            "scheduler": self.scheduler,
+            "num_inference_steps": self.num_inference_steps,
+            "guidance_scale": self.guidance_scale,
+            "image_width": width,
+            "image_height": height,
+            "negative_prompt": self.negative_prompt,
+            "workflow": workflow,
+            "comfyui_version": (system_stats.get("system") or {}).get("comfyui_version") if isinstance(system_stats, dict) else None,
+            "device_name": device.get("name") if isinstance(device, dict) else None,
+            "vram_total_bytes": device.get("vram_total") if isinstance(device, dict) else None,
+            "torch_vram_total_bytes": device.get("torch_vram_total") if isinstance(device, dict) else None,
+            "torch_vram_free_bytes": device.get("torch_vram_free") if isinstance(device, dict) else None,
+        }
+        self._emit("completed", "Generated image received from local ComfyUI", remote_job_id=prompt_id, runpod_status="COMPLETED")
+        return ImageResult(
+            image_bytes=image_bytes,
+            media_type=media_type.split(";")[0] or "image/png",
+            model=self.model,
+            images=1,
+            revised_prompt=None,
+            metadata=metadata,
+            cost_estimate_usd=0.0,
+        )
+
+    def _wait_for_history(self, prompt_id: str, started: float) -> dict[str, Any]:
+        deadline = started + self.max_wait_seconds
+        interval = self.poll_interval_seconds
+        quoted = urllib.parse.quote(prompt_id, safe="")
+        while True:
+            if self.cancel_check is not None and self.cancel_check():
+                self._interrupt_best_effort()
+                raise ProviderError(
+                    "The generation request was cancelled.",
+                    code="AI_CANCELLED",
+                    retryable=False,
+                    detail={"job_id": prompt_id},
+                )
+            if time.monotonic() >= deadline:
+                raise ProviderError(
+                    f"Local ComfyUI did not finish within {self.max_wait_seconds:g} seconds.",
+                    code="AI_PROVIDER_TIMEOUT",
+                    retryable=False,
+                    detail={"job_id": prompt_id, "timeout_seconds": self.max_wait_seconds},
+                )
+            history = self._call("GET", f"history/{quoted}", timeout=min(self.timeout, 30.0))
+            entry = history.get(prompt_id) if isinstance(history, dict) else None
+            if isinstance(entry, dict):
+                status = entry.get("status") if isinstance(entry.get("status"), dict) else {}
+                if status.get("status_str") == "error":
+                    detail = ""
+                    messages = status.get("messages")
+                    if isinstance(messages, list) and messages:
+                        detail = str(messages[-1])[:400]
+                    raise ProviderError(
+                        f"Local ComfyUI reported an error while executing the workflow. {detail}".strip(),
+                        code="AI_JOB_FAILED",
+                        retryable=False,
+                        detail={"job_id": prompt_id, "status": status},
+                    )
+                if self._history_images(entry):
+                    self._emit("running", f"Local ComfyUI completed prompt {prompt_id}", remote_job_id=prompt_id, runpod_status="COMPLETED")
+                    return entry
+                if status.get("completed") is True and not self._history_images(entry):
+                    raise ProviderError("Local ComfyUI completed the workflow without output images.", code="AI_INVALID_RESPONSE", detail={"job_id": prompt_id})
+            sleep_for = min(interval, max(0.05, deadline - time.monotonic()))
+            time.sleep(sleep_for)
+            interval = min(interval * 1.25, 5.0)
+
+    @staticmethod
+    def _history_images(entry: dict[str, Any]) -> list[dict[str, Any]]:
+        outputs = entry.get("outputs") if isinstance(entry.get("outputs"), dict) else {}
+        images: list[dict[str, Any]] = []
+        for node_output in outputs.values():
+            if isinstance(node_output, dict) and isinstance(node_output.get("images"), list):
+                for image in node_output["images"]:
+                    if isinstance(image, dict):
+                        images.append(image)
+        return images
+
+    def _interrupt_best_effort(self) -> None:
+        try:
+            self._call("POST", "interrupt", {}, timeout=min(self.timeout, 10.0))
+        except Exception:  # pragma: no cover - best-effort cancellation
+            pass
+
+
 # ---------------------------------------------------------------------------
 # Factories
 
@@ -1170,6 +1537,38 @@ def make_image_provider(
     if adapter_id == "openai_compatible":
         timeout = float(config.get("timeout_seconds") or 120.0)
         return OpenAICompatibleImageProvider(base_url=base_url, model=model, api_key=api_key, timeout=timeout)
+    if adapter_id == "local_comfyui":
+        opts = dict(options or {})
+        try:
+            seed_value = config.get("seed")
+            return LocalComfyUIImageProvider(
+                base_url=base_url,
+                model=model,
+                timeout=float(config.get("timeout_seconds") or 60.0),
+                max_wait_seconds=float(config.get("max_wait_seconds") or 1200.0),
+                poll_interval_seconds=float(config.get("poll_interval_seconds") or 1.0),
+                on_progress=on_progress,
+                cancel_check=cancel_check,
+                mode=str(opts.get("mode") or "concept"),
+                frames=int(opts.get("frames") or 4),
+                max_colors=int(opts.get("max_colors") or 12),
+                seed=int(seed_value) if seed_value not in (None, "") else None,
+                num_inference_steps=int(config.get("num_inference_steps") or 20),
+                guidance_scale=float(config["guidance_scale"]) if config.get("guidance_scale") not in (None, "") else None,
+                checkpoint=str(config.get("checkpoint") or COMFYUI_SDXL_DEFAULT_CHECKPOINT).strip(),
+                lora_name=str(config.get("lora_name")).strip() if config.get("lora_name") not in (None, "") else None,
+                lora_strength=float(config.get("lora_strength")) if config.get("lora_strength") not in (None, "") else 1.0,
+                lora_model_only=config.get("lora_model_only", False),
+                sampler_name=str(config.get("sampler_name") or "dpmpp_2m").strip(),
+                scheduler=str(config.get("scheduler") or "karras").strip(),
+                image_width=int(config["image_width"]) if config.get("image_width") not in (None, "") else None,
+                image_height=int(config["image_height"]) if config.get("image_height") not in (None, "") else None,
+                negative_prompt=config["negative_prompt"] if config.get("negative_prompt") not in (None, "") else None,
+            )
+        except ProviderError:
+            raise
+        except (TypeError, ValueError) as exc:
+            raise ProviderError(f"Invalid local ComfyUI provider configuration: {exc}", code="AI_CONFIG_INVALID") from exc
     if adapter_id == "runpod_serverless":
         opts = dict(options or {})
         try:
@@ -1220,7 +1619,7 @@ def provider_cost_estimate(
     Hosted prices change often; callers should present this as an estimate and
     prefer provider-reported costs when available.
     """
-    if adapter_id == "ollama":
+    if adapter_id in ("ollama", "local_comfyui"):
         return 0.0
     if adapter_id == "runpod_serverless":
         # Serverless GPU billing depends on worker/cold-start time and the

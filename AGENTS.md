@@ -36,7 +36,7 @@ Both strategies must produce compatible schema 1.2 assets and use the same valid
 
 Artwork input kinds are explicit: **native-grid artwork** (`native_grid.py`, `pixel_toolkit.py`, approved schema assets, clean 16x16 / integer-nearest-upscale images) goes straight to validation and deterministic rendering with no resizing, quantization, subject isolation, cleanup, or pixel replacement; **external raster artwork** (diffusion images, arbitrary imports) uses the separate experimental conversion utilities in `pixelart.py` / `ingest.py` and must never silently enter the native-grid pipeline.
 
-Optional runtime AI lives in `providers.py` / `prompts.py` / `ai.py` / `ingest.py` (M5). Image providers are optional research/reference tools, not production artwork authors. Validation, animation, rendering, and storage must never import those modules; AI output is always a candidate that goes through validation, preview, and explicit approval. Keep prompts and schemas versioned.
+Optional runtime AI lives in `providers.py` / `prompts.py` / `ai.py` / `ingest.py` (M5; M17 adds the isolated local ComfyUI image provider `local_comfyui` and conversion-failure provenance detail). Image providers are optional research/reference tools, not production artwork authors; M17 local SDXL validation found output far below the native-grid baseline, so SDXL remains optional creative reference only (ADR-0014). Validation, animation, rendering, and storage must never import those modules; AI output is always a candidate that goes through validation, preview, and explicit approval. Keep prompts and schemas versioned.
 
 ## Architecture principles
 

@@ -191,6 +191,16 @@ def generate_candidate_sprite(
             f"The generated image could not be converted into a valid sprite: {exc}",
             code="AI_INVALID_OUTPUT",
             retryable=True,
+            detail={
+                "conversion_error": str(exc),
+                "prompt": prompt,
+                "prompt_id": prompt_id,
+                "prompt_version": prompt_version,
+                "animation_mode": animation_mode,
+                "model": image_result.model,
+                "source_image": source_image,
+                "provider_metadata": dict(image_result.metadata or {}),
+            },
         ) from exc
     metadata = {
         "prompt_id": prompt_id,
