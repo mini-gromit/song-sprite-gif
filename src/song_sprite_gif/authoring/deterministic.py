@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..context import SongContext
 from ..models import (
     SCHEMA_VERSION,
     STRATEGY_DETERMINISTIC,
@@ -10,7 +11,7 @@ from ..models import (
     SpriteAsset,
 )
 from ..motifs import build_motif
-from ..planner import plan_deterministic
+from ..planner import DeterministicPlan, plan_deterministic
 from .base import AuthoringRequest, AuthoringStrategy
 
 
@@ -22,6 +23,15 @@ class DeterministicAuthoring(AuthoringStrategy):
     def author(self, request: AuthoringRequest) -> SpriteAsset:
         context = request.context
         plan = plan_deterministic(context, request.recent)
+        return self.author_from_plan(context, plan)
+
+    def author_from_plan(self, context: SongContext, plan: DeterministicPlan) -> SpriteAsset:
+        """Build the sprite asset for an explicit deterministic plan.
+
+        Used by the planner path and by runtime native authoring when a
+        legacy template without authored poses is redirected to an authored
+        motif. It does not alter planning or pixels.
+        """
         artwork = build_motif(plan.motif_id)
 
         provenance = list(context.to_provenance())

@@ -39,6 +39,50 @@ from .validation import ValidationResult, validate_asset
 
 DEFAULT_RUNTIME_MAX_POSES = 4
 
+# Legacy curated templates (star, note) are procedural sparkle templates and
+# carry no authored frames, so they cannot satisfy the four-authored-pose
+# runtime contract. Runtime native authoring redirects them to the closest
+# authored motif instead of failing; classic DeterministicAuthoring keeps its
+# existing legacy-template behavior.
+LEGACY_AUTHORING_FALLBACKS = {
+    "star": "shooting_star",
+    "note": "boombox",
+}
+_AUTHORED_FALLBACK_IDS = ("boombox", "disco_ball", "shooting_star", "rainbow")
+
+
+def _ensure_authored_plan(context: SongContext, plan: DeterministicPlan) -> DeterministicPlan:
+    """Redirect a legacy plan with no authored frames to an authored motif."""
+    artwork = build_motif(plan.motif_id)
+    if artwork.frames:
+        return plan
+    fallback_id = LEGACY_AUTHORING_FALLBACKS.get(plan.motif_id)
+    if fallback_id is None or not build_motif(fallback_id).frames:
+        fallback_id = next(
+            motif_id
+            for motif_id in _AUTHORED_FALLBACK_IDS
+            if build_motif(motif_id).frames
+        )
+    fallback = build_motif(fallback_id)
+    rationale = (
+        f"Legacy '{plan.motif_id}' template has no authored frames; using the authored "
+        f"'{fallback_id}' motif for the four-authored-pose runtime contract. {plan.rationale}"
+    ).strip()
+    candidate = DeterministicPlan(
+        template_id=fallback_id,
+        animation=fallback.animation,
+        rationale=rationale,
+        confidence=plan.confidence,
+        matched_keyword=plan.matched_keyword,
+        matched_phrase=plan.matched_phrase,
+        diversity_penalty=plan.diversity_penalty,
+        alternatives=tuple(dict.fromkeys((plan.motif_id, *plan.alternatives)))[:3],
+        score=plan.score,
+    )
+    from .concepts import build_concept_from_motif
+
+    return replace(candidate, concept=build_concept_from_motif(fallback, context, candidate))
+
 
 @dataclass(frozen=True)
 class NativeAuthoringResult:
@@ -189,10 +233,10 @@ def author_native_sprite(
             raise ValueError("max_poses must be at least 2 authored poses")
 
     context = SongContextResolver().resolve(title, artist, metadata_path)
-    plan = plan_deterministic(context)
+    plan = _ensure_authored_plan(context, plan_deterministic(context))
     artwork = build_motif(plan.motif_id)
     source_pose_count = len(artwork.frames)
-    asset = DeterministicAuthoring().author(AuthoringRequest(context))
+    asset = DeterministicAuthoring().author_from_plan(context, plan)
     if max_poses is not None:
         asset = _limit_poses(asset, max_poses)
     validation = validate_asset(asset, max_opaque_colors=max_opaque_colors)

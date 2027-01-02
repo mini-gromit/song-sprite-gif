@@ -126,6 +126,56 @@ def test_native_authoring_rejects_invalid_requests_and_metadata(tmp_path):
         author_native_sprite("Beat It", metadata_path=bad_metadata)
 
 
+@pytest.mark.parametrize(
+    ("title", "artist", "expected_motif"),
+    (
+        ("Twinkle Twinkle Little Star", "Traditional", "shooting_star"),
+        ("Star", None, "shooting_star"),
+        ("Note", None, "boombox"),
+    ),
+)
+def test_native_authoring_redirects_legacy_templates_to_authored_motifs(title, artist, expected_motif):
+    result = author_native_sprite(title, artist)
+    assert result.motif_id == expected_motif
+    assert result.asset.animation.type == "authored"
+    assert len(result.asset.frames) == 4
+    assert result.validation.is_valid
+    assert validate_asset(result.asset).is_valid
+    assert "no authored frames" in result.plan.rationale
+
+    # Classic deterministic authoring keeps its legacy procedural template behavior.
+    context = SongContextResolver().resolve(title, artist)
+    legacy = DeterministicAuthoring().author(AuthoringRequest(context))
+    assert legacy.animation.type in {"sparkle", "authored"}
+
+
+@pytest.mark.parametrize(
+    ("title", "expected_motif"),
+    (
+        ("Butterfly", "butterfly"),
+        ("Duck", "duck"),
+        ("Heart", "heart"),
+        ("Tiger", "tiger"),
+        ("Fish", "fish"),
+        ("Boombox", "boombox"),
+    ),
+)
+def test_native_authoring_supports_ping_pong_authored_motifs(title, expected_motif):
+    result = author_native_sprite(title)
+    assert result.motif_id == expected_motif
+    assert len(result.asset.frames) == 4
+    assert result.validation.is_valid
+    assert validate_asset(result.asset).is_valid
+    grids = [frame.grid for frame in result.asset.frames]
+    # Ping-pong motifs may revisit a non-adjacent pose, but every adjacent pair
+    # (including the loop seam) differs.
+    assert len(set(grids)) >= 2
+    for index in range(len(grids)):
+        assert grids[index] != grids[(index + 1) % len(grids)]
+    brief_names = [pose["name"] for pose in result.brief.to_dict()["poses"]]
+    assert brief_names == [frame.name for frame in result.asset.frames]
+
+
 def test_native_authored_asset_is_lossless_native_grid_not_external_raster(tmp_path):
     from song_sprite_gif.native_grid import classify_artwork_source, SOURCE_KIND_NATIVE_GRID
 
