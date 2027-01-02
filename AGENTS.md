@@ -30,7 +30,7 @@ This repository is the independent **artwork and animation engine** behind Yoto 
 
 Primary authoring strategy: AI-assisted, native-grid-first (M14, refined in M15). A coding agent interprets the song, writes a structured creative brief, states why the subject will read at native 16x16 (expected first-glance read, defining silhouette, key features, safe omissions), and draws the 16x16 character grid directly in readable Python using `pixel_toolkit.py` (explicit palette roles, strict pixel primitives, anchored base + four individually authored poses). No diffusion model or raster downsampling is part of the production path.
 
-Secondary authoring strategy: fully deterministic (curated native 16x16 motifs).
+Secondary authoring strategy: fully deterministic (curated native 16x16 motifs). M18 adds `native_authoring.py` (`author_native_sprite` / `render_native_authoring` / `build_native_brief`) as the programmatic runtime orchestration of this deterministic path (offline context → planner/motif → runtime `CreativeBrief` → schema 1.2 asset with four authored poses → validation/quality → deterministic renderer), used locally and by the CPU `yoto-studio/workers/runpod-native` worker (`native_authoring.v1`); no AI, no raster generation, no GPU.
 
 Both strategies must produce compatible schema 1.2 assets and use the same validation, animation, and rendering infrastructure.
 

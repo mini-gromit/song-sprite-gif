@@ -240,3 +240,13 @@ M15 reviewed the M14 pilot collection for subject clarity at native 16×16 and r
 - `output/m15_subject_recognition/baseline/` — `m14_sha256.json` and original M14 sprites/GIFs/frames for recovery.
 
 Run `python output/m15_subject_recognition/author/build_m15.py` to rebuild the M15 outputs and verify the M14 baseline is unchanged.
+
+## Programmatic runtime workflow (M18)
+
+The M14/M15 coding-agent workflow remains the bespoke primary authoring path, but it is not callable from Python at runtime (`authoring/ai_assisted.py` intentionally raises `AuthoringUnavailableError`). For standalone/local/RunPod execution of the existing deterministic native path, `song_sprite_gif.native_authoring` provides:
+
+- `author_native_sprite(title, artist=None, *, metadata_path=None, max_opaque_colors=12, max_poses=4)` — resolves offline context, runs `plan_deterministic`, loads the curated motif, builds a validated `CreativeBrief` (`build_native_brief`), assembles the schema 1.2 asset through existing `DeterministicAuthoring`, validates and assesses quality. It never generates/downsamples rasters, never calls AI, and never writes the approved library. When a motif has more than `max_poses` authored frames, the first four are used (for example `cloud_sun` 5 → 4); `max_poses=None` returns the unchanged existing deterministic asset (e.g. all 5 poses). Legacy `star`/`note` procedural-sparkle templates have no authored frames and are rejected by runtime brief construction rather than inventing poses.
+- `render_native_authoring(result, out_dir, asset_id=None, scale=8)` — delegates to the unchanged deterministic `render_asset_to_directory`.
+- `authoring_summary(result)` — JSON-safe authoring metadata.
+
+The M18 RunPod CPU worker in `yoto-studio/workers/runpod-native/` wraps this function with the versioned `native_authoring.v1` request/response contract; local validation uses the exact same handler entry point. See `yoto-studio/docs/M18_NATIVE_AUTHORING_ASSESSMENT.md` and `M18_RUNPOD_IMPLEMENTATION.md`.
